@@ -60,25 +60,30 @@
       "value": "US$0.29",
       "label": "Household electricity price per kWh in Jamaica (Sept 2025), about 172% of the world average",
       "source": "GlobalPetrolPrices",
-      "url": "https://www.globalpetrolprices.com/Jamaica/electricity_prices/"
+      "url": "https://www.globalpetrolprices.com/Jamaica/electricity_prices/",
+      "asOf": "2025-09-01"
     },
     {
       "value": "J$26.84",
       "label": "JPS fuel rate per kWh in July 2026; it changes every month",
       "source": "JPS",
-      "url": "https://www.jpsco.com/payment-billing"
+      "url": "https://www.jpsco.com/payment-billing",
+      "asOf": "2026-07-31"
     },
     {
       "value": "Up to $10,000",
       "label": "Ontario rebates for new rooftop solar plus battery storage ($5,000 each)",
       "source": "Save on Energy",
-      "url": "https://saveonenergy.ca/homerenovationsavings"
+      "url": "https://saveonenergy.ca/homerenovationsavings",
+      "asOf": "2026-12-18"
     },
     {
       "value": "Oct 1, 2025",
       "label": "Last day to apply for Canada's interest-free Greener Homes Loan; it is now closed",
       "source": "Natural Resources Canada",
-      "url": "https://natural-resources.canada.ca/energy-efficiency/home-energy-efficiency/canada-greener-homes-initiative/canada-greener-homes-loan"
+      "url": "https://natural-resources.canada.ca/energy-efficiency/home-energy-efficiency/canada-greener-homes-initiative/canada-greener-homes-loan",
+      "asOf": "2025-10-01"
     }
-  ]
+  ],
+  "reviewEveryDays": 180
 }

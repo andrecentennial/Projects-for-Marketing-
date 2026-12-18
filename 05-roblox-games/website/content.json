@@ -57,25 +57,30 @@
       "value": "138M",
       "label": "Average daily Roblox players in Q3 2026",
       "source": "GamesBeat",
-      "url": "https://gamesbeat.com/?p=337945"
+      "url": "https://gamesbeat.com/?p=337945",
+      "asOf": "2026-09-30"
     },
     {
       "value": "24M",
       "label": "Daily players in the U.S. and Canada in Q3 2026",
       "source": "Gaming Amigos (Q3 2026 results)",
-      "url": "https://www.gamingamigos.com/post/roblox-q3-2026"
+      "url": "https://www.gamingamigos.com/post/roblox-q3-2026",
+      "asOf": "2026-09-30"
     },
     {
       "value": "$1.5B",
       "label": "Paid out to Roblox creators through Developer Exchange in 2025",
       "source": "Statista",
-      "url": "https://statista.com/statistics/1376672/roblox-developer-payout"
+      "url": "https://statista.com/statistics/1376672/roblox-developer-payout",
+      "asOf": "2025-12-31"
     },
     {
       "value": "$0.0038",
       "label": "U.S. dollars paid per earned Robux when creators cash out",
       "source": "Roblox Creator Hub",
-      "url": "https://create.roblox.com/docs/production/monetization/developer-exchange"
+      "url": "https://create.roblox.com/docs/production/monetization/developer-exchange",
+      "asOf": "2025-09-05"
     }
-  ]
+  ],
+  "reviewEveryDays": 180
 }

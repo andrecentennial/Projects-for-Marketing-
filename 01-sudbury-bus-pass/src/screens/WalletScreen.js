@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Alert, RefreshControl, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Alert, RefreshControl, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import BigButton from '../components/BigButton';
@@ -9,7 +9,7 @@ import { colors, space, type } from '../theme';
 const QR_LIFETIME_S = 5 * 60;
 
 // The pass IS the home screen. Activate → QR with a live countdown.
-export default function WalletScreen({ session, onBuy }) {
+export default function WalletScreen({ session, onBuy, onWhy }) {
   const [passes, setPasses] = useState([]);
   const [active, setActive] = useState(null); // { qr, expiresAt }
   const [now, setNow] = useState(Date.now());
@@ -75,6 +75,13 @@ export default function WalletScreen({ session, onBuy }) {
               <BigButton label="Activate when bus arrives" onPress={() => activate(p)} />
             </View>
           ))
+        )}
+        {onWhy && (
+          <Pressable onPress={onWhy} accessibilityRole="button" style={{ paddingVertical: space.md }}>
+            <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>
+              Why RideEasy · plans · FAQ
+            </Text>
+          </Pressable>
         )}
       </ScrollView>
       <BigButton label="Buy a pass" variant="secondary" onPress={onBuy} />

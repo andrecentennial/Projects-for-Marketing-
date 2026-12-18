@@ -56,25 +56,30 @@
       "value": "5 hours",
       "label": "Most Ontario employees can't work longer than this without a 30-minute eating period",
       "source": "Government of Ontario",
-      "url": "https://www.ontario.ca/document/your-guide-employment-standards-act-0/hours-work"
+      "url": "https://www.ontario.ca/document/your-guide-employment-standards-act-0/hours-work",
+      "asOf": "2026-12-18"
     },
     {
       "value": "$6.1B",
       "label": "Operating revenue of Canada's fitness and recreational sports centres in 2025, up 9.4%",
       "source": "Statistics Canada",
-      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261103/dq261103a-eng.htm"
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261103/dq261103a-eng.htm",
+      "asOf": "2025-12-31"
     },
     {
       "value": "+6.0%",
       "label": "More fitness and recreation centres with employees in Dec 2025 than a year earlier",
       "source": "Statistics Canada",
-      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261103/dq261103a-eng.htm"
+      "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261103/dq261103a-eng.htm",
+      "asOf": "2025-12-31"
     },
     {
       "value": "$5–$9",
       "label": "Per user per month for Deputy's scheduling plans; a 25-person team on Pro is about $225 a month, versus $79 per location for BreakBoard",
       "source": "Capterra: Deputy pricing",
-      "url": "https://capterra.com/p/167811/Deputy/pricing/"
+      "url": "https://capterra.com/p/167811/Deputy/pricing/",
+      "asOf": "2026-11-09"
     }
-  ]
+  ],
+  "reviewEveryDays": 180
 }

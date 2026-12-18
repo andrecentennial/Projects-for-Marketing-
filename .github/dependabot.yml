@@ -1,0 +1,11 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/01-sudbury-bus-pass", "/01-sudbury-bus-pass/server", "/02-drecoszns-solar", "/06-math-tutor-chatbot"]
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly

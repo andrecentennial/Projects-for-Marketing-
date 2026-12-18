@@ -1,0 +1,89 @@
+{
+  "lastUpdated": "2026-12-18",
+  "theme": {
+    "accent": "#009b3a",
+    "ink": "var(--ink)",
+    "muted": "var(--muted)",
+    "panel": "var(--card)"
+  },
+  "banner": {
+    "id": "2026-12-launch",
+    "text": "Try the calculator for cities in Jamaica and Canada.",
+    "linkText": "Open calculator",
+    "linkUrl": "#calc"
+  },
+  "plansTitle": "Free for homeowners",
+  "plansIntro": "Homeowners never pay. Installers pay to receive interested, pre-sized customers. Prices are planning figures.",
+  "plans": [
+    {
+      "name": "Homeowners",
+      "price": "Free",
+      "detail": "Estimate, compare and request up to 3 installer quotes.",
+      "highlight": true
+    },
+    {
+      "name": "Installer leads",
+      "price": "$40 per lead",
+      "detail": "A homeowner who asked for a quote, with roof size and bill already filled in."
+    },
+    {
+      "name": "Installer listing",
+      "price": "$99/month",
+      "detail": "Profile, reviews and placement in the installer list for your region."
+    }
+  ],
+  "faq": [
+    {
+      "q": "How accurate is the estimate?",
+      "a": "It is a planning estimate based on average sun hours and electricity rates for your city. An installer's site visit gives the real number."
+    },
+    {
+      "q": "Why Jamaica and Canada?",
+      "a": "Jamaica pays some of the highest household power prices in the region and gets strong sun all year. In Canada, the free federal loan has closed, but Ontario still offers rebates, so homeowners need clear numbers. The app handles both."
+    },
+    {
+      "q": "Do you sell my details to installers?",
+      "a": "Only when you ask for a quote, and only to the installers you choose."
+    },
+    {
+      "q": "Where do the electricity rates come from?",
+      "a": "Each city's rate is kept in one settings file, so it can be updated the same day a utility changes its prices."
+    },
+    {
+      "q": "Should I take Ontario's solar rebate?",
+      "a": "Not always. If you accept Ontario's Home Renovation Savings solar rebate, you can't use net metering for that system, and many homeowners come out ahead with net metering instead. Compare both before you choose."
+    }
+  ],
+  "statsIntro": "The numbers behind the calculator. Every figure links to its source.",
+  "stats": [
+    {
+      "value": "US$0.29",
+      "label": "Household electricity price per kWh in Jamaica (Sept 2025), about 172% of the world average",
+      "source": "GlobalPetrolPrices",
+      "url": "https://www.globalpetrolprices.com/Jamaica/electricity_prices/",
+      "asOf": "2025-09-01"
+    },
+    {
+      "value": "J$26.84",
+      "label": "JPS fuel rate per kWh in July 2026; it changes every month",
+      "source": "JPS",
+      "url": "https://www.jpsco.com/payment-billing",
+      "asOf": "2026-07-31"
+    },
+    {
+      "value": "Up to $10,000",
+      "label": "Ontario rebates for new rooftop solar plus battery storage ($5,000 each)",
+      "source": "Save on Energy",
+      "url": "https://saveonenergy.ca/homerenovationsavings",
+      "asOf": "2026-12-18"
+    },
+    {
+      "value": "Oct 1, 2025",
+      "label": "Last day to apply for Canada's interest-free Greener Homes Loan; it is now closed",
+      "source": "Natural Resources Canada",
+      "url": "https://natural-resources.canada.ca/energy-efficiency/home-energy-efficiency/canada-greener-homes-initiative/canada-greener-homes-loan",
+      "asOf": "2025-10-01"
+    }
+  ],
+  "reviewEveryDays": 180
+}

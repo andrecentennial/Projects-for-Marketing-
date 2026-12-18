@@ -66,25 +66,30 @@
       "value": "6.2M",
       "label": "GOVA Transit rides in 2024, a record for Greater Sudbury",
       "source": "CBC News",
-      "url": "https://www.cbc.ca/1.7415538"
+      "url": "https://www.cbc.ca/1.7415538",
+      "asOf": "2024-12-31"
     },
     {
       "value": "May 31, 2026",
       "label": "Last day paper ride cards were sold at City facilities, moving riders to the app and smart cards",
       "source": "City of Greater Sudbury",
-      "url": "https://www.greatersudbury.ca/living/transit/fares1/"
+      "url": "https://www.greatersudbury.ca/living/transit/fares1/",
+      "asOf": "2026-05-31"
     },
     {
       "value": "$2.34M",
       "label": "Fare revenue Sudbury expected to fall short of its 2025 transit budget",
       "source": "CTV News",
-      "url": "https://www.ctvnews.ca/northern-ontario/article/drop-in-college-university-student-enrolment-leads-to-budget-deficit-for-sudburys-transit-system/"
+      "url": "https://www.ctvnews.ca/northern-ontario/article/drop-in-college-university-student-enrolment-leads-to-budget-deficit-for-sudburys-transit-system/",
+      "asOf": "2025-06-30"
     },
     {
       "value": "−4.8%",
       "label": "Drop in Canada-wide urban transit trips in September 2025 compared with a year earlier",
       "source": "Statistics Canada",
-      "url": "https://www150.statcan.gc.ca/daily-quotidien/251119/dq251119c-eng.htm"
+      "url": "https://www150.statcan.gc.ca/daily-quotidien/251119/dq251119c-eng.htm",
+      "asOf": "2025-09-30"
     }
-  ]
+  ],
+  "reviewEveryDays": 180
 }

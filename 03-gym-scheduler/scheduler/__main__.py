@@ -1,19 +1,26 @@
-"""python -m scheduler sample_data/dayforce_export_sample.csv --min-coverage 1"""
+"""python -m scheduler sample_data/dayforce_export_sample.csv --min-coverage 1
+python -m scheduler --facts"""
 from __future__ import annotations
 
 import argparse
 import csv
 from collections import defaultdict
 
-from . import load_csv, plan_breaks
+from . import facts, load_csv, plan_breaks
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Weekly gym schedule with staggered breaks")
-    p.add_argument("csv", help="Dayforce schedule export")
+    p.add_argument("csv", nargs="?", help="Dayforce schedule export")
+    p.add_argument("--facts", action="store_true", help="show why BreakBoard matters: sourced facts, pricing and FAQ")
     p.add_argument("--min-coverage", type=int, default=1, help="people per area that must stay on the floor")
     p.add_argument("--out", help="write the full plan to this CSV file")
     args = p.parse_args()
+    if args.facts:
+        print(facts.render(facts.load()))
+        return
+    if not args.csv:
+        p.error("give a Dayforce schedule export CSV, or use --facts")
 
     shifts = load_csv(args.csv)
     plan = plan_breaks(shifts, args.min_coverage)

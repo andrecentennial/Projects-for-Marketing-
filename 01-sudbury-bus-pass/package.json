@@ -7,7 +7,8 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "setup": "npx expo install expo expo-local-authentication expo-secure-store expo-haptics @stripe/stripe-react-native react-native-qrcode-svg react-native-svg react-native-safe-area-context"
+    "setup": "npx expo install expo expo-local-authentication expo-secure-store expo-haptics @stripe/stripe-react-native react-native-qrcode-svg react-native-svg react-native-safe-area-context",
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "expo": "*",

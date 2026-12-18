@@ -9,7 +9,7 @@
     - "Last updated" date      -> lastUpdated "YYYY-MM-DD"
     - Pricing / plans cards    -> plans [ { name, price, detail, highlight } ]
     - FAQ                      -> faq [ { q, a } ]
-    - Sourced facts            -> stats [ { value, label, source, url } ]
+    - Sourced facts            -> stats [ { value, label, source, url, asOf } ]
     - Any text on the page     -> add data-content="some.key" to an element in
                                   index.html, then put that key in content.json
   If content.json can't load (for example the page is opened straight from
@@ -119,6 +119,7 @@
         a.href = href; a.target = '_blank'; a.rel = 'noopener';
         src.appendChild(a);
       } else src.appendChild(document.createTextNode(st.source || ''));
+      if (st.asOf) src.appendChild(document.createTextNode(' · data as of ' + st.asOf));
       card.appendChild(src);
       g.appendChild(card);
     });

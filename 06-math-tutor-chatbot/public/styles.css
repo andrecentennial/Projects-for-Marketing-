@@ -36,3 +36,14 @@ button { font: inherit; border: 0; border-radius: 10px; padding: 10px 14px; curs
 .keys button { flex: 1; font-size: 1.1rem; }
 .toggle { display: block; color: var(--muted); font-size: .9rem; margin-bottom: 6px; }
 button:active { transform: scale(.97); }
+
+/* "Why Mathbuddy?" panel */
+.why { margin-top: 20px; border-radius: 14px; background: var(--brand-soft); padding: 4px 16px; }
+.why summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
+.why-stat { background: var(--card, #fff); border-radius: 12px; padding: 14px; margin: 0 0 10px; }
+.why-stat p { margin: 4px 0 0; }
+.why-val { font-size: 24px; color: var(--brand, #5b5bd6); }
+.why-note { font-size: 13px; opacity: .8; }
+.why h3 { margin: 16px 0 6px; }
+.why details { margin: 0 0 8px; }
+.why details summary { font-weight: 600; padding: 6px 0; }

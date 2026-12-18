@@ -1,0 +1,54 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 13 1 * *"   # monthly: re-check that facts and dates are still current
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  content:
+    name: Website content and app copies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check content.json files (sources, links, dates)
+        run: python3 tools/check_content.py
+      - name: App copies match their website content
+        run: python3 tools/sync_content.py --check
+
+  javascript:
+    name: JavaScript tests
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [01-sudbury-bus-pass, 02-drecoszns-solar, 06-math-tutor-chatbot]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/*.test.js
+        working-directory: ${{ matrix.project }}
+
+  python:
+    name: Python tests
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [03-gym-scheduler, 04-gym-automation]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest -v
+        working-directory: ${{ matrix.project }}

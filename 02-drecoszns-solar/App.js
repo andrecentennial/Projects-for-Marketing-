@@ -3,6 +3,7 @@ import { ScrollView, View, Text, TextInput, Pressable, StyleSheet } from 'react-
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { REGIONS } from './src/lib/regions.js';
 import { estimate } from './src/lib/solar.js';
+import WhyThisMatters from './src/components/WhyThisMatters';
 
 const C = { bg: '#FFF8E7', sun: '#FFB703', green: '#009B3A', ink: '#1B1B1B', card: '#FFFFFF', muted: '#6B6B6B' };
 const fmt = (n, cur) => `${cur} ${Math.round(n).toLocaleString()}`;
@@ -70,6 +71,11 @@ export default function App() {
               </Text>
             </View>
           )}
+
+          <WhyThisMatters
+            title="Why solar, why now"
+            colors={{ text: C.ink, muted: C.muted, accent: C.green, onAccent: '#FFFFFF', card: C.card }}
+          />
         </ScrollView>
       </SafeAreaView>
     </SafeAreaProvider>

@@ -49,4 +49,6 @@ Every `website/` folder has a `content.json`. Edit it on GitHub (pencil icon) an
 | Sourced facts ("By the numbers") | `stats` (`value`, `label`, `source`, `url`). Always link the original source. |
 | Any other text | Add `data-content="myKey"` to the element in index.html, then add `"myKey": "new text"` to content.json |
 
-The loader is `shared/site-content.js`. To preview locally, run `python3 -m http.server` in the repo root and open `http://localhost:8000/<folder>/website/`.
+The loader is `shared/site-content.js`. After editing, run `python3 tools/sync_content.py` so the apps get the same text (every app also downloads the live file when it can), and `python3 tools/check_content.py` to catch mistakes. Both run automatically on GitHub.
+
+See `docs/INDUSTRY-READINESS.md` for what each project needs before launch, `SECURITY.md` for security rules and `CHANGELOG.md` for what changed. To preview locally, run `python3 -m http.server` in the repo root and open `http://localhost:8000/<folder>/website/`.

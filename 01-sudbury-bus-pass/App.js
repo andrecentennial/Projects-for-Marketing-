@@ -7,10 +7,11 @@ import OnboardingScreen from './src/screens/OnboardingScreen';
 import LockedScreen from './src/screens/LockedScreen';
 import WalletScreen from './src/screens/WalletScreen';
 import BuyPassScreen from './src/screens/BuyPassScreen';
+import WhyScreen from './src/screens/WhyScreen';
 
 const STRIPE_KEY = process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 
-// Tiny state-machine router: onboarding → locked → wallet ⇄ buy.
+// Tiny state-machine router: onboarding → locked → wallet ⇄ buy, wallet ⇄ why.
 // Swap for React Navigation once there are more than a handful of screens.
 export default function App() {
   const [screen, setScreen] = useState('loading');
@@ -42,10 +43,11 @@ export default function App() {
           />
         )}
         {screen === 'locked' && <LockedScreen onUnlock={unlock} />}
-        {screen === 'wallet' && <WalletScreen session={session} onBuy={() => setScreen('buy')} />}
+        {screen === 'wallet' && <WalletScreen session={session} onBuy={() => setScreen('buy')} onWhy={() => setScreen('why')} />}
         {screen === 'buy' && (
           <BuyPassScreen session={session} onClose={() => setScreen('wallet')} />
         )}
+        {screen === 'why' && <WhyScreen onClose={() => setScreen('wallet')} />}
       </StripeProvider>
     </SafeAreaProvider>
   );

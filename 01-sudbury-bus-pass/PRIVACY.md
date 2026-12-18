@@ -1,0 +1,13 @@
+# RideEasy privacy notice — DRAFT
+
+> Draft for planning. Have it reviewed (for example by a lawyer or your college's legal clinic) and match it to the real app before launch. In Canada, the federal private-sector privacy law is PIPEDA.
+
+**What we collect:** your name, email, fare type (adult, student, senior) and your passes and ride history.
+**What we don't collect:** your card number. Payments go through Stripe, which stores your card; RideEasy only sees the last four digits and the card brand.
+**Face ID / fingerprint:** handled by your phone. RideEasy only learns "unlocked" or "not unlocked"; your face or fingerprint data never leaves the device.
+**Location:** not collected unless a future trip-planner feature asks you first.
+**Why:** to sell and show your passes, and to restore them on a new phone.
+**Who sees it:** the transit agency you ride with (for fares and refunds) and our payment and hosting providers. We never sell personal information.
+**Where it's stored:** Canadian data centres.
+**Your choices:** see, correct or delete your account from Settings, or by email.
+**Contact:** [privacy email to add before launch]
