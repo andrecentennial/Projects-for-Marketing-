@@ -33,7 +33,7 @@ jobs:
         project: [01-sudbury-bus-pass, 02-drecoszns-solar, 06-math-tutor-chatbot, 08-creator-toolkit]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: node --test tests/*.test.js
