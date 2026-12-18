@@ -1,0 +1,53 @@
+{
+  "lastUpdated": "2026-12-18",
+  "theme": {
+    "accent": "#009b3a",
+    "ink": "var(--ink)",
+    "muted": "var(--muted)",
+    "panel": "var(--card)"
+  },
+  "banner": {
+    "id": "2026-12-launch",
+    "text": "Try the calculator for cities in Jamaica and Canada.",
+    "linkText": "Open calculator",
+    "linkUrl": "#calc"
+  },
+  "plansTitle": "Free for homeowners",
+  "plansIntro": "Homeowners never pay. Installers pay to receive interested, pre-sized customers. Prices are planning figures.",
+  "plans": [
+    {
+      "name": "Homeowners",
+      "price": "Free",
+      "detail": "Estimate, compare and request up to 3 installer quotes.",
+      "highlight": true
+    },
+    {
+      "name": "Installer leads",
+      "price": "$40 per lead",
+      "detail": "A homeowner who asked for a quote, with roof size and bill already filled in."
+    },
+    {
+      "name": "Installer listing",
+      "price": "$99/month",
+      "detail": "Profile, reviews and placement in the installer list for your region."
+    }
+  ],
+  "faq": [
+    {
+      "q": "How accurate is the estimate?",
+      "a": "It is a planning estimate based on average sun hours and electricity rates for your city. An installer's site visit gives the real number."
+    },
+    {
+      "q": "Why Jamaica and Canada?",
+      "a": "Jamaica has high power prices and strong sun all year. Canada has long summer days and growing rebates. The app handles both seasons and currencies."
+    },
+    {
+      "q": "Do you sell my details to installers?",
+      "a": "Only when you ask for a quote, and only to the installers you choose."
+    },
+    {
+      "q": "Where do the electricity rates come from?",
+      "a": "Each city's rate is kept in one settings file, so it can be updated the same day a utility changes its prices."
+    }
+  ]
+}

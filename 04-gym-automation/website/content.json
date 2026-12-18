@@ -1,0 +1,54 @@
+{
+  "lastUpdated": "2026-12-18",
+  "theme": {
+    "accent": "#f07b2a",
+    "onAccent": "#16130f",
+    "ink": "var(--ink)",
+    "muted": "var(--muted)",
+    "panel": "var(--panel)"
+  },
+  "banner": {
+    "id": "2026-12-demo",
+    "text": "Try the demo: set up the gym and watch each device move one at a time.",
+    "linkText": "Open demo",
+    "linkUrl": "#"
+  },
+  "plansTitle": "Pricing",
+  "plansIntro": "CourtCommand runs on top of controllers a gym already has. Prices are planning figures in Canadian dollars.",
+  "plans": [
+    {
+      "name": "Per gym",
+      "price": "$99/month",
+      "detail": "Presets, safety log, booking calendar link, support.",
+      "highlight": true
+    },
+    {
+      "name": "Equipment-maker licence",
+      "price": "Per unit sold",
+      "detail": "Bundled with new divider and basket installs by a gym-equipment company."
+    },
+    {
+      "name": "Pilot",
+      "price": "Free, simulation only",
+      "detail": "Runs with no hardware connected until the facility and installer approve it."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why move one device at a time?",
+      "a": "Motors draw the most power when starting. Moving one at a time keeps the load low so breakers don't trip, and makes each move easy to watch."
+    },
+    {
+      "q": "What does the STOP button do?",
+      "a": "It halts every motor immediately and locks out new moves until a staff member resets it."
+    },
+    {
+      "q": "Can it move equipment while people are on the court?",
+      "a": "Not without a staff member confirming the area is clear first. Every move is logged with who started it."
+    },
+    {
+      "q": "Does it replace our key switches?",
+      "a": "No. Existing key switches and the building's safety systems stay in charge. Hardware control is off until the facility approves it."
+    }
+  ]
+}

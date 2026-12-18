@@ -1,0 +1,53 @@
+{
+  "lastUpdated": "2026-12-18",
+  "theme": {
+    "accent": "#c8371e",
+    "ink": "var(--ink)",
+    "muted": "var(--muted)",
+    "panel": "var(--panel)"
+  },
+  "banner": {
+    "id": "2026-12-pilot",
+    "text": "BreakBoard is looking for one gym or recreation centre to pilot it.",
+    "linkText": "See pricing",
+    "linkUrl": "#plans"
+  },
+  "plansTitle": "Pricing",
+  "plansIntro": "Per location, billed monthly. Prices are planning figures in Canadian dollars.",
+  "plans": [
+    {
+      "name": "Pilot",
+      "price": "Free for 3 months",
+      "detail": "One location, set up together, feedback sessions with the supervisor."
+    },
+    {
+      "name": "Location",
+      "price": "$79/month",
+      "detail": "Break plans from your schedule export, coverage warnings, printable daily board.",
+      "highlight": true
+    },
+    {
+      "name": "Multi-site",
+      "price": "Contact us",
+      "detail": "Several locations, one admin view, Dayforce connection where the employer allows it."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does it need my staff's personal data?",
+      "a": "No. It only needs names, shifts and work areas. Nothing else from the personnel sheet is used or stored."
+    },
+    {
+      "q": "Does it connect to Dayforce?",
+      "a": "Today it reads a schedule export (CSV). A direct connection would go through the employer's Dayforce administrator."
+    },
+    {
+      "q": "What does 'conflict-free' mean?",
+      "a": "No two people from the same area are on break at once, every area keeps its minimum staff, and breaks follow the shift-length rules you set."
+    },
+    {
+      "q": "What if a break can't be placed?",
+      "a": "BreakBoard flags it in red with the reason, so the supervisor can fix the schedule instead of finding out on the floor."
+    }
+  ]
+}

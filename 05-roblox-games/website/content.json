@@ -1,0 +1,54 @@
+{
+  "lastUpdated": "2026-12-18",
+  "theme": {
+    "accent": "#ffca3a",
+    "onAccent": "#120d16",
+    "ink": "var(--ink)",
+    "muted": "var(--muted)",
+    "panel": "var(--panel)"
+  },
+  "banner": {
+    "id": "2026-12-devlog",
+    "text": "Devlog: combat prototype is playable in Roblox Studio.",
+    "linkText": "See the code",
+    "linkUrl": "https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/05-roblox-games"
+  },
+  "plansTitle": "Free to play. Never pay to win.",
+  "plansIntro": "Everything that makes you stronger is earned by playing.",
+  "plans": [
+    {
+      "name": "Free",
+      "price": "Everything",
+      "detail": "All zones, bosses and combat styles.",
+      "highlight": true
+    },
+    {
+      "name": "Cosmetics",
+      "price": "Optional",
+      "detail": "Outfits, weapon trails and victory poses. No stat boosts."
+    },
+    {
+      "name": "Private servers",
+      "price": "Optional",
+      "detail": "Play with your friends only."
+    }
+  ],
+  "faq": [
+    {
+      "q": "What's a 'bandit beater'?",
+      "a": "Roblox slang for anime RPGs where you grind the same mobs with boring combat. Bandit Breaker is built to be the opposite: short fights where timing and skill matter."
+    },
+    {
+      "q": "Is it pay to win?",
+      "a": "No. Purchases are cosmetic only. Stats come from playing."
+    },
+    {
+      "q": "When can I play?",
+      "a": "The combat prototype runs in Roblox Studio now. A public test is planned once the first zone is finished."
+    },
+    {
+      "q": "Is this an official Roblox game?",
+      "a": "It is an independent game built on Roblox. Roblox is a trademark of Roblox Corporation."
+    }
+  ]
+}

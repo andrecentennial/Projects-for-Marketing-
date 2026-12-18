@@ -35,3 +35,17 @@ Then open the README in whichever project folder you want to run.
 ## About me
 
 Software engineering student at Centennial College. I like building things that make everyday systems (transit, energy, facilities, school) work better for the people who use them.
+
+## Updating a website in one minute
+
+Every `website/` folder has a `content.json`. Edit it on GitHub (pencil icon) and commit; the live site updates in about a minute.
+
+| To change | Edit in content.json |
+|---|---|
+| The "What's new" banner | `banner.text`, `banner.linkText`, `banner.linkUrl`. Change `banner.id` to show a new banner to people who closed the old one. Delete `banner` to hide it. |
+| The "Last updated" date | `lastUpdated` (YYYY-MM-DD) |
+| Prices and plans | `plans` (name, price, detail, `highlight: true` for the main plan) |
+| FAQ | `faq` (`q` and `a` pairs) |
+| Any other text | Add `data-content="myKey"` to the element in index.html, then add `"myKey": "new text"` to content.json |
+
+The loader is `shared/site-content.js`. To preview locally, run `python3 -m http.server` in the repo root and open `http://localhost:8000/<folder>/website/`.

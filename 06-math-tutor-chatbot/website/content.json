@@ -1,0 +1,53 @@
+{
+  "lastUpdated": "2026-12-18",
+  "theme": {
+    "accent": "#5b5bd6",
+    "ink": "var(--ink)",
+    "muted": "var(--muted)",
+    "panel": "var(--card)"
+  },
+  "banner": {
+    "id": "2026-12-pilot",
+    "text": "Teachers: Mathbuddy is looking for one Grade 9 class to pilot it in 2027.",
+    "linkText": "See plans",
+    "linkUrl": "#plans"
+  },
+  "plansTitle": "Plans",
+  "plansIntro": "Step-by-step answers are always free. Prices are planning figures in Canadian dollars.",
+  "plans": [
+    {
+      "name": "Students",
+      "price": "Free",
+      "detail": "Step-by-step answers with the rule for every step. No sign-up.",
+      "highlight": true
+    },
+    {
+      "name": "Family",
+      "price": "$4.99/month",
+      "detail": "AI hints in plain words, practice sets, progress for parents."
+    },
+    {
+      "name": "Schools",
+      "price": "$5 per student/year",
+      "detail": "Teacher dashboard, class practice sets, board privacy review."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does it just give the answer?",
+      "a": "It shows every step and names the rule (brackets, exponents, multiply, add) so you can do the next one yourself. Practice mode lets you predict each step first."
+    },
+    {
+      "q": "Why are fractions exact?",
+      "a": "Mathbuddy does arithmetic with exact fractions, so 1/3 + 1/6 is 1/2, not 0.4999."
+    },
+    {
+      "q": "Do I need an account?",
+      "a": "No, the free solver works without signing up. Student accounts for schools need parent consent."
+    },
+    {
+      "q": "What math does it cover?",
+      "a": "Arithmetic and order of operations today. Equations and percentages are next."
+    }
+  ]
+}
