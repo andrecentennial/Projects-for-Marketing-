@@ -1,0 +1,17 @@
+{
+  "name": "sudbury-bus-pass",
+  "version": "0.1.0",
+  "private": true,
+  "main": "node_modules/expo/AppEntry.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "setup": "npx expo install expo expo-local-authentication expo-secure-store expo-haptics @stripe/stripe-react-native react-native-qrcode-svg react-native-svg react-native-safe-area-context"
+  },
+  "dependencies": {
+    "expo": "*",
+    "react": "*",
+    "react-native": "*"
+  }
+}

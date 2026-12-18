@@ -1,0 +1,89 @@
+import { useCallback, useEffect, useState } from 'react';
+import { View, Text, StyleSheet, Alert, RefreshControl, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import QRCode from 'react-native-qrcode-svg';
+import BigButton from '../components/BigButton';
+import { api } from '../services/api';
+import { colors, space, type } from '../theme';
+
+const QR_LIFETIME_S = 5 * 60;
+
+// The pass IS the home screen. Activate → QR with a live countdown.
+export default function WalletScreen({ session, onBuy }) {
+  const [passes, setPasses] = useState([]);
+  const [active, setActive] = useState(null); // { qr, expiresAt }
+  const [now, setNow] = useState(Date.now());
+  const [loading, setLoading] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      setPasses(await api.passes(session.token));
+    } catch (e) {
+      Alert.alert('Could not load passes', e.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [session.token]);
+
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const secondsLeft = active ? Math.max(0, Math.round((active.expiresAt - now) / 1000)) : 0;
+  const usable = passes.filter((p) => p.ridesLeft > 0 || p.validUntil > Date.now());
+
+  const activate = (pass) =>
+    Alert.alert('Is your bus here?', 'Your code lasts 5 minutes once activated.', [
+      { text: 'Not yet', style: 'cancel' },
+      {
+        text: 'Activate',
+        onPress: async () => {
+          const { qr } = await api.activate(session.token, pass.id);
+          setActive({ qr, expiresAt: Date.now() + QR_LIFETIME_S * 1000 });
+          load();
+        },
+      },
+    ]);
+
+  return (
+    <SafeAreaView style={styles.root}>
+      <ScrollView refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
+        <Text style={type.small}>{session.name} · {session.fareType} fare</Text>
+        <Text style={[type.title, { marginBottom: space.md }]}>My pass</Text>
+
+        {active && secondsLeft > 0 ? (
+          <View style={styles.qrCard} accessibilityLabel={`Pass active, ${secondsLeft} seconds left`}>
+            <QRCode value={active.qr} size={240} backgroundColor="white" />
+            <Text style={[type.body, { color: colors.bg, marginTop: space.md, fontWeight: '700' }]}>
+              Scan within {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
+            </Text>
+            <Text style={{ color: colors.danger, fontSize: 12 }}>DEMO — not valid on GOVA buses</Text>
+          </View>
+        ) : usable.length === 0 ? (
+          <Text style={[type.body, { marginVertical: space.lg }]}>No passes yet. Buy one below.</Text>
+        ) : (
+          usable.map((p) => (
+            <View key={p.id} style={styles.passCard}>
+              <Text style={type.body}>{p.name}</Text>
+              <Text style={type.small}>
+                {p.ridesLeft != null ? `${p.ridesLeft} rides left` : `Valid until ${new Date(p.validUntil).toDateString()}`}
+              </Text>
+              <View style={{ height: space.sm }} />
+              <BigButton label="Activate when bus arrives" onPress={() => activate(p)} />
+            </View>
+          ))
+        )}
+      </ScrollView>
+      <BigButton label="Buy a pass" variant="secondary" onPress={onBuy} />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg, padding: space.lg },
+  qrCard: { backgroundColor: 'white', borderRadius: 20, padding: space.lg, alignItems: 'center' },
+  passCard: { backgroundColor: colors.card, borderRadius: 16, padding: space.md, marginBottom: space.md },
+});

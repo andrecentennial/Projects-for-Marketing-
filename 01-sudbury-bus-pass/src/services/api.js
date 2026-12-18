@@ -1,0 +1,31 @@
+const BASE = process.env.EXPO_PUBLIC_API_URL;
+
+async function request(path, { token, method = 'GET', body } = {}) {
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+
+export const api = {
+  register: (profile) => request('/api/register', { method: 'POST', body: profile }),
+  passes: (token) => request('/api/passes', { token }),
+  paymentSheet: (token, productId) =>
+    request('/api/payment-sheet', { token, method: 'POST', body: { productId } }),
+  activate: (token, passId) => request(`/api/passes/${passId}/activate`, { token, method: 'POST' }),
+};
+
+// Example fares for the demo. Real prices must come from the transit agency.
+export const PRODUCTS = [
+  { id: 'single', name: 'Single ride', priceCents: 350 },
+  { id: 'day', name: 'Day pass', priceCents: 1000 },
+  { id: 'six', name: '6-ride card', priceCents: 1800 },
+  { id: 'month', name: '31-day pass', priceCents: 8800 },
+];

@@ -1,0 +1,63 @@
+import { useState } from 'react';
+import { View, Text, Pressable, StyleSheet, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import BigButton from '../components/BigButton';
+import { PRODUCTS } from '../services/api';
+import { buyPass } from '../services/payments';
+import { colors, space, type } from '../theme';
+
+const money = (cents) => `$${(cents / 100).toFixed(2)}`;
+
+export default function BuyPassScreen({ session, onClose }) {
+  const [selected, setSelected] = useState(PRODUCTS[0].id);
+  const [busy, setBusy] = useState(false);
+  const product = PRODUCTS.find((p) => p.id === selected);
+
+  const pay = async () => {
+    setBusy(true);
+    try {
+      const result = await buyPass(session.token, selected);
+      if (result.paid) {
+        Alert.alert('Done ✅', `${product.name} added to your wallet.`);
+        onClose();
+      }
+    } catch (e) {
+      Alert.alert('Payment failed', e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.root}>
+      <Text style={type.title}>Buy a pass</Text>
+      <Text style={[type.small, { marginBottom: space.lg }]}>{session.fareType} fare · prices are examples</Text>
+
+      {PRODUCTS.map((p) => (
+        <Pressable key={p.id} onPress={() => setSelected(p.id)}
+          accessibilityRole="radio" accessibilityState={{ selected: selected === p.id }}
+          style={[styles.option, selected === p.id && styles.optionOn]}>
+          <Text style={type.body}>{p.name}</Text>
+          <Text style={[type.body, { fontWeight: '700' }]}>{money(p.priceCents)}</Text>
+        </Pressable>
+      ))}
+
+      <View style={{ flex: 1 }} />
+      <Text style={[type.small, { textAlign: 'center', marginBottom: space.sm }]}>
+        Apple Pay, Google Pay or your saved card
+      </Text>
+      <BigButton label={busy ? 'Processing…' : `Pay ${money(product.priceCents)}`} onPress={pay} disabled={busy} />
+      <View style={{ height: space.sm }} />
+      <BigButton label="Cancel" variant="secondary" onPress={onClose} />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg, padding: space.lg },
+  option: {
+    flexDirection: 'row', justifyContent: 'space-between', backgroundColor: colors.card,
+    padding: space.md, borderRadius: 14, marginBottom: space.sm, borderWidth: 2, borderColor: 'transparent',
+  },
+  optionOn: { borderColor: colors.accent },
+});

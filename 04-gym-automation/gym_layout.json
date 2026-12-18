@@ -1,0 +1,15 @@
+{
+  "gym": "Main Gym",
+  "courts": ["A", "B", "C"],
+  "devices": [
+    { "id": "DIV-AB", "kind": "divider", "label": "Divider between A and B", "zone": "A/B", "travel_seconds": 45 },
+    { "id": "DIV-BC", "kind": "divider", "label": "Divider between B and C", "zone": "B/C", "travel_seconds": 45 },
+    { "id": "BB-A-N", "kind": "backstop", "label": "Court A north basket", "zone": "A", "travel_seconds": 30 },
+    { "id": "BB-A-S", "kind": "backstop", "label": "Court A south basket", "zone": "A", "travel_seconds": 30 },
+    { "id": "BB-B-N", "kind": "backstop", "label": "Court B north basket (main court)", "zone": "B", "travel_seconds": 30 },
+    { "id": "BB-B-S", "kind": "backstop", "label": "Court B south basket (main court)", "zone": "B", "travel_seconds": 30 },
+    { "id": "BB-C-N", "kind": "backstop", "label": "Court C north basket", "zone": "C", "travel_seconds": 30 },
+    { "id": "BB-C-S", "kind": "backstop", "label": "Court C south basket", "zone": "C", "travel_seconds": 30 },
+    { "id": "CUR-STAGE", "kind": "curtain", "label": "Stage curtain", "zone": "Stage", "travel_seconds": 25 }
+  ]
+}

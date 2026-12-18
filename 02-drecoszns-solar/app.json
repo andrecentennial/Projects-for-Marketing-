@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Drecoszns",
+    "slug": "drecoszns",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "com.andreblake.drecoszns" },
+    "android": { "package": "com.andreblake.drecoszns" }
+  }
+}

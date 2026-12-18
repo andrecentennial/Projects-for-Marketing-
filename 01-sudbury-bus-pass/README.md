@@ -1,0 +1,61 @@
+# 01 — Sudbury Bus Pass (working name: **RideEasy Sudbury**)
+
+A transit pass app built around three ideas: **open → Face ID → pass on screen in under 2 seconds**, enter your card **once**, and pay with **Apple Pay / Google Pay**.
+
+> ⚠️ This is a concept/demo app. Real GOVA fares can only be sold through the City of Greater Sudbury's fare system. The QR code this app shows is a **demo** and will not work on a GOVA farebox. See [../CONTACTS.md](../CONTACTS.md) for how to pitch it to the City.
+
+## What it does better (the pitch)
+
+| Pain point riders report | This app |
+|---|---|
+| Too many taps to reach the pass | Pass is the home screen. Face ID unlocks straight to it. |
+| Re-entering card details | Card saved securely with Stripe after first purchase; Apple Pay / Google Pay one-tap |
+| Confusing activation (5-minute QR expiry, activating too early) | Big "Activate when bus arrives" button with a live countdown ring and a warning before it expires |
+| Fare type confusion | Fare type shown on every screen; reduced-fare request built into onboarding |
+| Lost passes when deleting account | Passes live on the server tied to your account, not the device |
+
+## Architecture
+
+```
+Expo app (iOS + Android)                 Node/Express server            Services
+┌───────────────────────┐   HTTPS/JSON   ┌────────────────────┐        ┌─────────┐
+│ Face ID gate          │ ─────────────▶ │ /api/payment-sheet │ ─────▶ │ Stripe  │
+│ Wallet (QR + passes)  │                │ /api/passes        │        └─────────┘
+│ Buy pass (PaymentSheet│ ◀───────────── │ /api/me            │ ─────▶ ┌─────────┐
+│   + Apple/Google Pay) │                └────────────────────┘        │ MongoDB │
+│ SecureStore (token)   │                                              └─────────┘
+└───────────────────────┘
+```
+
+**Security rules this project follows**
+- Card numbers never touch our app or server. Stripe's PaymentSheet collects them; we only store Stripe's `customerId`.
+- The phone stores only a session token, in the iOS Keychain / Android Keystore (`expo-secure-store`).
+- Face ID is a local unlock; it never sends biometrics anywhere.
+- Secrets live in `server/.env` (never committed).
+
+## Run it
+
+```bash
+# 1. App
+cd 01-sudbury-bus-pass
+npm install
+npm run setup          # installs Expo-compatible versions of native modules
+cp .env.example .env   # add your Stripe *test* publishable key
+npx expo start         # scan the QR with Expo Go
+
+# 2. Server (second terminal)
+cd server
+npm install
+cp .env.example .env   # add Stripe test secret key + MongoDB URI
+npm run dev
+```
+
+> Apple Pay and Stripe's native module need a **development build** (`npx expo run:ios` or `eas build --profile development`), not plain Expo Go. Everything else works in Expo Go.
+
+## Next steps
+
+- [ ] Add real-time bus arrivals (GOVA publishes GTFS data — check the City's open data portal)
+- [ ] Trip planner screen
+- [ ] Reduced-fare verification flow (upload ID → admin approval)
+- [ ] Push notification 1 day before a 31-day pass expires
+- [ ] Accessibility pass: large text, VoiceOver labels, high contrast

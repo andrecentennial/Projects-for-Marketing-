@@ -1,0 +1,44 @@
+{
+  "varsity_game": {
+    "description": "One full court for a varsity game: dividers up, main-court baskets down, side baskets up, stage curtain closed",
+    "targets": {
+      "DIV-AB": "up", "DIV-BC": "up",
+      "BB-A-N": "up", "BB-A-S": "up",
+      "BB-B-N": "down", "BB-B-S": "down",
+      "BB-C-N": "up", "BB-C-S": "up",
+      "CUR-STAGE": "down"
+    }
+  },
+  "three_court_rental": {
+    "description": "Three separate courts A, B, C with dividers down and all side baskets down",
+    "targets": {
+      "DIV-AB": "down", "DIV-BC": "down",
+      "BB-A-N": "down", "BB-A-S": "down",
+      "BB-B-N": "up", "BB-B-S": "up",
+      "BB-C-N": "down", "BB-C-S": "down"
+    }
+  },
+  "court_A_rental": {
+    "description": "Court A closed off for a rental, B and C free",
+    "targets": {
+      "DIV-AB": "down",
+      "BB-A-N": "down", "BB-A-S": "down"
+    }
+  },
+  "assembly": {
+    "description": "Open floor for an assembly or exam: everything up, stage curtain open",
+    "targets": {
+      "DIV-AB": "up", "DIV-BC": "up",
+      "BB-A-N": "up", "BB-A-S": "up", "BB-B-N": "up", "BB-B-S": "up", "BB-C-N": "up", "BB-C-S": "up",
+      "CUR-STAGE": "up"
+    }
+  },
+  "close_up": {
+    "description": "End of day: everything stored",
+    "targets": {
+      "DIV-AB": "up", "DIV-BC": "up",
+      "BB-A-N": "up", "BB-A-S": "up", "BB-B-N": "up", "BB-B-S": "up", "BB-C-N": "up", "BB-C-S": "up",
+      "CUR-STAGE": "down"
+    }
+  }
+}

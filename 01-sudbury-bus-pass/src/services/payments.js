@@ -1,0 +1,31 @@
+import { initPaymentSheet, presentPaymentSheet } from '@stripe/stripe-react-native';
+import { api } from './api';
+
+/**
+ * One-tap checkout using Stripe PaymentSheet.
+ * - First purchase: rider enters card once (or uses Apple Pay / Google Pay).
+ * - Server sets `setup_future_usage`, so the card is saved to the rider's Stripe customer.
+ * - Every purchase after that: saved card is pre-selected → one tap + Face ID.
+ */
+export async function buyPass(token, productId) {
+  const { paymentIntent, ephemeralKey, customer } = await api.paymentSheet(token, productId);
+
+  const init = await initPaymentSheet({
+    merchantDisplayName: 'RideEasy Sudbury',
+    customerId: customer,
+    customerEphemeralKeySecret: ephemeralKey,
+    paymentIntentClientSecret: paymentIntent,
+    allowsDelayedPaymentMethods: false,
+    applePay: { merchantCountryCode: 'CA' },
+    googlePay: { merchantCountryCode: 'CA', currencyCode: 'CAD', testEnv: true },
+    returnURL: 'rideeasy://stripe-redirect',
+  });
+  if (init.error) throw new Error(init.error.message);
+
+  const result = await presentPaymentSheet();
+  if (result.error) {
+    if (result.error.code === 'Canceled') return { cancelled: true };
+    throw new Error(result.error.message);
+  }
+  return { paid: true };
+}

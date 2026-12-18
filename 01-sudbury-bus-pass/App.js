@@ -1,0 +1,52 @@
+import { useEffect, useState } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StripeProvider } from '@stripe/stripe-react-native';
+import { getSession } from './src/services/session';
+import { unlockWithBiometrics } from './src/services/biometrics';
+import OnboardingScreen from './src/screens/OnboardingScreen';
+import LockedScreen from './src/screens/LockedScreen';
+import WalletScreen from './src/screens/WalletScreen';
+import BuyPassScreen from './src/screens/BuyPassScreen';
+
+const STRIPE_KEY = process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+
+// Tiny state-machine router: onboarding → locked → wallet ⇄ buy.
+// Swap for React Navigation once there are more than a handful of screens.
+export default function App() {
+  const [screen, setScreen] = useState('loading');
+  const [session, setSession] = useState(null);
+
+  useEffect(() => {
+    getSession().then(async (saved) => {
+      if (!saved) return setScreen('onboarding');
+      setSession(saved);
+      setScreen('locked');
+      const ok = await unlockWithBiometrics();
+      if (ok) setScreen('wallet');
+    });
+  }, []);
+
+  const unlock = async () => {
+    if (await unlockWithBiometrics()) setScreen('wallet');
+  };
+
+  return (
+    <SafeAreaProvider>
+      <StripeProvider publishableKey={STRIPE_KEY} merchantIdentifier="merchant.com.andreblake.rideeasy">
+        {screen === 'onboarding' && (
+          <OnboardingScreen
+            onDone={(newSession) => {
+              setSession(newSession);
+              setScreen('wallet');
+            }}
+          />
+        )}
+        {screen === 'locked' && <LockedScreen onUnlock={unlock} />}
+        {screen === 'wallet' && <WalletScreen session={session} onBuy={() => setScreen('buy')} />}
+        {screen === 'buy' && (
+          <BuyPassScreen session={session} onClose={() => setScreen('wallet')} />
+        )}
+      </StripeProvider>
+    </SafeAreaProvider>
+  );
+}
