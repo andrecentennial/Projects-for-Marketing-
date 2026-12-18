@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Growth Tracker</title>
+  <meta name="theme-color" content="#0f9d6b" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="../shared/toolkit.css" />
+  <style>:root { --accent: #0f9d6b; } svg text { fill: var(--muted); font-size: 11px; }</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1>Growth Tracker</h1>
+        <p>Log each post's numbers. See which platform and project actually grow your audience.</p>
+      </div>
+      <nav class="apps" aria-label="Toolkit apps">
+        <a href="../studio/">Studio</a>
+        <a href="../tracker/" aria-current="page">Growth</a>
+        <a href="../links/">Links page</a>
+      </nav>
+    </header>
+
+    <section class="panel" aria-labelledby="sum-h">
+      <h2 id="sum-h">Last 90 days</h2>
+      <div class="kpis" id="kpis"></div>
+      <h2 style="margin-top:16px">Weekly views</h2>
+      <div id="chart" role="img" aria-label="Weekly views chart"></div>
+      <h2 style="margin-top:16px">What to do next</h2>
+      <ul id="insights"></ul>
+    </section>
+
+    <div class="grid">
+      <section class="panel" aria-labelledby="log-h">
+        <h2 id="log-h">Log a post</h2>
+        <p class="muted">Check each post 7 days after posting, so the numbers compare fairly.</p>
+        <form id="form">
+          <label for="f-date">Date posted</label><input id="f-date" name="date" type="date" required />
+          <label for="f-platform">Platform</label><select id="f-platform" name="platform"></select>
+          <label for="f-project">Project</label><select id="f-project" name="projectId"></select>
+          <label for="f-title">Post title or hook</label><input id="f-title" name="title" />
+          <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <div><label for="f-views">Views</label><input id="f-views" name="views" type="number" min="0" inputmode="numeric" /></div>
+            <div><label for="f-likes">Likes</label><input id="f-likes" name="likes" type="number" min="0" inputmode="numeric" /></div>
+            <div><label for="f-comments">Comments</label><input id="f-comments" name="comments" type="number" min="0" inputmode="numeric" /></div>
+            <div><label for="f-shares">Shares and saves</label><input id="f-shares" name="shares" type="number" min="0" inputmode="numeric" /></div>
+            <div><label for="f-follows">New followers</label><input id="f-follows" name="follows" type="number" min="0" inputmode="numeric" /></div>
+            <div><label for="f-clicks">Link clicks</label><input id="f-clicks" name="clicks" type="number" min="0" inputmode="numeric" /></div>
+            <div><label for="f-leads">Leads (sign-ups, emails, demos)</label><input id="f-leads" name="leads" type="number" min="0" inputmode="numeric" /></div>
+            <div><label for="f-url">Post link</label><input id="f-url" name="url" type="url" /></div>
+          </div>
+          <div class="row" style="margin-top:12px"><button type="submit">Save</button><button type="reset" class="ghost">Clear</button></div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="cmp-h">
+        <h2 id="cmp-h">By platform</h2>
+        <div class="scroll-x"><table id="by-platform"></table></div>
+        <h2 style="margin-top:16px">By project</h2>
+        <div class="scroll-x"><table id="by-project"></table></div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="all-h">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="all-h">All posts</h2>
+        <div class="row">
+          <button type="button" class="ghost" id="csv-out">Export CSV</button>
+          <button type="button" class="ghost" id="csv-in">Import CSV</button>
+          <button type="button" class="ghost" id="backup">Back up</button>
+          <button type="button" class="ghost" id="restore">Restore</button>
+          <button type="button" class="ghost" id="example">Load example data</button>
+        </div>
+      </div>
+      <div class="scroll-x"><table id="all"></table></div>
+    </section>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

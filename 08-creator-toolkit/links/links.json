@@ -1,0 +1,24 @@
+{
+  "name": "Andre Blake",
+  "tagline": "Student developer at Centennial College. I build apps for transit, solar, gyms, games and math, and share how I build them.",
+  "initials": "AB",
+  "socials": [
+    { "label": "YouTube", "url": "" },
+    { "label": "TikTok", "url": "" },
+    { "label": "Instagram", "url": "" },
+    { "label": "LinkedIn", "url": "" },
+    { "label": "GitHub", "url": "https://github.com/andrecentennial" }
+  ],
+  "featured": [
+    { "label": "See all my projects", "url": "https://andrecentennial.github.io/Projects-for-Marketing-/07-portfolio-website/", "note": "Portfolio" }
+  ],
+  "projectsFromContent": true,
+  "newsletter": {
+    "title": "Get one email when something ships",
+    "text": "No spam. One short update a month, and you can unsubscribe any time.",
+    "formAction": "",
+    "fieldName": "email",
+    "fallbackEmail": ""
+  },
+  "analytics": { "goatcounter": "" }
+}

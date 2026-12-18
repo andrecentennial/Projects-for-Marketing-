@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        project: [01-sudbury-bus-pass, 02-drecoszns-solar, 06-math-tutor-chatbot]
+        project: [01-sudbury-bus-pass, 02-drecoszns-solar, 06-math-tutor-chatbot, 08-creator-toolkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

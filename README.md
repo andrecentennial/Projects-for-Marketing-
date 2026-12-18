@@ -51,4 +51,8 @@ Every `website/` folder has a `content.json`. Edit it on GitHub (pencil icon) an
 
 The loader is `shared/site-content.js`. After editing, run `python3 tools/sync_content.py` so the apps get the same text (every app also downloads the live file when it can), and `python3 tools/check_content.py` to catch mistakes. Both run automatically on GitHub.
 
+## Creator Toolkit (for promoting the projects)
+
+`08-creator-toolkit/` has three installable apps: **Content Studio** (scripts, captions, posting plan), **Growth Tracker** (what's working) and a **Links page** for your bios. See its README, and `docs/APP-SUSTAINABILITY.md` for how to keep apps thriving for 5–10 years.
+
 See `docs/INDUSTRY-READINESS.md` for what each project needs before launch, `SECURITY.md` for security rules and `CHANGELOG.md` for what changed. To preview locally, run `python3 -m http.server` in the repo root and open `http://localhost:8000/<folder>/website/`.

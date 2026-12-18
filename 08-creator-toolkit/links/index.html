@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Andre Blake: projects and links</title>
+  <meta name="description" content="Apps for transit, solar, gyms, games and math by Andre Blake. Try them, follow along, get updates." />
+  <meta property="og:title" content="Andre Blake: projects and links" />
+  <meta property="og:description" content="Apps for transit, solar, gyms, games and math. Try them and follow along." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#2b59ff" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="../shared/toolkit.css" />
+  <style>
+    :root { --accent: #2b59ff; }
+    .hub { max-width: 560px; margin: 0 auto; padding: 32px 16px 64px; text-align: center; }
+    .avatar { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 12px; background: var(--accent); color: #fff; font-size: 32px; font-weight: 800; }
+    .hub h1 { margin: 0; font-size: 26px; }
+    .hub .tag { color: var(--muted); margin: 8px 0 20px; }
+    .socials { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .links { display: grid; gap: 12px; text-align: left; }
+    .link { display: block; text-decoration: none; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+    .link:hover { border-color: var(--accent); }
+    .link b { display: block; }
+    .link span { color: var(--muted); font-size: 14px; }
+    .news { margin-top: 28px; text-align: left; }
+    .news form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .news input { flex: 1 1 200px; }
+    footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main class="hub">
+    <div class="avatar" id="avatar" aria-hidden="true">AB</div>
+    <h1 id="name">Andre Blake</h1>
+    <p class="tag" id="tagline"></p>
+    <nav class="socials" id="socials" aria-label="Social profiles"></nav>
+    <div class="links" id="links"></div>
+    <section class="news panel" id="news" hidden aria-labelledby="news-h">
+      <h2 id="news-h"></h2>
+      <p class="muted" id="news-text"></p>
+      <form id="news-form" method="post" target="_blank">
+        <label for="news-email" class="muted" style="width:100%;margin:0">Email</label>
+        <input id="news-email" type="email" required autocomplete="email" />
+        <button type="submit">Subscribe</button>
+      </form>
+    </section>
+    <footer>Built by Andre Blake</footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

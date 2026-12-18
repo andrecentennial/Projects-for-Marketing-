@@ -2,6 +2,13 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## 2026-12-18 (later)
+
+### Added
+- `08-creator-toolkit`: Content Studio, Growth Tracker and Links page. Installable, offline, with backup and restore.
+- Auto-posting plan with current platform rules (`08-creator-toolkit/connectors/`).
+- `docs/APP-SUSTAINABILITY.md`: what keeps apps useful for 5–10 years, and the toolkit roadmap.
+
 ## 2026-12-18
 
 ### Added

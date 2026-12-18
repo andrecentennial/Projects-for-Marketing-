@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Content Studio</title>
+  <meta name="theme-color" content="#ff3b5c" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="../shared/toolkit.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1>Content Studio</h1>
+        <p>Scripts, captions and a posting plan from your projects' sourced facts.</p>
+      </div>
+      <nav class="apps" aria-label="Toolkit apps">
+        <a href="../studio/" aria-current="page">Studio</a>
+        <a href="../tracker/">Growth</a>
+        <a href="../links/">Links page</a>
+      </nav>
+    </header>
+
+    <div class="grid">
+      <section class="panel" aria-labelledby="make-h">
+        <h2 id="make-h">1. Pick a project and a platform</h2>
+        <div class="chips" id="projects" role="group" aria-label="Project"></div>
+        <label>Platform</label>
+        <div class="chips" id="platforms" role="group" aria-label="Platform"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="ghost" id="another" type="button">Try another hook</button>
+          <span class="muted" id="facts-status"></span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="out-h" aria-live="polite">
+        <h2 id="out-h">2. Film it</h2>
+        <label for="title">Title</label>
+        <input id="title" />
+        <div class="count" id="title-count"></div>
+        <ol class="script" id="script"></ol>
+        <p class="muted"><b>Shots:</b></p>
+        <ul class="muted" id="shots"></ul>
+        <label for="caption">Caption</label>
+        <textarea id="caption" rows="8"></textarea>
+        <div class="count" id="caption-count"></div>
+        <div class="row">
+          <button type="button" id="copy-script">Copy script</button>
+          <button type="button" class="ghost" id="copy-caption">Copy caption</button>
+          <button type="button" class="ghost" id="copy-link">Copy tracked link</button>
+          <button type="button" class="ghost" id="add">Add to plan</button>
+          <button type="button" class="ghost" id="post"></button>
+        </div>
+        <p class="muted" id="post-info" hidden></p>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="plan-h">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="plan-h">3. Posting plan</h2>
+        <div class="row">
+          <button type="button" class="ghost" id="suggest">Suggest 4 weeks</button>
+          <button type="button" class="ghost" id="ics">Add to my calendar</button>
+          <button type="button" class="ghost" id="backup">Back up</button>
+          <button type="button" class="ghost" id="restore">Restore</button>
+        </div>
+      </div>
+      <p class="muted">Three short videos and one LinkedIn post a week is a pace you can keep up. Mark a post "posted", then log its results in Growth.</p>
+      <div class="scroll-x"><table>
+        <thead><tr><th>Date</th><th>Platform</th><th>Project</th><th>Status</th><th></th></tr></thead>
+        <tbody id="plan"></tbody>
+      </table></div>
+    </section>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
