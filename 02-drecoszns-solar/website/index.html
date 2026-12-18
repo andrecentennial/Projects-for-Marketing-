@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drecoszns — solar for every season</title>
+<meta name="claude:search" content="Landing page for a solar panel calculator app for homes in Jamaica and Canada. Sunny yellow and green page with a house-and-sun illustration, a working calculator that turns monthly kWh into panels, cost, savings and payback years, and a comparison of sun hours between Jamaican and Canadian cities. Solar savings estimator, solar sizing tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8e7,#121209);--ink:light-dark(#1b1b1b,#f6f1e2);--muted:light-dark(#5f5a4d,#b7b09c);--sun:#ffb703;--green:#009b3a;--deep:#0d3b22;--card:light-dark(#ffffff,#1d1d12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:999px;font-weight:800;text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--sun);color:#1b1b1b}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:68px;flex-wrap:wrap;gap:12px}
+.top b{font-size:24px;font-weight:800}
+.top a{font-weight:600;text-decoration:none;padding:10px 0}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:end;padding-top:20px}
+.hero h1{font-size:clamp(42px,6.5vw,72px);font-weight:800}
+.hero p{font-size:20px;max-width:34ch;margin:18px 0 26px}
+.hero .btn{background:#1b1b1b;color:var(--sun)}
+.hero .pad{padding-bottom:56px}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.hgrid{grid-template-columns:1fr}.hero .pad{padding-bottom:10px}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="top"><b>☀ Drecoszns</b><a href="#calc">Try the calculator</a></div>
+    <div class="hgrid">
+      <div class="pad">
+        <h1>Solar for every season.</h1>
+        <p>From Kingston's year-round sun to a Sudbury winter: find out how many panels your home needs and when they pay for themselves.</p>
+        <a class="btn" href="#calc">Calculate my savings</a>
+      </div>
+      <svg viewBox="0 0 520 360" role="img" aria-label="Illustration: a house with solar panels, a palm tree on one side and a snowy pine on the other, under a large sun">
+        <circle cx="260" cy="120" r="90" fill="#fff3c4"/><circle cx="260" cy="120" r="64" fill="#fff"/>
+        <path d="M0 300 Q130 250 260 280 T520 270 V360 H0Z" fill="#009b3a"/>
+        <path d="M260 280 T520 270 V360 H260Z" fill="#e8f1f7"/>
+        <path d="M160 300V210l100-70 100 70v90z" fill="#fff8e7"/><path d="M145 222l115-84 115 84" fill="none" stroke="#1b1b1b" stroke-width="10" stroke-linejoin="round"/>
+        <g transform="translate(178 196) rotate(-36)"><rect width="110" height="46" rx="4" fill="#0d3b22"/><g stroke="#4fb3ff" stroke-width="2"><line x1="0" y1="15" x2="110" y2="15"/><line x1="0" y1="31" x2="110" y2="31"/><line x1="27" y1="0" x2="27" y2="46"/><line x1="55" y1="0" x2="55" y2="46"/><line x1="82" y1="0" x2="82" y2="46"/></g></g>
+        <rect x="238" y="240" width="44" height="60" fill="#009b3a"/><rect x="300" y="232" width="34" height="30" fill="#4fb3ff"/>
+        <path d="M70 300c4-50 0-90-10-120" stroke="#6b4423" stroke-width="10" fill="none"/>
+        <g fill="#0d3b22"><path d="M60 180c-30-5-50 10-55 25 20-12 40-14 55-25z"/><path d="M60 180c25-20 50-15 62-2-22-4-40-2-62 2z"/><path d="M60 180c-10-25-5-45 5-55-2 22 0 38-5 55z"/><path d="M60 180c20 0 40 15 45 35-15-15-30-25-45-35z"/></g>
+        <g fill="#0d3b22"><path d="M450 180l-30 50h60z"/><path d="M450 205l-38 58h76z"/><path d="M450 235l-44 62h88z"/></g>
+        <g fill="#fff"><path d="M450 180l-12 20h24z"/><path d="M432 232l18-8 18 8z"/></g>
+        <rect x="444" y="296" width="12" height="18" fill="#6b4423"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<style>
+#calc{padding:70px 0}
+#calc h2,#sun h2{font-size:clamp(32px,4.5vw,48px);font-weight:800;margin-bottom:10px}
+.lead{color:var(--muted);max-width:60ch;margin:0 0 28px}
+.cgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px}
+form{background:var(--card);border-radius:24px;padding:24px;display:grid;gap:16px;align-content:start}
+label{font-weight:600;display:grid;gap:6px}
+label small{color:var(--muted);font-weight:400}
+select,input{font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-radius:12px;border:2px solid light-dark(#eadfbf,#3a3726);background:var(--bg);color:var(--ink)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;min-height:50px;font:inherit;font-weight:800;border-radius:12px;border:2px solid var(--green);background:none;color:var(--green);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+.out{background:var(--deep);color:#fff;border-radius:24px;padding:28px;display:grid;gap:18px;align-content:start}
+.big{font-size:clamp(40px,6vw,60px);font-weight:800;color:var(--sun);line-height:1}
+.out .sub{color:#cfe5d6}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpis div{background:#ffffff14;border-radius:16px;padding:14px}
+.kpis b{display:block;font-size:24px}
+.kpis span{font-size:14px;color:#cfe5d6}
+.fine{font-size:13px;color:#cfe5d6;margin:0}
+@media(max-width:820px){.cgrid{grid-template-columns:1fr}}
+</style>
+<section id="calc"><div class="wrap">
+  <h2>What would solar do for your bill?</h2>
+  <p class="lead">Grab your electricity bill and find the monthly kWh. This runs the same tested calculator as the Drecoszns app.</p>
+  <div class="cgrid">
+    <form id="f">
+      <div class="seg" role="group" aria-label="Country">
+        <button type="button" id="jm" aria-pressed="true">Jamaica</button>
+        <button type="button" id="ca" aria-pressed="false">Canada</button>
+      </div>
+      <label>City <select id="region"></select></label>
+      <label>Monthly usage (kWh) <input id="kwh" type="number" inputmode="numeric" min="1" value="300"></label>
+      <label>Your rate per kWh <small id="ratehint">optional, from your bill</small><input id="rate" type="number" inputmode="decimal" step="0.01" min="0"></label>
+    </form>
+    <div class="out" aria-live="polite">
+      <div><div class="big" id="panels">–</div><div class="sub" id="kw"></div></div>
+      <div class="kpis">
+        <div><b id="save">–</b><span>saved per year</span></div>
+        <div><b id="pay">–</b><span>to pay for itself</span></div>
+        <div><b id="cost">–</b><span>estimated system cost</span></div>
+        <div><b id="co2">–</b><span>CO₂ avoided per year</span></div>
+      </div>
+      <p class="fine">Estimates from average sun hours, typical installed cost and default rates. Get quotes from certified installers before buying.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#sun{background:var(--green);color:#fff;padding:70px 0}
+#sun .lead{color:#d7f0df}
+.rows{display:grid;gap:10px}
+.rows div{display:grid;grid-template-columns:130px minmax(0,1fr) 50px;gap:12px;align-items:center}
+.rows i{height:20px;border-radius:6px;background:var(--sun);display:block}
+.rows i.ca{background:#e8f1f7}
+.rows em{font-style:normal;font-weight:800;text-align:end}
+footer{padding:36px 0;color:var(--muted);font-size:14px}
+</style>
+<section id="sun"><div class="wrap">
+  <h2>Same panel, different sun.</h2>
+  <p class="lead">Average daily peak sun hours across the year. Jamaican homes get more out of every panel, so fewer are needed.</p>
+  <div class="rows" id="rows"></div>
+</div></section>
+<footer><div class="wrap">Drecoszns · a concept by <a href="https://github.com/andrecentennial">Andre Blake</a> · <a href="https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/02-drecoszns-solar">source code</a></div></footer>
+
+<script type="module">
+import { REGIONS } from '../src/lib/regions.js';
+import { estimate } from '../src/lib/solar.js';
+{
+  const $ = (id) => document.getElementById(id);
+  let country = 'JM';
+  const fmt = (n, cur) => `${cur} ${Math.round(n).toLocaleString()}`;
+
+  const fillRegions = () => {
+    $('region').innerHTML = Object.entries(REGIONS).filter(([, r]) => r.country === country)
+      .map(([id, r]) => `<option value="${id}">${r.label}</option>`).join('');
+  };
+  const render = () => {
+    const r0 = REGIONS[$('region').value];
+    $('ratehint').textContent = `optional, default ${r0.currency} ${r0.ratePerKwh}`;
+    try {
+      const rate = Number($('rate').value);
+      const r = estimate({ regionId: $('region').value, monthlyKwh: Number($('kwh').value), overrides: rate > 0 ? { ratePerKwh: rate } : {} });
+      $('panels').textContent = `${r.panels} panels`;
+      $('kw').textContent = `${r.systemKw} kW system · covers ${r.billCoveredPercent}% of your use`;
+      $('save').textContent = fmt(r.annualSavings, r.currency);
+      $('pay').textContent = r.paybackYears ? `${r.paybackYears} yrs` : '–';
+      $('cost').textContent = fmt(r.systemCost, r.currency);
+      $('co2').textContent = `${r.co2AvoidedKgPerYear.toLocaleString()} kg`;
+    } catch {
+      $('panels').textContent = 'Enter your kWh';
+      $('kw').textContent = '';
+    }
+  };
+  const setCountry = (c) => {
+    country = c;
+    $('jm').setAttribute('aria-pressed', c === 'JM');
+    $('ca').setAttribute('aria-pressed', c === 'CA');
+    $('kwh').value = c === 'JM' ? 300 : 750;
+    $('rate').value = '';
+    fillRegions();
+    render();
+  };
+  $('jm').onclick = () => setCountry('JM');
+  $('ca').onclick = () => setCountry('CA');
+  $('f').addEventListener('input', render);
+  $('f').addEventListener('submit', (e) => e.preventDefault());
+
+  const max = Math.max(...Object.values(REGIONS).map((r) => r.peakSunHours));
+  $('rows').innerHTML = Object.values(REGIONS).sort((a, b) => b.peakSunHours - a.peakSunHours)
+    .map((r) => `<div><span>${r.label.split(',')[0]}</span><i class="${r.country === 'CA' ? 'ca' : ''}" style="width:${(r.peakSunHours / max) * 100}%"></i><em>${r.peakSunHours}</em></div>`).join('');
+
+  fillRegions();
+  render();
+}
+</script>
+</body>
+</html>

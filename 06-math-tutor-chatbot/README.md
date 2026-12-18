@@ -1,5 +1,7 @@
 # 06 — Mathbuddy (high-school math tutor chatbot)
 
+🌐 **Website:** [`website/index.html`](website/index.html) · live at https://andrecentennial.github.io/Projects-for-Marketing-/06-math-tutor-chatbot/website/ once GitHub Pages is on
+
 A chat tutor that shows **every step** of an arithmetic problem and says **which BEDMAS rule** it used. Students can type the way they talk ("what is 3 times 4 plus 2?").
 
 ![Mathbuddy solving a problem step by step](docs/screenshot.png)

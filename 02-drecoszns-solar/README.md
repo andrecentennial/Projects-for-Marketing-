@@ -1,5 +1,7 @@
 # 02 — Drecoszns ☀️ (Drecoseasons)
 
+🌐 **Website:** [`website/index.html`](website/index.html) · live at https://andrecentennial.github.io/Projects-for-Marketing-/02-drecoszns-solar/website/ once GitHub Pages is on
+
 Solar for every season. A phone app that tells homeowners in **Jamaica and Canada** how many panels they need, what it costs, and how fast it pays for itself — using the number on their electricity bill.
 
 ## Why two countries?

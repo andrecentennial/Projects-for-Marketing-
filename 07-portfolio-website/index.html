@@ -91,7 +91,8 @@ nav a:focus-visible,.btn:focus-visible{outline:3px solid var(--sun);outline-offs
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
 .tags span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:light-dark(#eef1fb,#1e2533)}
 .st{font-size:13px;font-weight:700;color:var(--leaf)}
-.card a{font-weight:700;text-decoration:none;color:var(--field)}
+.card a{font-weight:700;text-decoration:none;color:var(--field);padding:10px 0}
+.links{display:flex;gap:20px;flex-wrap:wrap}
 :root[data-theme=dark] .card a{color:#8fb0ff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card a{color:#8fb0ff}}
 </style>
@@ -144,6 +145,7 @@ footer{padding:20px 0;color:var(--muted);font-size:14px}
   ];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const repo = 'https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/';
+  const site = 'https://andrecentennial.github.io/Projects-for-Marketing-/';
   document.getElementById('cards').innerHTML = P.map((p) => `
     <article class="card">
       <div class="ic" style="background:${p.c}"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">${p.i}</svg></div>
@@ -151,7 +153,7 @@ footer{padding:20px 0;color:var(--muted);font-size:14px}
       <h3>${esc(p.t)}</h3>
       <p>${esc(p.d)}</p>
       <div class="tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
-      <a href="${repo + p.f}">View code →</a>
+      <div class="links"><a href="${site + p.f}/website/">Website →</a><a href="${repo + p.f}">Code →</a></div>
     </article>`).join('');
 }
 </script>

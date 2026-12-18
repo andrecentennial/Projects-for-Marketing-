@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BreakBoard — gym staff scheduling without coverage gaps</title>
+<meta name="claude:search" content="Landing page for a gym staff scheduling tool that reads a Dayforce schedule and staggers breaks so every area stays covered. Stone and brick-red page whose main picture is a day timeline of staff shifts with meal and rest breaks, and one flagged coverage gap. Shift planner, break scheduler, workforce scheduling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141414,#f1eee9);--muted:light-dark(#5b5750,#aaa49a);--brick:#c8371e;--panel:light-dark(#ffffff,#211e1b);--line:light-dark(#d6d1c8,#35302b);--shift:light-dark(#141414,#e9e4dc);--meal:#c8371e;--rest:#e8902a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--brick);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;min-height:66px;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink)}
+.top b{font-weight:800;font-size:21px}
+.top a{text-decoration:none;font-weight:600;padding:10px 0}
+.hero{padding:44px 0 24px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:30px;align-items:end}
+.hero h1{font-size:clamp(38px,5.6vw,62px);font-weight:800}
+.hero p{margin:0;color:var(--muted);font-size:19px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+</style>
+<header class="wrap">
+  <div class="top"><b>BreakBoard</b><a href="https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/03-gym-scheduler">Source code</a></div>
+  <div class="hero">
+    <h1>Every break placed. Every area covered.</h1>
+    <p>BreakBoard reads your Dayforce schedule, staggers meal and rest breaks so the desk and the floor are never empty, and tells you exactly where you're short.</p>
+  </div>
+</header>
+
+<style>
+.board{background:var(--panel);border:2px solid var(--ink);margin-bottom:56px}
+.bhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:2px solid var(--ink);font-weight:700}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-weight:400;font-size:14px;color:var(--muted)}
+.key i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-inline-end:6px}
+.scroll{overflow-x:auto}
+.tl{min-width:760px;padding:8px 18px 18px}
+.hours,.row{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center}
+.hours div{position:relative;height:28px;font-size:13px;color:var(--muted)}
+.hours div span{position:absolute;transform:translateX(-50%)}
+.grp{font-weight:800;font-size:14px;margin:14px 0 4px;padding-top:8px;border-top:1px solid var(--line)}
+.row{min-height:38px}
+.row>span{font-weight:600;font-size:15px}
+.track{position:relative;height:22px}
+.track .s{position:absolute;top:8px;height:6px;background:var(--shift);border-radius:3px}
+.track .b{position:absolute;top:0;height:22px;border-radius:4px}
+.track .meal{background:var(--meal)}.track .rest{background:var(--rest)}
+.track .gap{outline:3px solid var(--brick);outline-offset:3px}
+.alert{display:flex;gap:12px;align-items:start;padding:14px 18px;border-top:2px solid var(--ink);background:light-dark(#fbe9e5,#2e1915)}
+.alert b{color:var(--brick)}
+</style>
+<section class="wrap" aria-label="Example break plan">
+  <div class="board">
+    <div class="bhead"><span>Tuesday · break plan</span><span class="key"><span><i style="background:var(--shift);height:6px;vertical-align:3px"></i>Shift</span><span><i style="background:var(--meal)"></i>Meal 30 min</span><span><i style="background:var(--rest)"></i>Rest 15 min</span></span></div>
+    <div class="scroll"><div class="tl" id="tl"></div></div>
+    <div class="alert"><b>⚠</b><span><b>11:30 · Front Desk:</b> Aisha leaves at 11:00, so Jordan is alone. His rest break would leave the desk empty. Add someone 11:30–11:45 or move his break.</span></div>
+  </div>
+  <p style="font-size:13px;color:var(--muted);margin:-46px 0 56px;padding-top:8px">Sample data with made-up names. The plan above is real output from BreakBoard's planner.</p>
+</section>
+
+<style>
+.dark{background:var(--ink);color:var(--bg);padding:64px 0}
+.dark h2,.plain h2{font-size:clamp(30px,4.2vw,46px);font-weight:800;margin-bottom:28px;max-width:20ch}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px}
+.three b{display:block;font-size:46px;color:var(--brick);font-weight:800;line-height:1}
+.three h3{font-size:21px;margin:10px 0 8px}
+.three p{margin:0;opacity:.8}
+.plain{padding:64px 0}
+.rules{border-top:2px solid var(--ink)}
+.rules div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px;padding:18px 0;border-bottom:1px solid var(--line)}
+.rules b{font-size:19px}
+.rules p{margin:0;color:var(--muted)}
+footer{padding:30px 0;font-size:14px;color:var(--muted);border-top:2px solid var(--ink)}
+@media(max-width:640px){.rules div{grid-template-columns:1fr;gap:4px}}
+</style>
+<section class="dark"><div class="wrap">
+  <h2>From Dayforce export to finished plan in three steps.</h2>
+  <div class="three">
+    <div><b>1</b><h3>Export</h3><p>A manager exports the week from Dayforce as a CSV. BreakBoard reads the common column layouts automatically.</p></div>
+    <div><b>2</b><h3>Plan</h3><p>Each break owed is tried in every 15-minute slot. BreakBoard keeps the most people on the floor and avoids coworkers breaking together.</p></div>
+    <div><b>3</b><h3>Fix the gaps</h3><p>Where coverage is impossible, the break is still given, because it's the law, and the gap is flagged for the manager.</p></div>
+  </div>
+</div></section>
+
+<section class="plain"><div class="wrap">
+  <h2>Rules it follows</h2>
+  <div class="rules">
+    <div><b>30-minute meal break</b><p>So nobody works more than 5 hours straight, in line with Ontario's Employment Standards Act. Adjustable for other provinces.</p></div>
+    <div><b>15-minute rest break</b><p>On shifts of 7 hours or more. This is workplace policy, so you set the length and window.</p></div>
+    <div><b>Minimum coverage per area</b><p>Front desk, fitness floor or any area in your export. Set how many people must stay on.</p></div>
+    <div><b>Privacy first</b><p>Staff schedules stay on your computer. Nothing is uploaded, and real exports never go in the code repository.</p></div>
+  </div>
+</div></section>
+<footer><div class="wrap">BreakBoard · a concept by <a href="https://github.com/andrecentennial">Andre Blake</a>. Not affiliated with Dayforce.</div></footer>
+
+<script>
+{
+  const DAY = [{"n":"Marcus Lee","r":"Fitness Floor","s":7,"e":15,"b":[["meal",9,30],["rest",12.5,15]]},{"n":"Tyrese Campbell","r":"Fitness Floor","s":7,"e":15,"b":[["meal",9.5,30],["rest",12.75,15]]},{"n":"Sofia Gomez","r":"Fitness Floor","s":15,"e":23,"b":[["meal",17.5,30],["rest",20.75,15]]},{"n":"Emma Wilson","r":"Fitness Floor","s":15,"e":23,"b":[["meal",17,30],["rest",20.5,15]]},{"n":"Jordan Reid","r":"Front Desk","s":6,"e":14,"b":[["meal",8.5,30],["rest",11.5,15]]},{"n":"Aisha Bello","r":"Front Desk","s":6,"e":11,"b":[["meal",8,30]]},{"n":"Priya Nair","r":"Front Desk","s":14,"e":22,"b":[["meal",16.5,30],["rest",19.75,15]]},{"n":"Liam Tremblay","r":"Front Desk","s":14,"e":22,"b":[["meal",16,30],["rest",19.5,15]]}];
+  const START = 6, END = 23, pct = (h) => ((h - START) / (END - START)) * 100;
+  const hours = [];
+  for (let h = START; h <= END; h += 2) hours.push(`<span style="left:${pct(h)}%">${h}:00</span>`);
+  let html = `<div class="hours"><span></span><div>${hours.join('')}</div></div>`;
+  for (const role of ['Front Desk', 'Fitness Floor']) {
+    html += `<div class="grp">${role}</div>`;
+    html += DAY.filter((p) => p.r === role).map((p) => `<div class="row"><span>${p.n}</span><div class="track">
+      <i class="s" style="left:${pct(p.s)}%;width:${pct(p.e) - pct(p.s)}%"></i>
+      ${p.b.map(([k, at, m]) => `<i class="b ${k}${p.n === 'Jordan Reid' && k === 'rest' ? ' gap' : ''}" title="${k} ${Math.floor(at)}:${String(Math.round((at % 1) * 60)).padStart(2, '0')}" style="left:${pct(at)}%;width:max(6px,${pct(at + m / 60) - pct(at)}%)"></i>`).join('')}
+    </div></div>`).join('');
+  }
+  document.getElementById('tl').innerHTML = html;
+}
+</script>
+</body>
+</html>

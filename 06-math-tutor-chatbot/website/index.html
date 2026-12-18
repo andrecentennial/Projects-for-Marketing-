@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathbuddy — math help that shows every step</title>
+<meta name="claude:search" content="Landing page for a high-school math tutor chatbot. Indigo page with a live mini tutor where you type an arithmetic problem and see each BEDMAS step explained, then sections on practice mode, exact fractions, natural-language input and privacy for schools. Homework helper, step-by-step math solver, BEDMAS explainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f6ff,#101024);--ink:light-dark(#18182b,#eeeefc);--muted:light-dark(#5c5c78,#a9a9c7);--brand:#5b5bd6;--soft:light-dark(#ecebff,#22224a);--card:light-dark(#fff,#191936);--ok:#138a52;--lime:#c6f432}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:14px;font-weight:600;text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--brand);color:#fff;padding-bottom:56px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:66px;gap:12px;flex-wrap:wrap}
+.top b{font-size:22px;font-weight:800}
+.top a{text-decoration:none;font-weight:600;padding:10px 0}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center;padding-top:28px}
+.hero h1{font-size:clamp(38px,5.6vw,62px);font-weight:800}
+.hero h1 span{color:var(--lime)}
+.hero p{font-size:19px;color:#e4e4ff;max-width:36ch;margin:18px 0 26px}
+.btn.go{background:var(--lime);color:#18182b}
+.btn.ghost{border:2px solid #ffffff88;margin-inline-start:8px}
+.chat{background:var(--card);color:var(--ink);border-radius:24px;padding:18px;box-shadow:0 24px 60px #0003;display:grid;gap:10px}
+.q{justify-self:end;background:var(--brand);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:90%}
+.a{background:var(--soft);border-radius:16px 16px 16px 4px;padding:12px 14px;max-height:330px;overflow:auto}
+.step{border-inline-start:3px solid var(--brand);padding:4px 10px;margin:6px 0}
+.step small{color:var(--muted);display:block}
+.step code{font-family:ui-monospace,monospace;font-size:16px}
+.ans{font-weight:800;color:var(--ok);font-size:19px;margin-top:6px}
+:root[data-theme=dark] .ans{color:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ans{color:var(--lime)}}
+.try{display:flex;gap:8px}
+.try input{flex:1;font:inherit;font-size:17px;min-height:50px;border-radius:12px;border:2px solid var(--soft);background:var(--bg);color:var(--ink);padding:0 12px}
+.try button{min-height:50px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-weight:600;padding:0 18px;cursor:pointer}
+.err{color:#c2410c}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
+</style>
+<header class="hero"><div class="wrap">
+  <div class="top"><b>🧮 Mathbuddy</b><a href="../public/">Open the tutor</a></div>
+  <div class="hgrid">
+    <div>
+      <h1>Math help that <span>shows its work.</span></h1>
+      <p>Type a problem the way you'd say it. Mathbuddy solves it one step at a time and tells you which BEDMAS rule it used, so you learn the method, not just the answer.</p>
+      <a class="btn go" href="../public/">Start solving</a><a class="btn ghost" href="https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/06-math-tutor-chatbot">Code</a>
+    </div>
+    <div class="chat" aria-label="Live demo">
+      <div class="q" id="q"></div>
+      <div class="a" id="a" aria-live="polite"></div>
+      <form class="try" id="f"><input id="in" aria-label="Try a problem" value="3 + 4 times (2 - 1) squared"><button>Solve</button></form>
+    </div>
+  </div>
+</div></header>
+
+<style>
+.feat{padding:64px 0}
+.feat h2,.trust h2{font-size:clamp(30px,4.4vw,46px);font-weight:800;margin-bottom:28px;max-width:22ch}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.fgrid div{background:var(--card);border-radius:20px;padding:22px}
+.fgrid b{display:inline-block;background:var(--soft);border-radius:10px;padding:6px 12px;font-family:ui-monospace,monospace;margin-bottom:12px}
+.fgrid h3{font-size:21px;margin-bottom:6px}
+.fgrid p{margin:0;color:var(--muted)}
+.trust{background:var(--lime);color:#18182b;padding:64px 0}
+.trust ul{margin:0;padding-inline-start:1.2em;display:grid;gap:10px;max-width:70ch;font-size:18px}
+footer{padding:30px 0;color:var(--muted);font-size:14px}
+</style>
+<section class="feat"><div class="wrap">
+  <h2>Built for how students actually get stuck.</h2>
+  <div class="fgrid">
+    <div><b>(2+3)×4</b><h3>Every step, every rule</h3><p>Brackets, exponents, × ÷, + −, left to right. Each step names the rule it used.</p></div>
+    <div><b>1/3 + 1/6 = 1/2</b><h3>Exact fractions</h3><p>No 0.49999… surprises. Answers stay exact, with a decimal when it helps.</p></div>
+    <div><b>"5 squared minus 1"</b><h3>Type it like you say it</h3><p>Understands times, divided by, plus, minus, squared and cubed.</p></div>
+    <div><b>Step 1 → ?</b><h3>Practice mode</h3><p>Reveal one step at a time and predict it first. That's how it sticks.</p></div>
+  </div>
+</div></section>
+<section class="trust"><div class="wrap">
+  <h2>Ready for classrooms</h2>
+  <ul>
+    <li>No sign-up, no personal information collected. The solver runs entirely in the browser.</li>
+    <li>Works on school Chromebooks and phones, with big buttons and dark mode.</li>
+    <li>Optional AI hints for word problems guide with questions instead of handing over answers.</li>
+  </ul>
+</div></section>
+<footer><div class="wrap">Mathbuddy · built by <a href="https://github.com/andrecentennial">Andre Blake</a></div></footer>
+
+<script type="module">
+import { solve, extractExpression } from '../engine/solver.js';
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const show = (text) => {
+    $('q').textContent = text;
+    const expr = extractExpression(text);
+    if (!expr) { $('a').innerHTML = '<span class="err">Try an arithmetic problem, like 12 ÷ (2 + 4).</span>'; return; }
+    try {
+      const r = solve(expr);
+      $('a').innerHTML = r.steps.map((s, i) => `<div class="step"><small>Step ${i + 1}: ${esc(s.rule)}</small><code>${esc(s.before)} = <b>${esc(s.after)}</b></code></div>`).join('')
+        + `<div class="ans">Answer: ${esc(r.answer.replace('-', '−'))}${r.decimal ? ` ≈ ${esc(r.decimal)}` : ''}</div>`;
+    } catch (e) {
+      $('a').innerHTML = `<span class="err">Hmm — ${esc(e.message)}</span>`;
+    }
+  };
+  $('f').addEventListener('submit', (e) => { e.preventDefault(); show($('in').value); });
+  show($('in').value);
+}
+</script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # 04 — Smart Gym Setup
 
+🌐 **Website:** [`website/index.html`](website/index.html) · live at https://andrecentennial.github.io/Projects-for-Marketing-/04-gym-automation/website/ once GitHub Pages is on
+
 One tap sets up a school gym for whatever is happening next: a varsity game, a three-court rental, an assembly, or end-of-day close-up. The software works out which dividers, basketball nets and curtains need to move, then moves them **one at a time** so the electrical system is never overloaded.
 
 ```

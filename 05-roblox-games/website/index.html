@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandit Breaker — a Roblox anime RPG</title>
+<meta name="claude:search" content="Game landing page for an anime-style Roblox RPG. Night poster with a huge moon, a swordsman silhouette facing bandits on a cliff, then the combat moves (combo, dodge, parry, skills), a five-island level path, and two smaller indie game concepts. Roblox game website, anime fighting game, bandit beater.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120d16;--ink:#fbf2e3;--muted:#c5b8c9;--moon:#f7e7c6;--red:#e63946;--panel:#1e1624;--gold:#ffca3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Dela Gothic One",sans-serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:12px;font-weight:800;text-decoration:none}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:#1b1230}
+.hero svg{display:block;width:100%;height:auto;min-height:340px;object-fit:cover}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(20px,5vw,60px)}
+.hero h1{font-size:clamp(44px,9vw,112px);color:var(--moon);text-shadow:0 4px 0 var(--red)}
+.over .wrap>*{max-width:min(100%,560px)}
+.hero p{font-size:clamp(17px,2vw,21px);max-width:44ch;text-shadow:0 2px 8px #120d16;margin:12px 0 22px;font-weight:700}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn.red{background:var(--red);color:#fff}
+.btn.line{border:2px solid var(--moon)}
+.tag{display:inline-block;background:var(--gold);color:#120d16;font-weight:800;border-radius:8px;padding:4px 12px;font-size:14px;margin-bottom:14px;align-self:start}
+@media(max-width:900px){.over .wrap>*{max-width:62%}}
+@media(max-width:640px){.over .wrap>*{max-width:100%}.over{position:static;padding:24px 0 36px}.hero svg{min-height:0}}
+</style>
+<header class="hero">
+  <svg viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A lone swordsman stands on a cliff under a giant moon, facing three bandits">
+    <rect width="1440" height="640" fill="#1b1230"/>
+    <circle cx="1030" cy="250" r="210" fill="#f7e7c6"/><circle cx="1080" cy="215" r="34" fill="#ead6ad"/><circle cx="960" cy="320" r="22" fill="#ead6ad"/>
+    <path d="M0 470 L180 380 L330 440 L520 330 L700 430 L880 360 L1080 440 L1260 350 L1440 420 V640 H0Z" fill="#2c1d3f"/>
+    <path d="M0 540 L240 470 L470 520 L760 440 L1000 500 L1440 460 V640 H0Z" fill="#3a1f2e"/>
+    <path d="M760 640 L840 500 L1440 500 V640Z" fill="#0b070d"/>
+    <g fill="#0b070d">
+      <path d="M1000 500 l-8-70 q-2-14 10-20 l16-6 q4-22 22-20 q16 2 15 22 l14 8 q10 6 8 20 l-6 66z"/>
+      <path d="M1034 386 q-6 -12 6-16 q10 0 10 12z"/>
+      <path d="M1030 405 L1180 310" stroke="#0b070d" stroke-width="7" stroke-linecap="round"/>
+      <path d="M1180 310 L1250 268" stroke="#fbf2e3" stroke-width="5" stroke-linecap="round"/>
+      <path d="M1020 410 C980 420 960 450 950 470" stroke="#e63946" stroke-width="8" fill="none" stroke-linecap="round"/>
+    </g>
+    <g fill="#120d16">
+      <path d="M860 500 l-4-46 q0-10 8-14 l8-4 q2-14 14-13 q10 1 10 13 l8 5 q6 4 5 13 l-3 46z"/>
+      <path d="M800 500 l-4-40 q0-9 7-12 l7-4 q2-12 12-11 q9 1 9 11 l7 5 q5 3 4 11 l-3 40z"/>
+      <path d="M740 500 l-3-34 q0-8 6-10 l6-3 q2-10 10-9 q8 1 8 10 l6 4 q4 3 3 9 l-2 33z"/>
+      <path d="M905 455 l24-30" stroke="#120d16" stroke-width="5"/><path d="M780 460 l-20-26" stroke="#120d16" stroke-width="5"/>
+    </g>
+    <g fill="#fbf2e3" opacity=".7"><circle cx="120" cy="80" r="2"/><circle cx="300" cy="150" r="1.5"/><circle cx="520" cy="60" r="2"/><circle cx="690" cy="120" r="1.5"/><circle cx="1350" cy="90" r="2"/><circle cx="1280" cy="190" r="1.5"/><circle cx="220" cy="230" r="1.5"/></g>
+  </svg>
+  <div class="over"><div class="wrap">
+    <span class="tag">In development for Roblox</span>
+    <h1>Bandit<br>Breaker</h1>
+    <p>Clear the bandit camps of five islands. Every fight is short, flashy and skill-based. Every win makes you visibly stronger.</p>
+    <div class="cta"><a class="btn red" href="#moves">See the moves</a><a class="btn line" href="https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/05-roblox-games">Dev log &amp; code</a></div>
+  </div></div>
+</header>
+
+<style>
+#moves{background:var(--red);color:#fff;padding:64px 0}
+#moves h2,#path h2,#more h2{font-size:clamp(32px,5vw,54px);margin-bottom:10px}
+#moves .lead{max-width:56ch;margin:0 0 28px;font-weight:700}
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.move{background:#120d16;color:var(--ink);border-radius:18px;padding:20px}
+.key{display:inline-grid;place-items:center;min-width:52px;height:52px;padding:0 10px;border-radius:12px;background:var(--moon);color:#120d16;font-family:"Dela Gothic One";font-size:20px;box-shadow:0 5px 0 #b9a57f}
+.move h3{font-size:24px;margin:16px 0 6px}
+.move p{margin:0;color:var(--muted)}
+</style>
+<section id="moves"><div class="wrap">
+  <h2>Not a click-fest.</h2>
+  <p class="lead">Most bandit beaters are click, click, click. Here, enemies flash red before they strike, so you can read them, dodge and punish.</p>
+  <div class="moves">
+    <div class="move"><span class="key">Click</span><h3>Three-hit combo</h3><p>Land the third hit in rhythm for double damage.</p></div>
+    <div class="move"><span class="key">Q</span><h3>Dodge dash</h3><p>A burst forward with a split second of invincibility.</p></div>
+    <div class="move"><span class="key">F</span><h3>Parry</h3><p>Time it on the red flash. The bandit is stunned and your next hit counts double.</p></div>
+    <div class="move"><span class="key">E · R</span><h3>Unlocked skills</h3><p>Flame Slash at level 5, Wind Step at 15, Thunder Drop at 30.</p></div>
+  </div>
+</div></section>
+
+<style>
+#path{padding:64px 0}
+#path .lead{color:var(--muted);margin:0 0 30px;max-width:56ch}
+.isles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end}
+.isle{background:var(--panel);border-radius:16px 16px 6px 6px;padding:16px;border-top:6px solid var(--c)}
+.isle b{font-family:"Dela Gothic One";font-size:28px;color:var(--c);display:block}
+.isle span{font-weight:800}
+.isle p{margin:4px 0 0;font-size:15px;color:var(--muted)}
+@media(max-width:760px){.isles{grid-template-columns:1fr}.isle{min-height:0!important}}
+</style>
+<section id="path"><div class="wrap">
+  <h2>Five islands. One legend.</h2>
+  <p class="lead">Each island unlocks at a level, ends in a boss with three phases, and drops cosmetics you can show off in the hub.</p>
+  <div class="isles" id="isles"></div>
+</div></section>
+
+<style>
+#more{background:var(--moon);color:#120d16;padding:64px 0}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:24px}
+.game{background:#fff8ec;border-radius:20px;padding:24px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px}
+.game h3{font-size:26px;margin-bottom:6px}
+.game p{margin:0}
+.fair{margin-top:28px;font-weight:700;max-width:70ch}
+footer{padding:30px 0;color:var(--muted);font-size:14px}
+</style>
+<section id="more"><div class="wrap">
+  <h2>More from the studio</h2>
+  <div class="games">
+    <div class="game"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#1b1230"/><path d="M30 60V30h12v30z" fill="#fbf2e3"/><path d="M28 30h16l-3-10H31z" fill="#e63946"/><circle cx="36" cy="16" r="7" fill="#ffca3a"/><path d="M36 16 70 6v20z" fill="#ffca3a" opacity=".35"/></svg><div><h3>Lantern Keeper</h3><p>Co-op, 1–4 players. Keep the lighthouse lit until dawn while shadow creatures creep in the dark. Light is your only weapon.</p></div></div>
+    <div class="game"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="16" fill="#3a86ff"/><rect x="0" y="54" width="72" height="18" fill="#1d4ed8"/><rect x="24" y="40" width="22" height="14" fill="#ffca3a"/><rect x="28" y="27" width="18" height="13" fill="#e63946" transform="rotate(-6 37 33)"/><rect x="26" y="14" width="20" height="13" fill="#52c27a" transform="rotate(5 36 20)"/></svg><div><h3>Stack Rush</h3><p>Party game, 4–12 players. Blocks rain down; stack the tallest tower before the water rises. Three wobbly minutes a round.</p></div></div>
+  </div>
+  <p class="fair">Fair play promise: cosmetics only. No pay-to-win, no buying power over other players, no loot boxes.</p>
+</div></section>
+<footer><div class="wrap">A game concept by <a href="https://github.com/andrecentennial">Andre Blake</a>. Roblox is a trademark of Roblox Corporation. This project is not affiliated with or endorsed by Roblox.</div></footer>
+
+<script>
+{
+  const I = [['Bamboo Coast', 1, 'Starter camps and your first boss, the Rope Chief.', '#52c27a', 90], ['Ember Ridge', 10, 'Volcanic bandits who throw fire pots.', '#f07b2a', 120], ['Mistveil', 25, 'Fog hides attackers. Listen for the warning.', '#9fb3c8', 150], ['Thunder Steppe', 45, 'Fast riders and lightning bosses.', '#ffca3a', 180], ['Crimson Keep', 70, 'The Bandit King\'s fortress.', '#e63946', 210]];
+  document.getElementById('isles').innerHTML = I.map(([n, l, d, c, h]) => `<div class="isle" style="--c:${c};min-height:${h + 60}px"><b>Lv ${l}</b><span>${n}</span><p>${d}</p></div>`).join('');
+}
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import { solve, extractExpression, MathError } from './engine/solver.js';
+import { solve, extractExpression, MathError } from '../engine/solver.js';
 
 const chat = document.getElementById('chat');
 const form = document.getElementById('ask');

@@ -1,5 +1,7 @@
 # 01 — Sudbury Bus Pass (working name: **RideEasy Sudbury**)
 
+🌐 **Website:** [`website/index.html`](website/index.html) · live at https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/ once GitHub Pages is on
+
 A transit pass app built around three ideas: **open → Face ID → pass on screen in under 2 seconds**, enter your card **once**, and pay with **Apple Pay / Google Pay**.
 
 > ⚠️ This is a concept/demo app. Real GOVA fares can only be sold through the City of Greater Sudbury's fare system. The QR code this app shows is a **demo** and will not work on a GOVA farebox. See [../CONTACTS.md](../CONTACTS.md) for how to pitch it to the City.

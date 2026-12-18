@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourtCommand — one-tap gym setup</title>
+<meta name="claude:search" content="Landing page for a school gym automation concept. Dark page with an interactive top-down hardwood gym of three courts; preset buttons such as varsity game and three-court rental move dividers, basketball backstops and a stage curtain one at a time with a step log and an emergency stop button. Gym divider controller, facility automation demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16130f;--panel:#221d17;--ink:#f6efe4;--muted:#b9ad9b;--wood:#d9a066;--line:#fff8ec;--orange:#f07b2a;--stop:#e5383b;--ok:#52c27a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;font-weight:800;line-height:1;margin:0;letter-spacing:.01em}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+button{font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;min-height:66px;gap:12px;flex-wrap:wrap}
+.top b{font-family:"Barlow Condensed";font-size:26px;font-weight:800}
+.top a{text-decoration:none;color:var(--muted);font-weight:600;padding:10px 0}
+.hero h1{font-size:clamp(46px,7vw,84px);margin-top:16px}
+.hero h1 span{color:var(--orange)}
+.hero p{color:var(--muted);font-size:19px;max-width:56ch;margin:14px 0 26px}
+</style>
+<header class="wrap hero">
+  <div class="top"><b>CourtCommand</b><a href="https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/04-gym-automation">Source code</a></div>
+  <h1>Set up the whole gym <span>with one tap.</span></h1>
+  <p>Pick the event. CourtCommand moves the dividers, baskets and curtains into place one at a time, with a person confirming each area is clear. Try it below.</p>
+</header>
+
+<style>
+.demo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-bottom:64px}
+.gym{background:var(--panel);border-radius:22px;padding:14px;align-self:start}
+.gym svg{width:100%;height:auto;display:block}
+.dev{transition:opacity .5s,stroke-width .5s,fill .5s}
+.side{display:grid;gap:12px;align-content:start}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.presets button{min-height:52px;border-radius:12px;border:2px solid #3a3128;background:var(--panel);color:var(--ink);font-weight:600;padding:6px 10px;text-align:start}
+.presets button[aria-pressed=true]{border-color:var(--orange);background:#3a2617}
+.presets button:disabled{opacity:.5;cursor:not-allowed}
+.stop{min-height:64px;border:0;border-radius:14px;background:var(--stop);color:#fff;font-family:"Barlow Condensed";font-size:28px;font-weight:800}
+.log{background:var(--panel);border-radius:16px;padding:14px 16px;min-height:220px;font-size:15px;display:grid;gap:6px;align-content:start}
+.log div{display:flex;gap:8px}
+.log .ok{color:var(--ok)}.log .bad{color:#ff8a8c;font-weight:600}.log .now{color:var(--orange);font-weight:600}
+.sample{font-size:13px;color:var(--muted)}
+@media(max-width:860px){.demo{grid-template-columns:1fr}}
+</style>
+<section class="wrap" aria-label="Interactive demo">
+  <div class="demo">
+    <div class="gym"><svg viewBox="0 0 900 470" role="img" aria-label="Top-down view of a gym with courts A, B and C, two divider curtains, six baskets and a stage curtain" id="gym">
+      <rect x="0" y="0" width="900" height="470" rx="14" fill="#d9a066"/>
+      <g stroke="#c48a52" stroke-width="2" opacity=".6" id="planks"></g>
+      <rect x="20" y="20" width="860" height="26" rx="4" fill="#3a2b1d"/>
+      <rect class="dev" id="CUR-STAGE" x="20" y="20" width="860" height="26" rx="4" fill="#8e1b1b"/>
+      <text x="450" y="38" text-anchor="middle" font-size="14" fill="#fff8ec" font-weight="600">STAGE</text>
+      <g fill="none" stroke="#fff8ec" stroke-width="3">
+        <rect x="30" y="70" width="270" height="380"/><rect x="315" y="70" width="270" height="380"/><rect x="600" y="70" width="270" height="380"/>
+        <circle cx="165" cy="260" r="34"/><circle cx="450" cy="260" r="34"/><circle cx="735" cy="260" r="34"/>
+        <line x1="30" y1="260" x2="300" y2="260"/><line x1="315" y1="260" x2="585" y2="260"/><line x1="600" y1="260" x2="870" y2="260"/>
+        <path d="M110 70v70h110V70M110 450v-70h110v70M395 70v70h110V70M395 450v-70h110v70M680 70v70h110V70M680 450v-70h110v70"/>
+      </g>
+      <g font-family="Barlow Condensed" font-weight="800" font-size="46" fill="#fff8ec" opacity=".55" text-anchor="middle"><text x="165" y="276">A</text><text x="450" y="276">B</text><text x="735" y="276">C</text></g>
+      <g id="baskets"></g>
+      <line class="dev" id="DIV-AB" x1="307" y1="60" x2="307" y2="460" stroke="#1d4ed8" stroke-width="3" stroke-dasharray="10 8"/>
+      <line class="dev" id="DIV-BC" x1="592" y1="60" x2="592" y2="460" stroke="#1d4ed8" stroke-width="3" stroke-dasharray="10 8"/>
+    </svg></div>
+    <div class="side">
+      <div class="presets" id="presets"></div>
+      <button class="stop" id="stop">STOP</button>
+      <div class="log" id="log" aria-live="polite"><div>Pick an event to set up the gym.</div></div>
+      <p class="sample">Simulation, sped up about 10×. Real moves take 25 to 45 seconds each.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.safe{background:var(--orange);color:#1b120a;padding:64px 0}
+.safe h2,.how h2{font-size:clamp(38px,5vw,58px);margin-bottom:26px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.rules div{background:#1b120a14;border-radius:16px;padding:20px}
+.rules h3{font-size:26px;margin-bottom:6px}
+.rules p{margin:0}
+.how{padding:64px 0}
+.how ol{margin:0;padding-inline-start:1.3em;display:grid;gap:12px;max-width:70ch;color:var(--muted)}
+.how b{color:var(--ink)}
+footer{padding:30px 0;color:var(--muted);font-size:14px;border-top:1px solid #3a3128}
+</style>
+<section class="safe"><div class="wrap">
+  <h2>Safety is the feature.</h2>
+  <div class="rules">
+    <div><h3>One motor at a time</h3><p>Never overloads the circuit, and every move is easy to watch.</p></div>
+    <div><h3>Eyes on every move</h3><p>An operator confirms each area is clear and in view before anything moves.</p></div>
+    <div><h3>Clear the air first</h3><p>Everything going up moves first. Then baskets come down before dividers.</p></div>
+    <div><h3>Stops on anything odd</h3><p>E-stop, a fault, or a move that takes too long stops everything at once.</p></div>
+  </div>
+</div></section>
+<section class="how"><div class="wrap">
+  <h2>Built to work with your equipment</h2>
+  <ol>
+    <li><b>Talks to the manufacturer's controller</b>, never directly to motors. Limit switches, brakes and key switches stay in charge.</li>
+    <li><b>Presets match your gym.</b> Varsity game, three-court rental, assembly, close-up, or anything your facility books.</li>
+    <li><b>Installed with your facilities team</b>, the equipment maker and a licensed electrician before it controls real hardware.</li>
+  </ol>
+</div></section>
+<footer><div class="wrap">CourtCommand · a concept by <a href="https://github.com/andrecentennial">Andre Blake</a></div></footer>
+
+<script>
+{
+  const DEVICES = [
+    ['DIV-AB','divider','Divider A/B','A/B'],['DIV-BC','divider','Divider B/C','B/C'],
+    ['BB-A-N','backstop','Court A north basket','A'],['BB-A-S','backstop','Court A south basket','A'],
+    ['BB-B-N','backstop','Court B north basket','B'],['BB-B-S','backstop','Court B south basket','B'],
+    ['BB-C-N','backstop','Court C north basket','C'],['BB-C-S','backstop','Court C south basket','C'],
+    ['CUR-STAGE','curtain','Stage curtain','Stage'],
+  ].map(([id, kind, label, zone]) => ({ id, kind, label, zone }));
+  const up = (ids) => Object.fromEntries(ids.map((i) => [i, 'up']));
+  const all = DEVICES.map((d) => d.id);
+  const PRESETS = {
+    'Varsity game': { ...up(all), 'BB-B-N': 'down', 'BB-B-S': 'down', 'CUR-STAGE': 'down' },
+    'Three-court rental': { ...up(all), 'DIV-AB': 'down', 'DIV-BC': 'down', 'BB-A-N': 'down', 'BB-A-S': 'down', 'BB-C-N': 'down', 'BB-C-S': 'down', 'CUR-STAGE': 'down' },
+    'Court A rental': { ...up(all), 'DIV-AB': 'down', 'BB-A-N': 'down', 'BB-A-S': 'down', 'CUR-STAGE': 'down' },
+    'Assembly': { ...up(all) },
+  };
+  const ORDER = { backstop: 0, curtain: 1, divider: 2 };
+  const state = { ...up(all), 'CUR-STAGE': 'down' };
+  const $ = (id) => document.getElementById(id);
+
+  // floor planks + baskets
+  let planks = '';
+  for (let y = 60; y < 470; y += 22) planks += `<line x1="0" y1="${y}" x2="900" y2="${y}"/>`;
+  $('planks').innerHTML = planks;
+  const bx = { A: 165, B: 450, C: 735 };
+  $('baskets').innerHTML = DEVICES.filter((d) => d.kind === 'backstop').map((d) => {
+    const north = d.id.endsWith('N'), x = bx[d.zone], y = north ? 62 : 446;
+    return `<g class="dev" id="${d.id}"><rect x="${x - 34}" y="${y - 6}" width="68" height="12" rx="3" fill="#1b120a"/><circle cx="${x}" cy="${north ? y + 18 : y - 18}" r="11" fill="none" stroke="#f07b2a" stroke-width="5"/></g>`;
+  }).join('');
+
+  const draw = () => {
+    for (const d of DEVICES) {
+      const el = $(d.id), isDown = state[d.id] === 'down';
+      if (d.kind === 'divider') { el.setAttribute('stroke-width', isDown ? 14 : 3); el.setAttribute('stroke-dasharray', isDown ? '' : '10 8'); el.style.opacity = isDown ? 1 : .55; }
+      else if (d.kind === 'curtain') el.style.opacity = isDown ? 1 : .15;
+      else el.style.opacity = isDown ? 1 : .25;
+    }
+  };
+
+  const plan = (targets) => {
+    const moves = DEVICES.filter((d) => targets[d.id] && targets[d.id] !== state[d.id]).map((d) => ({ ...d, target: targets[d.id] }));
+    const ups = moves.filter((m) => m.target === 'up').sort((a, b) => ORDER[b.kind] - ORDER[a.kind]);
+    const downs = moves.filter((m) => m.target === 'down').sort((a, b) => ORDER[a.kind] - ORDER[b.kind]);
+    return [...ups, ...downs];
+  };
+
+  let running = false, stopped = false;
+  const log = (html, cls = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; $('log').appendChild(d); return d; };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  async function run(name) {
+    if (running) return;
+    running = true; stopped = false;
+    document.querySelectorAll('#presets button').forEach((b) => { b.disabled = true; b.setAttribute('aria-pressed', b.dataset.p === name); });
+    $('log').innerHTML = '';
+    const moves = plan(PRESETS[name]);
+    log(`<b>${name}</b>: ${moves.length} move${moves.length === 1 ? '' : 's'} needed`);
+    for (const [i, m] of moves.entries()) {
+      log(`✓ Operator confirms ${m.zone === 'Stage' ? 'the stage' : m.zone.includes('/') ? 'the ' + m.zone + ' line' : 'Court ' + m.zone} is clear`, 'ok');
+      const line = log(`[${i + 1}/${moves.length}] ${m.label} → ${m.target}…`, 'now');
+      for (let t = 0; t < 10 && !stopped; t++) await wait(m.kind === 'divider' ? 110 : 80);
+      if (stopped) { line.className = 'bad'; line.textContent = `🛑 Stopped during ${m.label}. Everything halted.`; break; }
+      state[m.id] = m.target; draw();
+      line.className = ''; line.textContent = `[${i + 1}/${moves.length}] ${m.label} → ${m.target} ✓`;
+    }
+    if (!stopped) log('✅ Gym is set', 'ok');
+    running = false;
+    document.querySelectorAll('#presets button').forEach((b) => (b.disabled = false));
+  }
+
+  $('presets').innerHTML = Object.keys(PRESETS).map((p) => `<button data-p="${p}" aria-pressed="false">${p}</button>`).join('');
+  $('presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) run(b.dataset.p); });
+  $('stop').addEventListener('click', () => { if (running) stopped = true; else log('Nothing is moving.'); });
+  draw();
+}
+</script>
+</body>
+</html>
