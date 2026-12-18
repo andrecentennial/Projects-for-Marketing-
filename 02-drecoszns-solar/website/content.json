@@ -39,7 +39,7 @@
     },
     {
       "q": "Why Jamaica and Canada?",
-      "a": "Jamaica has high power prices and strong sun all year. Canada has long summer days and growing rebates. The app handles both seasons and currencies."
+      "a": "Jamaica pays some of the highest household power prices in the region and gets strong sun all year. In Canada, the free federal loan has closed, but Ontario still offers rebates, so homeowners need clear numbers. The app handles both."
     },
     {
       "q": "Do you sell my details to installers?",
@@ -48,6 +48,37 @@
     {
       "q": "Where do the electricity rates come from?",
       "a": "Each city's rate is kept in one settings file, so it can be updated the same day a utility changes its prices."
+    },
+    {
+      "q": "Should I take Ontario's solar rebate?",
+      "a": "Not always. If you accept Ontario's Home Renovation Savings solar rebate, you can't use net metering for that system, and many homeowners come out ahead with net metering instead. Compare both before you choose."
+    }
+  ],
+  "statsIntro": "The numbers behind the calculator. Every figure links to its source.",
+  "stats": [
+    {
+      "value": "US$0.29",
+      "label": "Household electricity price per kWh in Jamaica (Sept 2025), about 172% of the world average",
+      "source": "GlobalPetrolPrices",
+      "url": "https://www.globalpetrolprices.com/Jamaica/electricity_prices/"
+    },
+    {
+      "value": "J$26.84",
+      "label": "JPS fuel rate per kWh in July 2026; it changes every month",
+      "source": "JPS",
+      "url": "https://www.jpsco.com/payment-billing"
+    },
+    {
+      "value": "Up to $10,000",
+      "label": "Ontario rebates for new rooftop solar plus battery storage ($5,000 each)",
+      "source": "Save on Energy",
+      "url": "https://saveonenergy.ca/homerenovationsavings"
+    },
+    {
+      "value": "Oct 1, 2025",
+      "label": "Last day to apply for Canada's interest-free Greener Homes Loan; it is now closed",
+      "source": "Natural Resources Canada",
+      "url": "https://natural-resources.canada.ca/energy-efficiency/home-energy-efficiency/canada-greener-homes-initiative/canada-greener-homes-loan"
     }
   ]
 }

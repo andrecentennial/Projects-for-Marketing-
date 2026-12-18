@@ -46,6 +46,7 @@ Every `website/` folder has a `content.json`. Edit it on GitHub (pencil icon) an
 | The "Last updated" date | `lastUpdated` (YYYY-MM-DD) |
 | Prices and plans | `plans` (name, price, detail, `highlight: true` for the main plan) |
 | FAQ | `faq` (`q` and `a` pairs) |
+| Sourced facts ("By the numbers") | `stats` (`value`, `label`, `source`, `url`). Always link the original source. |
 | Any other text | Add `data-content="myKey"` to the element in index.html, then add `"myKey": "new text"` to content.json |
 
 The loader is `shared/site-content.js`. To preview locally, run `python3 -m http.server` in the repo root and open `http://localhost:8000/<folder>/website/`.

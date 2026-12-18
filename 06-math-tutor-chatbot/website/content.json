@@ -49,5 +49,32 @@
       "q": "What math does it cover?",
       "a": "Arithmetic and order of operations today. Equations and percentages are next."
     }
+  ],
+  "statsIntro": "Ontario students need more help with math. Every figure links to its source.",
+  "stats": [
+    {
+      "value": "59%",
+      "label": "Ontario Grade 9 students (English-language schools) who met the math standard in 2025–26",
+      "source": "CP24 / EQAO results",
+      "url": "https://www.cp24.com/news/2026/09/25/eqao-standardized-test-success-rates-up-slightly-from-previous-year/"
+    },
+    {
+      "value": "52%",
+      "label": "Grade 6 students who met the math standard in 2025–26",
+      "source": "CP24 / EQAO results",
+      "url": "https://www.cp24.com/news/2026/09/25/eqao-standardized-test-success-rates-up-slightly-from-previous-year/"
+    },
+    {
+      "value": "67%",
+      "label": "Students below the standard in Grade 6 (2021–22) who were still below it in Grade 9 (2024–25)",
+      "source": "EQAO tracking study",
+      "url": "https://www.eqao.com/wp-content/uploads/2026/02/EQAO-2025-Math-TrackingPathways.pdf"
+    },
+    {
+      "value": "US only",
+      "label": "Khanmigo's $4-a-month family and learner plans are only sold in the United States",
+      "source": "Khan Academy Help Center",
+      "url": "https://support.khanacademy.org/hc/tr/articles/25921448458893"
+    }
   ]
 }

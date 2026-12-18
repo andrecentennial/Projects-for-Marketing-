@@ -9,6 +9,7 @@
     - "Last updated" date      -> lastUpdated "YYYY-MM-DD"
     - Pricing / plans cards    -> plans [ { name, price, detail, highlight } ]
     - FAQ                      -> faq [ { q, a } ]
+    - Sourced facts            -> stats [ { value, label, source, url } ]
     - Any text on the page     -> add data-content="some.key" to an element in
                                   index.html, then put that key in content.json
   If content.json can't load (for example the page is opened straight from
@@ -61,6 +62,13 @@
       '.sc-faq details{background:' + panel + ';border-radius:14px;padding:4px 20px;margin:0 0 12px}' +
       '.sc-faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style-position:outside}' +
       '.sc-faq details p{margin:0 0 16px;color:' + muted + '}' +
+      '.sc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px}' +
+      '.sc-stat{background:' + panel + ';border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:8px;min-width:0}' +
+      '.sc-stat p{margin:0}' +
+      '.sc-stat .sc-val{font-size:32px;font-weight:800;line-height:1.1;color:' + a + '}' +
+      '.sc-stat .sc-lab{margin:0;color:' + ink + '}' +
+      '.sc-stat .sc-src{margin-top:auto;font-size:13px;color:' + muted + '}' +
+      '.sc-stat .sc-src a{color:inherit}' +
       '.sc-updated{display:block;margin-top:6px;opacity:.8;font-size:.9em}';
     document.head.appendChild(s);
   }
@@ -93,6 +101,29 @@
     s.appendChild(el('h2', '', title));
     if (sub) s.appendChild(el('p', 'sc-sub', sub));
     return s;
+  }
+
+
+  function stats(c, before) {
+    if (!c.stats || !c.stats.length) return;
+    var s = section('numbers', c.statsTitle || 'By the numbers', c.statsIntro);
+    var g = el('div', 'sc-stats');
+    c.stats.forEach(function (st) {
+      var card = el('div', 'sc-stat');
+      card.appendChild(el('p', 'sc-val', st.value));
+      card.appendChild(el('p', 'sc-lab', st.label));
+      var src = el('p', 'sc-src', 'Source: ');
+      var href = safeUrl(st.url);
+      if (href) {
+        var a = el('a', '', st.source);
+        a.href = href; a.target = '_blank'; a.rel = 'noopener';
+        src.appendChild(a);
+      } else src.appendChild(document.createTextNode(st.source || ''));
+      card.appendChild(src);
+      g.appendChild(card);
+    });
+    s.appendChild(g);
+    before.parentNode.insertBefore(s, before);
   }
 
   function plans(c, before) {
@@ -140,7 +171,7 @@
     var footer = document.querySelector('footer');
     var anchor = footer || null;
     banner(c.banner);
-    if (anchor) { plans(c, anchor); faq(c, anchor); }
+    if (anchor) { stats(c, anchor); plans(c, anchor); faq(c, anchor); }
     updated(c.lastUpdated, footer);
     document.dispatchEvent(new CustomEvent('site-content', { detail: c }));
   }

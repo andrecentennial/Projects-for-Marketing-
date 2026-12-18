@@ -50,5 +50,32 @@
       "q": "Is this an official Roblox game?",
       "a": "It is an independent game built on Roblox. Roblox is a trademark of Roblox Corporation."
     }
+  ],
+  "statsIntro": "Why Roblox, and why now. Every figure links to its source.",
+  "stats": [
+    {
+      "value": "138M",
+      "label": "Average daily Roblox players in Q3 2026",
+      "source": "GamesBeat",
+      "url": "https://gamesbeat.com/?p=337945"
+    },
+    {
+      "value": "24M",
+      "label": "Daily players in the U.S. and Canada in Q3 2026",
+      "source": "Gaming Amigos (Q3 2026 results)",
+      "url": "https://www.gamingamigos.com/post/roblox-q3-2026"
+    },
+    {
+      "value": "$1.5B",
+      "label": "Paid out to Roblox creators through Developer Exchange in 2025",
+      "source": "Statista",
+      "url": "https://statista.com/statistics/1376672/roblox-developer-payout"
+    },
+    {
+      "value": "$0.0038",
+      "label": "U.S. dollars paid per earned Robux when creators cash out",
+      "source": "Roblox Creator Hub",
+      "url": "https://create.roblox.com/docs/production/monetization/developer-exchange"
+    }
   ]
 }

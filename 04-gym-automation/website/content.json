@@ -50,5 +50,26 @@
       "q": "Does it replace our key switches?",
       "a": "No. Existing key switches and the building's safety systems stay in charge. Hardware control is off until the facility approves it."
     }
+  ],
+  "statsIntro": "Why every move needs a person watching and a log. Every figure links to its source.",
+  "stats": [
+    {
+      "value": "4",
+      "label": "Student deaths linked to motorized folding partitions in three U.S. states",
+      "source": "Maryland State Dept. of Education, 2024",
+      "url": "https://www.marylandpublicschools.org/programs/Documents/Operations/SchoolFacilities/MSDE-Safety-Guidelines-Use-Electric-Retractable-Partitions-2024-a.pdf"
+    },
+    {
+      "value": "4+",
+      "label": "Known cases of children caught in roll-up divider curtains while they retracted",
+      "source": "Maryland State Dept. of Education, 2024",
+      "url": "https://www.marylandpublicschools.org/programs/Documents/Operations/SchoolFacilities/MSDE-Safety-Guidelines-Use-Electric-Retractable-Partitions-2024-a.pdf"
+    },
+    {
+      "value": "Staff only",
+      "label": "After a 2018 death, Fairfax County schools allowed only staff named by the principal to run motorized partitions, with no students nearby",
+      "source": "NBC Washington",
+      "url": "https://www.nbcwashington.com/news/local/fairfax-county-rules-for-using-motorized-room-panels/157722/?amp=1"
+    }
   ]
 }
