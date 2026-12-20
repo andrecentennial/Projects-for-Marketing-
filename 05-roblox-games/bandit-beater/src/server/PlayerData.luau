@@ -10,7 +10,7 @@ local Progression = require(ReplicatedStorage.Shared.Progression)
 
 local store = DataStoreService:GetDataStore("BanditBreaker_v" .. Config.SaveVersion)
 
-export type Data = { level: number, xp: number, coins: number }
+export type Data = { level: number, xp: number, coins: number, cosmetics: { string }? }
 local PlayerData = {}
 local cache: { [Player]: Data } = {}
 local loadedOk: { [Player]: boolean } = {}
@@ -41,6 +41,20 @@ end
 
 function PlayerData.get(player: Player): Data?
 	return cache[player]
+end
+
+-- Cosmetics are looks only (never stats). Returns true the first time it's unlocked.
+function PlayerData.unlock(player: Player, cosmetic: string): boolean
+	local data = cache[player]
+	if not data then
+		return false
+	end
+	data.cosmetics = data.cosmetics or {}
+	if table.find(data.cosmetics :: { string }, cosmetic) then
+		return false
+	end
+	table.insert(data.cosmetics :: { string }, cosmetic)
+	return true
 end
 
 function PlayerData.reward(player: Player, xp: number, coins: number)
@@ -77,6 +91,7 @@ Players.PlayerAdded:Connect(function(player)
 	end)
 	loadedOk[player] = ok
 	local data: Data = (ok and saved) or { level = 1, xp = 0, coins = 0 }
+	data.cosmetics = data.cosmetics or {} -- older saves don't have this yet
 	if not ok then
 		warn(`Could not load {player.Name}'s data; progress this session won't be saved`)
 	end

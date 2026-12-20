@@ -66,9 +66,17 @@ local function onAttack(player: Player)
 		damage *= 2 -- reward for a successful parry
 	end
 	hum:TakeDamage(damage)
-	if hum.Health <= 0 and not target:GetAttribute("Rewarded") then
+	-- remember who helped, so a boss can reward everyone who fought it
+	local helpers = target:FindFirstChild("Attackers") :: Folder?
+	if helpers and not helpers:FindFirstChild(tostring(player.UserId)) then
+		local tag = Instance.new("ObjectValue")
+		tag.Name = tostring(player.UserId)
+		tag.Value = player
+		tag.Parent = helpers
+	end
+	if hum.Health <= 0 and not target:GetAttribute("Rewarded") and not target:GetAttribute("IsBoss") then
 		target:SetAttribute("Rewarded", true)
-		PlayerData.reward(player, Config.Bandit.XpReward, Config.Bandit.CoinReward)
+		PlayerData.reward(player, target:GetAttribute("XpReward") or Config.Bandit.XpReward, target:GetAttribute("CoinReward") or Config.Bandit.CoinReward)
 	end
 end
 

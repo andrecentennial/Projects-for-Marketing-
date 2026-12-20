@@ -20,9 +20,13 @@ export const api = {
   paymentSheet: (token, productId) =>
     request('/api/payment-sheet', { token, method: 'POST', body: { productId } }),
   activate: (token, passId) => request(`/api/passes/${passId}/activate`, { token, method: 'POST' }),
+  demoPurchase: (token, productId) => request('/api/demo-purchase', { token, method: 'POST', body: { productId } }),
+  // Fares and service notices are set by the agency in the admin panel.
+  products: () => request('/api/products'),
+  notices: () => request('/api/notices'),
 };
 
-// Example fares for the demo. Real prices must come from the transit agency.
+// Shown only if the server can't be reached. Real prices come from the server.
 export const PRODUCTS = [
   { id: 'single', name: 'Single ride', priceCents: 350 },
   { id: 'day', name: 'Day pass', priceCents: 1000 },

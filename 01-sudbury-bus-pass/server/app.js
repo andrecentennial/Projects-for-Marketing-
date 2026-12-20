@@ -1,0 +1,269 @@
+// RideEasy API. createApp() takes its database and Stripe client as arguments,
+// so tests can run it against an in-memory database with no network.
+import express from 'express';
+import crypto from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ObjectId } from 'mongodb';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+
+// Used only to fill an empty products collection. Prices are examples, not GOVA fares.
+export const DEFAULT_PRODUCTS = [
+  { _id: 'single', name: 'Single ride', priceCents: 350, rides: 1, days: null, active: true, sort: 1, demo: true },
+  { _id: 'day', name: 'Day pass', priceCents: 1000, rides: null, days: 1, active: true, sort: 2, demo: true },
+  { _id: 'six', name: '6-ride card', priceCents: 1800, rides: 6, days: null, active: true, sort: 3, demo: true },
+  { _id: 'month', name: '31-day pass', priceCents: 8800, rides: null, days: 31, active: true, sort: 4, demo: true },
+];
+
+export const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const toId = (s) => (ObjectId.isValid(s) && String(new ObjectId(s)) === s ? new ObjectId(s) : null);
+const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+// Make sure each index exists with the right options. If an older index has the same
+// keys but is missing `unique`, replace it rather than crash on start-up.
+export async function ensureIndexes(db) {
+  const want = [
+    ['riders', { tokenHash: 1 }, { unique: true, name: 'tokenHash_unique' }],
+    ['riders', { email: 1 }, { unique: true, name: 'email_unique' }],
+    ['passes', { riderId: 1, createdAt: -1 }, { name: 'riderId_createdAt' }],
+    ['passes', { paymentIntentId: 1 }, { unique: true, sparse: true, name: 'paymentIntentId_unique' }],
+    ['notices', { active: 1, startsAt: -1 }, { name: 'active_startsAt' }],
+  ];
+  for (const [coll, keys, opts] of want) {
+    const c = db.collection(coll);
+    const existing = await c.indexes().catch(() => []);
+    for (const ix of existing) {
+      const sameKeys = JSON.stringify(ix.key) === JSON.stringify(keys);
+      if ((sameKeys || ix.name === opts.name) && (!!ix.unique !== !!opts.unique || ix.name !== opts.name || !sameKeys)) {
+        await c.dropIndex(ix.name);
+      }
+    }
+    await c.createIndex(keys, opts);
+  }
+  if ((await db.collection('products').countDocuments({})) === 0) {
+    await db.collection('products').insertMany(DEFAULT_PRODUCTS.map((p) => ({ ...p })));
+  }
+}
+
+// Tiny in-memory rate limiter: enough to slow down guessing on one server.
+function limiter({ windowMs, max }) {
+  const hits = new Map();
+  return (req, res, next) => {
+    const key = `${req.ip}:${req.path}`;
+    const now = Date.now();
+    const h = (hits.get(key) || []).filter((t) => now - t < windowMs);
+    h.push(now);
+    hits.set(key, h);
+    if (h.length > max) return res.status(429).json({ error: 'Too many requests. Try again in a minute.' });
+    next();
+  };
+}
+
+export function createApp({ db, stripe = null, adminToken = '', webhookSecret = '', now = () => Date.now() }) {
+  const riders = db.collection('riders');
+  const passes = db.collection('passes');
+  const products = db.collection('products');
+  const notices = db.collection('notices');
+  const auditLog = db.collection('auditLog');
+  const demoMode = !stripe;
+
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+
+  const grantPass = async ({ riderId, product, paymentIntentId }) => {
+    const doc = {
+      riderId,
+      productId: product._id,
+      name: product.name,
+      ridesLeft: product.rides ?? null,
+      validUntil: product.days ? now() + product.days * 86_400_000 : null,
+      createdAt: new Date(now()),
+    };
+    if (paymentIntentId) {
+      // upsert on paymentIntentId, so a retried webhook never creates a second pass
+      await passes.updateOne({ paymentIntentId }, { $setOnInsert: { ...doc, paymentIntentId } }, { upsert: true });
+    } else {
+      await passes.insertOne({ ...doc, demo: true });
+    }
+  };
+
+  // Stripe webhook needs the raw body, so it's registered before express.json().
+  app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (req, res) => {
+    if (!stripe) return res.status(404).end();
+    let event;
+    try {
+      event = stripe.webhooks.constructEvent(req.body, req.headers['stripe-signature'], webhookSecret);
+    } catch (err) {
+      return res.status(400).send(`Webhook signature failed: ${err.message}`);
+    }
+    if (event.type === 'payment_intent.succeeded') {
+      const pi = event.data.object;
+      const product = await products.findOne({ _id: pi.metadata?.productId });
+      const riderId = toId(pi.metadata?.riderId);
+      if (product && riderId) await grantPass({ riderId, product, paymentIntentId: pi.id });
+    }
+    res.json({ received: true });
+  });
+
+  app.use(express.json({ limit: '20kb' }));
+
+  app.get('/api/health', (req, res) => res.json({ ok: true, payments: demoMode ? 'demo' : 'stripe' }));
+
+  async function auth(req, res, next) {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if (!token) return res.status(401).json({ error: 'Not signed in' });
+    req.rider = await riders.findOne({ tokenHash: sha256(token) });
+    if (!req.rider) return res.status(401).json({ error: 'Session expired' });
+    next();
+  }
+
+  app.post('/api/register', limiter({ windowMs: 60_000, max: 10 }), async (req, res) => {
+    const name = str(req.body?.name, 80);
+    const email = str(req.body?.email, 200).toLowerCase();
+    const fareType = ['Adult', 'Student', 'Senior'].includes(req.body?.fareType) ? req.body.fareType : 'Adult';
+    if (!name || !EMAIL.test(email)) return res.status(400).json({ error: 'Name and a valid email are required' });
+    if (await riders.findOne({ email })) return res.status(409).json({ error: 'Email already registered' });
+
+    const customer = stripe ? await stripe.customers.create({ name, email }) : null;
+    const token = crypto.randomBytes(32).toString('base64url');
+    await riders.insertOne({
+      name, email,
+      fareType: fareType === 'Adult' ? 'Adult' : `${fareType} (pending verification)`,
+      stripeCustomerId: customer?.id ?? null,
+      tokenHash: sha256(token), // only the hash is stored
+      createdAt: new Date(now()),
+    });
+    res.json({ token, name, fareType });
+  });
+
+  app.get('/api/products', async (req, res) => {
+    const list = await products.find({ active: true }).sort({ sort: 1 }).toArray();
+    res.json({ demo: demoMode, products: list.map(({ _id, name, priceCents }) => ({ id: _id, name, priceCents })) });
+  });
+
+  app.get('/api/notices', async (req, res) => {
+    const t = new Date(now());
+    const list = await notices.find({ active: true }).sort({ startsAt: -1 }).toArray();
+    res.json(list
+      .filter((n) => (!n.startsAt || new Date(n.startsAt) <= t) && (!n.endsAt || new Date(n.endsAt) > t))
+      .map(({ _id, title, body, level }) => ({ id: _id, title, body, level })));
+  });
+
+  app.get('/api/passes', auth, async (req, res) => {
+    const list = await passes.find({ riderId: req.rider._id }).sort({ createdAt: -1 }).toArray();
+    res.json(list.map(({ _id, name, ridesLeft, validUntil }) => ({ id: _id, name, ridesLeft, validUntil })));
+  });
+
+  app.post('/api/payment-sheet', auth, async (req, res) => {
+    const product = await products.findOne({ _id: str(req.body?.productId, 40), active: true });
+    if (!product) return res.status(400).json({ error: 'Unknown product' });
+    if (demoMode) return res.json({ demo: true });
+
+    const ephemeralKey = await stripe.ephemeralKeys.create({ customer: req.rider.stripeCustomerId }, { apiVersion: '2024-06-20' });
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount: product.priceCents, // price decided by the server, never by the phone
+      currency: 'cad',
+      customer: req.rider.stripeCustomerId,
+      setup_future_usage: 'off_session', // saves the card, so the rider enters it only once
+      automatic_payment_methods: { enabled: true },
+      metadata: { riderId: String(req.rider._id), productId: product._id },
+    });
+    res.json({ paymentIntent: paymentIntent.client_secret, ephemeralKey: ephemeralKey.secret, customer: req.rider.stripeCustomerId });
+  });
+
+  // Demo mode only (no Stripe key set): add the pass straight away, no payment.
+  app.post('/api/demo-purchase', auth, async (req, res) => {
+    if (!demoMode) return res.status(404).json({ error: 'Not available' });
+    const product = await products.findOne({ _id: str(req.body?.productId, 40), active: true });
+    if (!product) return res.status(400).json({ error: 'Unknown product' });
+    await grantPass({ riderId: req.rider._id, product });
+    res.json({ paid: true, demo: true });
+  });
+
+  app.post('/api/passes/:id/activate', auth, async (req, res) => {
+    const id = toId(req.params.id);
+    const pass = id && (await passes.findOne({ _id: id, riderId: req.rider._id }));
+    if (!pass) return res.status(404).json({ error: 'Pass not found' });
+    if (pass.ridesLeft != null) {
+      // atomic: only decrements if a ride is left, so two quick taps can't both use the last ride
+      const used = await passes.updateOne({ _id: pass._id, ridesLeft: { $gte: 1 } }, { $inc: { ridesLeft: -1 } });
+      if (used.modifiedCount === 0) return res.status(400).json({ error: 'No rides left' });
+    } else if (pass.validUntil < now()) {
+      return res.status(400).json({ error: 'Pass expired' });
+    }
+    // DEMO code. A real agency issues its own signed format.
+    const qr = `RIDEEASY-DEMO.${pass._id}.${now()}.${crypto.randomBytes(6).toString('hex')}`;
+    res.json({ qr, expiresInSeconds: 300 });
+  });
+
+  // ---- Admin (transit agency staff) ----
+  const adminHash = adminToken ? sha256(adminToken) : null;
+  function admin(req, res, next) {
+    const token = req.headers.authorization?.replace('Bearer ', '') || '';
+    const ok = adminHash && crypto.timingSafeEqual(Buffer.from(sha256(token)), Buffer.from(adminHash));
+    if (!ok) return res.status(401).json({ error: 'Admin sign-in required' });
+    next();
+  }
+  const audit = (action, detail) => auditLog.insertOne({ action, detail, at: new Date(now()) });
+
+  app.use('/api/admin', limiter({ windowMs: 60_000, max: 60 }));
+  app.get('/api/admin/summary', admin, async (req, res) => {
+    res.json({
+      riders: await riders.countDocuments({}),
+      passes: await passes.countDocuments({}),
+      payments: demoMode ? 'demo' : 'stripe',
+    });
+  });
+  app.get('/api/admin/products', admin, async (req, res) => res.json(await products.find({}).sort({ sort: 1 }).toArray()));
+  app.put('/api/admin/products/:id', admin, async (req, res) => {
+    const id = str(req.params.id, 40);
+    if (!/^[a-z0-9-]{1,40}$/.test(id)) return res.status(400).json({ error: 'Product id: lower-case letters, numbers and dashes' });
+    const b = req.body || {};
+    const priceCents = Math.round(Number(b.priceCents));
+    const rides = b.rides == null || b.rides === '' ? null : Math.round(Number(b.rides));
+    const days = b.days == null || b.days === '' ? null : Math.round(Number(b.days));
+    const name = str(b.name, 60);
+    if (!name || !(priceCents >= 50 && priceCents <= 100_000)) return res.status(400).json({ error: 'Name and a price between $0.50 and $1,000 are required' });
+    if ((rides == null) === (days == null)) return res.status(400).json({ error: 'Set either a number of rides or a number of days' });
+    if ((rides != null && !(rides >= 1 && rides <= 100)) || (days != null && !(days >= 1 && days <= 366))) return res.status(400).json({ error: 'Rides 1–100 or days 1–366' });
+    const doc = { name, priceCents, rides, days, active: b.active !== false, sort: Math.round(Number(b.sort) || 99), demo: false };
+    await products.updateOne({ _id: id }, { $set: doc }, { upsert: true });
+    await audit('product.save', { id, ...doc });
+    res.json({ id, ...doc });
+  });
+  app.get('/api/admin/notices', admin, async (req, res) => res.json(await notices.find({}).sort({ startsAt: -1 }).toArray()));
+  app.post('/api/admin/notices', admin, async (req, res) => {
+    const b = req.body || {};
+    const title = str(b.title, 80);
+    const body = str(b.body, 500);
+    const level = ['info', 'warning', 'alert'].includes(b.level) ? b.level : 'info';
+    const startsAt = b.startsAt ? new Date(b.startsAt) : new Date(now());
+    const endsAt = b.endsAt ? new Date(b.endsAt) : null;
+    if (!title || !body) return res.status(400).json({ error: 'Title and message are required' });
+    if (Number.isNaN(startsAt.getTime()) || (endsAt && Number.isNaN(endsAt.getTime()))) return res.status(400).json({ error: 'Dates must be valid' });
+    const doc = { title, body, level, active: true, startsAt, endsAt, demo: false };
+    const r = await notices.insertOne(doc);
+    await audit('notice.create', { id: r.insertedId, title });
+    res.json({ id: r.insertedId, ...doc });
+  });
+  app.post('/api/admin/notices/:id/end', admin, async (req, res) => {
+    const id = toId(req.params.id);
+    if (!id) return res.status(404).json({ error: 'Notice not found' });
+    const r = await notices.updateOne({ _id: id }, { $set: { active: false, endsAt: new Date(now()) } });
+    if (!r.matchedCount) return res.status(404).json({ error: 'Notice not found' });
+    await audit('notice.end', { id });
+    res.json({ ok: true });
+  });
+  app.get('/api/admin/audit', admin, async (req, res) => res.json(await auditLog.find({}).sort({ at: -1 }).limit(50).toArray()));
+
+  app.use('/admin', express.static(path.join(HERE, 'admin')));
+
+  app.use((err, req, res, next) => {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong' });
+  });
+  return app;
+}

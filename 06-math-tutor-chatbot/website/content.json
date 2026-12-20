@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-18",
+  "lastUpdated": "2026-12-19",
   "theme": {
     "accent": "#5b5bd6",
     "ink": "var(--ink)",
@@ -7,10 +7,10 @@
     "panel": "var(--card)"
   },
   "banner": {
-    "id": "2026-12-pilot",
-    "text": "Teachers: Mathbuddy is looking for one Grade 9 class to pilot it in 2027.",
-    "linkText": "See plans",
-    "linkUrl": "#plans"
+    "id": "2026-12-algebra",
+    "text": "New: Mathbuddy now solves equations like 2x + 3 = 11 and percentage questions, step by step.",
+    "linkText": "Try it",
+    "linkUrl": "../public/"
   },
   "plansTitle": "Plans",
   "plansIntro": "Step-by-step answers are always free. Prices are planning figures in Canadian dollars.",
@@ -47,7 +47,7 @@
     },
     {
       "q": "What math does it cover?",
-      "a": "Arithmetic and order of operations today. Equations and percentages are next."
+      "a": "Arithmetic and order of operations, linear equations (one-step, two-step, brackets, x on both sides, fractions) and percentages (percent of, what percent, increase and decrease, percent change). Every answer is checked by putting it back into the problem."
     }
   ],
   "statsIntro": "Ontario students need more help with math. Every figure links to its source.",

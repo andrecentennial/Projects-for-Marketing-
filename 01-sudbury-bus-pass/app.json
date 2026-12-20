@@ -2,7 +2,7 @@
   "expo": {
     "name": "RideEasy Sudbury",
     "slug": "rideeasy-sudbury",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -10,16 +10,57 @@
       "supportsTablet": false,
       "infoPlist": {
         "NSFaceIDUsageDescription": "Use Face ID to open your bus pass quickly and securely."
+      },
+      "buildNumber": "1",
+      "config": {
+        "usesNonExemptEncryption": false
       }
     },
     "android": {
       "package": "com.andreblake.rideeasy",
-      "permissions": ["USE_BIOMETRIC", "USE_FINGERPRINT"]
+      "permissions": [
+        "USE_BIOMETRIC"
+      ],
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0B1220"
+      },
+      "blockedPermissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-secure-store",
-      ["expo-local-authentication", { "faceIDPermission": "Use Face ID to open your bus pass quickly and securely." }],
-      ["@stripe/stripe-react-native", { "merchantIdentifier": "merchant.com.andreblake.rideeasy", "enableGooglePay": true }]
-    ]
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Use Face ID to open your bus pass quickly and securely."
+        }
+      ],
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.andreblake.rideeasy",
+          "enableGooglePay": true
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B1220"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "scheme": "rideeasy",
+    "description": "Show your bus pass in two taps. Face ID, Apple Pay and Google Pay, and live service notices."
   }
 }

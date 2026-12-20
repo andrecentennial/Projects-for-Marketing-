@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>RideEasy admin</title>
+  <style>
+    :root { color-scheme: light dark; --bg: light-dark(#f4f7f7,#0c1416); --panel: light-dark(#fff,#13201f); --ink: light-dark(#0c1416,#e8f3f2); --muted: light-dark(#4d6365,#9fb7b6); --line: light-dark(#d9e4e3,#24393a); --accent: #0f8f86; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--ink); }
+    main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
+    h1 { margin: 0 0 4px; } .muted { color: var(--muted); font-size: 14px; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 16px 0; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
+    input, select, textarea { width: 100%; font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); min-height: 42px; }
+    button { font: inherit; font-weight: 600; padding: 9px 14px; min-height: 42px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+    button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; } th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    td input { min-height: 36px; padding: 6px 8px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; } .row > * { flex: 1 1 160px; }
+    .kpis { display: flex; gap: 12px; flex-wrap: wrap; } .kpis div { background: var(--bg); border-radius: 10px; padding: 10px 14px; min-width: 120px; } .kpis b { display: block; font-size: 24px; }
+    .err { color: #c0392b; font-weight: 600; } .scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>RideEasy admin</h1>
+    <p class="muted">For transit agency staff. Fare and notice changes reach riders the next time they open the app. Every change is logged.</p>
+
+    <section id="login">
+      <form id="login-form" class="row">
+        <div><label for="token">Admin password</label><input id="token" type="password" autocomplete="current-password" required /></div>
+        <button type="submit" style="flex:0 0 auto">Sign in</button>
+      </form>
+      <p class="err" id="login-err" role="alert"></p>
+    </section>
+
+    <div id="app" hidden>
+      <section><div class="kpis" id="kpis"></div></section>
+
+      <section aria-labelledby="fares-h">
+        <h2 id="fares-h">Fares</h2>
+        <p class="muted">Set rides <em>or</em> days for each product. Untick "On sale" to hide a product.</p>
+        <div class="scroll"><table><thead><tr><th>ID</th><th>Name</th><th>Price ($)</th><th>Rides</th><th>Days</th><th>Order</th><th>On sale</th><th></th></tr></thead><tbody id="products"></tbody></table></div>
+        <button class="ghost" id="add-product" type="button" style="margin-top:10px">Add product</button>
+        <p class="err" id="fare-err" role="alert"></p>
+      </section>
+
+      <section aria-labelledby="notices-h">
+        <h2 id="notices-h">Service notices</h2>
+        <form id="notice-form">
+          <div class="row">
+            <div><label for="n-title">Title</label><input id="n-title" maxlength="80" required /></div>
+            <div style="flex:0 1 160px"><label for="n-level">Type</label><select id="n-level"><option value="info">Info</option><option value="warning">Detour or delay</option><option value="alert">Urgent</option></select></div>
+          </div>
+          <label for="n-body">Message</label><textarea id="n-body" maxlength="500" rows="3" required></textarea>
+          <div class="row">
+            <div><label for="n-start">Starts</label><input id="n-start" type="datetime-local" /></div>
+            <div><label for="n-end">Ends (optional)</label><input id="n-end" type="datetime-local" /></div>
+            <button type="submit" style="flex:0 0 auto">Publish notice</button>
+          </div>
+        </form>
+        <p class="err" id="notice-err" role="alert"></p>
+        <div class="scroll"><table><thead><tr><th>Notice</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody id="notices"></tbody></table></div>
+      </section>
+
+      <section aria-labelledby="audit-h">
+        <h2 id="audit-h">Change log</h2>
+        <div class="scroll"><table><tbody id="audit"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+  <script src="admin.js"></script>
+</body>
+</html>

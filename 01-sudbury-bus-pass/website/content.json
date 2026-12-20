@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-18",
+  "lastUpdated": "2026-12-19",
   "theme": {
     "accent": "#2ec4b6",
     "onAccent": "#0b1220",
@@ -58,6 +58,10 @@
     {
       "q": "What happens to my passes if I lose my phone?",
       "a": "Passes are saved to your account, so you sign in on the new phone and they are still there."
+    },
+    {
+      "q": "How does the transit agency change fares or post a detour?",
+      "a": "Agency staff sign in to the RideEasy admin panel, edit fares or publish a notice, and riders see it the next time they open the app. No app update is needed, and every change is logged."
     }
   ],
   "statsIntro": "Why a better rider app matters now. Every figure links to its source.",

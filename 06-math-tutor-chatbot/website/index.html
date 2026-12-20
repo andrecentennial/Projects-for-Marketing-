@@ -96,17 +96,16 @@ footer{padding:30px 0;color:var(--muted);font-size:14px}
 <footer><div class="wrap">Mathbuddy · built by <a href="https://github.com/andrecentennial">Andre Blake</a></div></footer>
 
 <script type="module">
-import { solve, extractExpression } from '../engine/solver.js';
+import { answer } from '../engine/router.js';
 {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const show = (text) => {
     $('q').textContent = text;
-    const expr = extractExpression(text);
-    if (!expr) { $('a').innerHTML = '<span class="err">Try an arithmetic problem, like 12 ÷ (2 + 4).</span>'; return; }
     try {
-      const r = solve(expr);
-      $('a').innerHTML = r.steps.map((s, i) => `<div class="step"><small>Step ${i + 1}: ${esc(s.rule)}</small><code>${esc(s.before)} = <b>${esc(s.after)}</b></code></div>`).join('')
+      const r = answer(text);
+      if (!r) { $('a').innerHTML = '<span class="err">Try 12 ÷ (2 + 4), 2x + 3 = 11 or 15% of 80.</span>'; return; }
+      $('a').innerHTML = r.steps.map((s, i) => `<div class="step"><small>Step ${i + 1}: ${esc(s.rule)}</small><code>${s.work != null ? `<b>${esc(s.work)}</b>` : `${esc(s.before)} = <b>${esc(s.after)}</b>`}</code></div>`).join('')
         + `<div class="ans">Answer: ${esc(r.answer.replace('-', '−'))}${r.decimal ? ` ≈ ${esc(r.decimal)}` : ''}</div>`;
     } catch (e) {
       $('a').innerHTML = `<span class="err">Hmm — ${esc(e.message)}</span>`;

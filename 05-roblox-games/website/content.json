@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-18",
+  "lastUpdated": "2026-12-19",
   "theme": {
     "accent": "#ffca3a",
     "onAccent": "#120d16",
@@ -8,8 +8,8 @@
     "panel": "var(--panel)"
   },
   "banner": {
-    "id": "2026-12-devlog",
-    "text": "Devlog: combat prototype is playable in Roblox Studio.",
+    "id": "2026-12-island1",
+    "text": "Devlog: Island 1 and the first boss, Chief Razorfang, are playable in Roblox Studio.",
     "linkText": "See the code",
     "linkUrl": "https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/05-roblox-games"
   },
@@ -44,7 +44,7 @@
     },
     {
       "q": "When can I play?",
-      "a": "The combat prototype runs in Roblox Studio now. A public test is planned once the first zone is finished."
+      "a": "Island 1 (Bandit Cove) and its boss are playable in Roblox Studio now. A closed test with 20 players comes next, then a public launch."
     },
     {
       "q": "Is this an official Roblox game?",

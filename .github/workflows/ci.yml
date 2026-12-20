@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        project: [01-sudbury-bus-pass, 02-drecoszns-solar, 06-math-tutor-chatbot, 08-creator-toolkit]
+        project: [01-sudbury-bus-pass, 02-drecoszns-solar, 03-gym-scheduler, 06-math-tutor-chatbot, 08-creator-toolkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,6 +38,17 @@ jobs:
           node-version: 22
       - run: node --test tests/*.test.js
         working-directory: ${{ matrix.project }}
+
+  rideeasy-server:
+    name: RideEasy server tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm test
+        working-directory: 01-sudbury-bus-pass/server
 
   python:
     name: Python tests

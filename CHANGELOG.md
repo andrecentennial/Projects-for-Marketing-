@@ -2,6 +2,17 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## 2026-12-19: version 1.0
+
+### Added
+- **RideEasy server 1.0:** fares and service notices live in MongoDB; agency admin panel (`/admin`) to edit fares and post or end notices, with a change log; demo mode that works with no Stripe keys; Stripe test-key-only guard; input validation, rate limiting, safe pass ids; index self-repair on start-up; 7 tests.
+- **RideEasy app:** fares and notices come from the server; demo purchases; clearer activation errors.
+- **MongoDB:** `rideeasy` (riders, passes, products, notices, auditLog) and `mathbuddy` (progress) databases with indexes and sample fares and notices.
+- **Mathbuddy:** linear equations (brackets, both sides, fractions, any letter, with a check step) and percentages (of, what percent, increase/decrease, percent change); optional anonymous progress saving; 6 new tests.
+- **BreakBoard web planner** (`03-gym-scheduler/web/`): upload a Dayforce CSV, set coverage per area, see the timeline, download CSV or print. Same results as the Python planner, checked by a shared test.
+- **Bandit Breaker:** Island 1 (Bandit Cove) builds itself; Chief Razorfang boss with 3 phases, shared rewards and a cosmetic drop; boss health bar; bandit AI shared with boss adds.
+- **Store readiness** for RideEasy and Drecoszns: pinned dependencies, icons, splash screens, `eas.json`, store listings, privacy policy pages and `docs/STORE-SUBMISSION.md`. Both apps bundle for iOS and Android.
+
 ## 2026-12-18 (later)
 
 ### Added

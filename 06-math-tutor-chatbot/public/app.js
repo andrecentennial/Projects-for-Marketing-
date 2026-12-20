@@ -1,4 +1,4 @@
-import { solve, extractExpression, MathError } from '../engine/solver.js';
+import { answer, MathError } from '../engine/router.js';
 
 const chat = document.getElementById('chat');
 const form = document.getElementById('ask');
@@ -20,17 +20,31 @@ function bubble(who, html) {
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 function stepHtml(step, i) {
-  return `<div class="step"><div class="rule">Step ${i + 1}: ${esc(step.rule)}</div>
-    <div class="calc">${esc(step.before)} = <b>${esc(step.after)}</b></div>
-    <div class="calc">→ ${esc(step.expression)}</div></div>`;
+  const body = step.work != null
+    ? `<div class="calc"><b>${esc(step.work)}</b></div>` // equations and percentages
+    : `<div class="calc">${esc(step.before)} = <b>${esc(step.after)}</b></div>
+    <div class="calc">→ ${esc(step.expression)}</div>`;
+  return `<div class="step"><div class="rule">Step ${i + 1}: ${esc(step.rule)}</div>${body}</div>`;
+}
+
+const HOW = { arithmetic: 'using BEDMAS', equation: 'by doing the same thing to both sides', percent: 'step by step' };
+
+// Anonymous practice tally, saved only when Mathbuddy runs on its own server.
+// No names or problem text are sent, just the kind of problem.
+function recordProgress(kind) {
+  if (location.hostname.endsWith('github.io') || location.protocol === 'file:') return;
+  let id = null;
+  try { id = localStorage.getItem('mb-device') || crypto.randomUUID(); localStorage.setItem('mb-device', id); } catch { return; }
+  fetch('/api/progress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId: id, kind }) }).catch(() => {});
 }
 
 function answerHtml(r) {
-  return `<div class="answer">Answer: ${esc(r.answer.replace('-', '−'))}${r.decimal ? ` ≈ ${esc(r.decimal)}` : ''}</div>`;
+  return `<div class="answer">Answer: ${esc(r.answer.replace('-', '−'))}${r.decimal ? ` ≈ ${esc(r.decimal)}` : ''}</div>${r.note ? `<div class="rule">${esc(r.note)}</div>` : ''}`;
 }
 
 function showSolution(r) {
-  const intro = `${pick(ENCOURAGE)} Let's solve <b>${esc(r.problem)}</b> using BEDMAS:`;
+  const intro = `${pick(ENCOURAGE)} Let's solve <b>${esc(r.problem)}</b> ${HOW[r.kind] || ''}:`;
+  recordProgress(r.kind);
   if (!practice.checked) {
     bubble('bot', intro + r.steps.map(stepHtml).join('') + answerHtml(r));
     return;
@@ -66,17 +80,17 @@ async function askAi(question) {
     const data = await res.json();
     thinking.innerHTML = esc(data.reply || data.error || 'Sorry, I could not answer that.').replace(/\n/g, '<br>');
   } catch {
-    thinking.innerHTML = "I can solve arithmetic like <code>12 ÷ (2 + 4)</code>. For word problems, start the server so I can use AI help.";
+    thinking.innerHTML = "I can solve arithmetic like <code>12 ÷ (2 + 4)</code>, equations like <code>2x + 3 = 11</code> and percentages like <code>15% of 80</code>. For word problems, AI help needs the Mathbuddy server.";
   }
 }
 
 function handle(text) {
   if (!text.trim()) return;
   bubble('user', esc(text));
-  const expr = extractExpression(text);
-  if (!expr) return askAi(text);
   try {
-    showSolution(solve(expr));
+    const r = answer(text);
+    if (!r) return askAi(text);
+    showSolution(r);
   } catch (e) {
     if (e instanceof MathError) bubble('bot', `<span class="error">Hmm — ${esc(e.message)}</span>`);
     else throw e;
@@ -97,4 +111,4 @@ document.querySelectorAll('[data-k]').forEach((b) =>
   }),
 );
 
-bubble('bot', "Hi! I'm Mathbuddy 👋 Send me any arithmetic problem and I'll show every step. Turn on <b>Practice mode</b> to try each step yourself first.");
+bubble('bot', "Hi! I'm Mathbuddy 👋 Send me arithmetic, an equation like 2x + 3 = 11, or a percentage like 15% of 80, and I'll show every step. Turn on <b>Practice mode</b> to try each step yourself first.");

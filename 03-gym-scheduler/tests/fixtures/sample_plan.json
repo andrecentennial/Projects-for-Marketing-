@@ -1,0 +1,205 @@
+{
+ "breaks": [
+  [
+   "Jordan Reid",
+   "meal",
+   "2026-12-21 08:00",
+   30
+  ],
+  [
+   "Jordan Reid",
+   "rest",
+   "2026-12-21 11:30",
+   15
+  ],
+  [
+   "Priya Nair",
+   "meal",
+   "2026-12-21 08:30",
+   30
+  ],
+  [
+   "Priya Nair",
+   "rest",
+   "2026-12-21 11:45",
+   15
+  ],
+  [
+   "Marcus Lee",
+   "meal",
+   "2026-12-21 09:00",
+   30
+  ],
+  [
+   "Marcus Lee",
+   "rest",
+   "2026-12-21 12:30",
+   15
+  ],
+  [
+   "Sofia Gomez",
+   "meal",
+   "2026-12-21 09:30",
+   30
+  ],
+  [
+   "Sofia Gomez",
+   "rest",
+   "2026-12-21 12:45",
+   15
+  ],
+  [
+   "Tyrese Campbell",
+   "meal",
+   "2026-12-21 10:00",
+   30
+  ],
+  [
+   "Tyrese Campbell",
+   "rest",
+   "2026-12-21 13:30",
+   15
+  ],
+  [
+   "Aisha Bello",
+   "meal",
+   "2026-12-21 16:00",
+   30
+  ],
+  [
+   "Aisha Bello",
+   "rest",
+   "2026-12-21 19:30",
+   15
+  ],
+  [
+   "Liam Tremblay",
+   "meal",
+   "2026-12-21 16:30",
+   30
+  ],
+  [
+   "Liam Tremblay",
+   "rest",
+   "2026-12-21 19:45",
+   15
+  ],
+  [
+   "Emma Wilson",
+   "meal",
+   "2026-12-21 17:00",
+   30
+  ],
+  [
+   "Emma Wilson",
+   "rest",
+   "2026-12-21 20:30",
+   15
+  ],
+  [
+   "Noah Singh",
+   "meal",
+   "2026-12-21 17:30",
+   30
+  ],
+  [
+   "Noah Singh",
+   "rest",
+   "2026-12-21 20:45",
+   15
+  ],
+  [
+   "Aisha Bello",
+   "meal",
+   "2026-12-22 08:00",
+   30
+  ],
+  [
+   "Jordan Reid",
+   "meal",
+   "2026-12-22 08:30",
+   30
+  ],
+  [
+   "Jordan Reid",
+   "rest",
+   "2026-12-22 11:30",
+   15
+  ],
+  [
+   "Marcus Lee",
+   "meal",
+   "2026-12-22 09:00",
+   30
+  ],
+  [
+   "Marcus Lee",
+   "rest",
+   "2026-12-22 12:30",
+   15
+  ],
+  [
+   "Tyrese Campbell",
+   "meal",
+   "2026-12-22 09:30",
+   30
+  ],
+  [
+   "Tyrese Campbell",
+   "rest",
+   "2026-12-22 12:45",
+   15
+  ],
+  [
+   "Liam Tremblay",
+   "meal",
+   "2026-12-22 16:00",
+   30
+  ],
+  [
+   "Liam Tremblay",
+   "rest",
+   "2026-12-22 19:30",
+   15
+  ],
+  [
+   "Priya Nair",
+   "meal",
+   "2026-12-22 16:30",
+   30
+  ],
+  [
+   "Priya Nair",
+   "rest",
+   "2026-12-22 19:45",
+   15
+  ],
+  [
+   "Emma Wilson",
+   "meal",
+   "2026-12-22 17:00",
+   30
+  ],
+  [
+   "Emma Wilson",
+   "rest",
+   "2026-12-22 20:30",
+   15
+  ],
+  [
+   "Sofia Gomez",
+   "meal",
+   "2026-12-22 17:30",
+   30
+  ],
+  [
+   "Sofia Gomez",
+   "rest",
+   "2026-12-22 20:45",
+   15
+  ]
+ ],
+ "problems": [
+  "Tue Dec 22 11:30: Front Desk drops below 1 on floor during Jordan Reid's rest break \u2014 add coverage"
+ ]
+}

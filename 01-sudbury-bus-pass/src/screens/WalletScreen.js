@@ -14,9 +14,11 @@ export default function WalletScreen({ session, onBuy, onWhy }) {
   const [active, setActive] = useState(null); // { qr, expiresAt }
   const [now, setNow] = useState(Date.now());
   const [loading, setLoading] = useState(false);
+  const [notices, setNotices] = useState([]);
 
   const load = useCallback(async () => {
     setLoading(true);
+    api.notices().then(setNotices).catch(() => {}); // detours and fare news from the agency
     try {
       setPasses(await api.passes(session.token));
     } catch (e) {
@@ -41,8 +43,12 @@ export default function WalletScreen({ session, onBuy, onWhy }) {
       {
         text: 'Activate',
         onPress: async () => {
-          const { qr } = await api.activate(session.token, pass.id);
-          setActive({ qr, expiresAt: Date.now() + QR_LIFETIME_S * 1000 });
+          try {
+            const { qr, expiresInSeconds = QR_LIFETIME_S } = await api.activate(session.token, pass.id);
+            setActive({ qr, expiresAt: Date.now() + expiresInSeconds * 1000 });
+          } catch (e) {
+            Alert.alert('Could not activate', e.message);
+          }
           load();
         },
       },
@@ -53,6 +59,13 @@ export default function WalletScreen({ session, onBuy, onWhy }) {
       <ScrollView refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
         <Text style={type.small}>{session.name} · {session.fareType} fare</Text>
         <Text style={[type.title, { marginBottom: space.md }]}>My pass</Text>
+
+        {notices.map((n) => (
+          <View key={n.id} style={[styles.notice, n.level !== 'info' && styles.noticeWarn]} accessibilityRole="alert">
+            <Text style={[type.body, { fontWeight: '700' }]}>{n.title}</Text>
+            <Text style={type.small}>{n.body}</Text>
+          </View>
+        ))}
 
         {active && secondsLeft > 0 ? (
           <View style={styles.qrCard} accessibilityLabel={`Pass active, ${secondsLeft} seconds left`}>
@@ -93,4 +106,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg, padding: space.lg },
   qrCard: { backgroundColor: 'white', borderRadius: 20, padding: space.lg, alignItems: 'center' },
   passCard: { backgroundColor: colors.card, borderRadius: 16, padding: space.md, marginBottom: space.md },
+  notice: { backgroundColor: colors.card, borderRadius: 12, padding: space.md, marginBottom: space.md, borderLeftWidth: 0, borderWidth: 2, borderColor: colors.accent },
+  noticeWarn: { borderColor: colors.danger },
 });

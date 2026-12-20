@@ -8,7 +8,10 @@ import { api } from './api';
  * - Every purchase after that: saved card is pre-selected → one tap + Face ID.
  */
 export async function buyPass(token, productId) {
-  const { paymentIntent, ephemeralKey, customer } = await api.paymentSheet(token, productId);
+  const sheet = await api.paymentSheet(token, productId);
+  // Demo mode (server has no Stripe key yet): the server adds the pass with no payment.
+  if (sheet.demo) return api.demoPurchase(token, productId);
+  const { paymentIntent, ephemeralKey, customer } = sheet;
 
   const init = await initPaymentSheet({
     merchantDisplayName: 'RideEasy Sudbury',

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BreakBoard: plan today's breaks</title>
+  <meta name="description" content="Upload a Dayforce schedule export and get a break plan that keeps every area covered. Runs in your browser; staff data never leaves your computer." />
+  <style>
+    :root { color-scheme: light dark; --bg: light-dark(#faf7f2,#141210); --panel: light-dark(#fff,#1e1b18); --ink: light-dark(#1d1915,#f2ece4); --muted: light-dark(#6b6258,#b3a99d); --line: light-dark(#e6dfd4,#34302b); --accent: #c8371e; --shift: light-dark(#e9e2d6,#3a342d); --meal: #c8371e; --rest: #e8962e; --ok: light-dark(#17803d,#5ad08a); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
+    main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 64px; }
+    h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); } .muted { color: var(--muted); }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 16px 0; }
+    .drop { border: 2px dashed var(--line); border-radius: 14px; padding: 28px 16px; text-align: center; }
+    .drop.over { border-color: var(--accent); }
+    button, .btn { font: inherit; font-weight: 600; min-height: 44px; padding: 10px 16px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    button:focus-visible, input:focus-visible, label.btn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .cov { display: flex; gap: 12px; flex-wrap: wrap; }
+    .cov label { display: flex; gap: 8px; align-items: center; background: var(--bg); padding: 6px 10px; border-radius: 10px; }
+    .cov input { width: 64px; font: inherit; padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+    .problems li { margin-bottom: 6px; } .ok { color: var(--ok); font-weight: 700; } .bad { color: var(--accent); font-weight: 700; }
+    .day h3 { margin: 18px 0 6px; } .role { margin: 10px 0 4px; font-weight: 700; color: var(--muted); font-size: 14px; }
+    .tl { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 4px 10px; font-size: 14px; }
+    .track { position: relative; height: 26px; background: var(--bg); border-radius: 6px; }
+    .bar { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; }
+    .bar.shift { background: var(--shift); } .bar.meal { background: var(--meal); } .bar.rest { background: var(--rest); }
+    .hours { position: relative; height: 18px; font-size: 11px; color: var(--muted); }
+    .hours span { position: absolute; transform: translateX(-50%); }
+    .legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+    .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+    .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; } th, td { text-align: left; padding: 6px; border-bottom: 1px solid var(--line); }
+    @media (max-width: 600px) { .tl { grid-template-columns: 92px 1fr; } }
+    @media print { .no-print { display: none !important; } .panel { border: 0; } body { background: #fff; color: #000; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="row" style="justify-content:space-between">
+      <div>
+        <h1>BreakBoard</h1>
+        <p class="muted">Upload a schedule. Every break gets placed so no area runs short. Breaks follow Ontario's 30-minute eating period rule.</p>
+      </div>
+      <a class="btn ghost no-print" href="../website/" style="background:transparent;color:var(--ink);border:1px solid var(--line)">About BreakBoard</a>
+    </header>
+
+    <section class="panel no-print" aria-labelledby="up-h">
+      <h2 id="up-h">1. Add the schedule</h2>
+      <div class="drop" id="drop">
+        <p><b>Drop a Dayforce schedule export (CSV) here</b></p>
+        <div class="row" style="justify-content:center">
+          <label class="btn">Choose file<input id="file" type="file" accept=".csv,text/csv" class="sr" /></label>
+          <button type="button" class="ghost" id="sample">Try sample data</button>
+        </div>
+        <p class="muted" style="font-size:14px;margin-bottom:0">The file is read in your browser and never uploaded. Only names, IDs, dates, times and areas are used.</p>
+      </div>
+      <p class="bad" id="err" role="alert"></p>
+    </section>
+
+    <section class="panel no-print" id="settings" hidden aria-labelledby="set-h">
+      <h2 id="set-h">2. Minimum people on the floor in each area</h2>
+      <div class="cov" id="cov"></div>
+      <div class="row" style="margin-top:14px"><button type="button" id="run">Plan breaks</button></div>
+    </section>
+
+    <section class="panel" id="result" hidden aria-labelledby="res-h" aria-live="polite">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="res-h">Break plan</h2>
+        <div class="row no-print">
+          <button type="button" class="ghost" id="csv">Download CSV</button>
+          <button type="button" class="ghost" onclick="print()">Print</button>
+        </div>
+      </div>
+      <p id="summary"></p>
+      <ul class="problems" id="problems"></ul>
+      <div class="legend"><span><i style="background:var(--shift)"></i>Shift</span><span><i style="background:var(--meal)"></i>Meal break (30 min)</span><span><i style="background:var(--rest)"></i>Rest break (15 min)</span></div>
+      <div id="days"></div>
+    </section>
+    <p class="muted" style="font-size:13px">Rules: shifts of 5 hours or more get a 30-minute meal break between hours 2 and 4.5; shifts of 7 hours or more also get a 15-minute rest break. Check union contracts and workplace policy for anything stricter.</p>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

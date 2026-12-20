@@ -23,6 +23,30 @@ local Config = {
 		MaxAlive = 6,
 		RespawnDelay = 4,
 	},
+	-- Island 1: Bandit Cove. Built by Island1.server.luau if the map doesn't have it.
+	Island = {
+		Name = "Bandit Cove",
+		Radius = 160, -- studs
+		CampSpawns = 6,
+	},
+	Boss = {
+		Name = "Chief Razorfang",
+		MinLevel = 3, -- the arena gate opens at this level (about 16 bandits from level 1)
+		MaxHealth = 1500,
+		SlamDamage = 18,
+		SlamRadius = 14,
+		ChargeDamage = 25,
+		TelegraphTime = 0.7, -- red flash before every boss attack
+		AttackInterval = 2.4,
+		Phase2At = 0.66, -- fraction of health
+		Phase3At = 0.33,
+		Phase3Speed = 1.35, -- attacks come this much faster in phase 3
+		AddsInPhase3 = 2, -- bandits he calls for help
+		XpReward = 400,
+		CoinReward = 120,
+		RewardCosmetic = "ChiefsBandana", -- cosmetic only, never stats
+		RespawnDelay = 60,
+	},
 	SaveVersion = 1,
 }
 

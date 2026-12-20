@@ -2,10 +2,42 @@
   "expo": {
     "name": "Drecoszns",
     "slug": "drecoszns",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "ios": { "bundleIdentifier": "com.andreblake.drecoszns" },
-    "android": { "package": "com.andreblake.drecoszns" }
+    "ios": {
+      "bundleIdentifier": "com.andreblake.drecoszns",
+      "buildNumber": "1",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.andreblake.drecoszns",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#005A28"
+      },
+      "permissions": []
+    },
+    "plugins": [
+      "expo-status-bar"
+    ],
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#005A28"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "scheme": "drecoszns",
+    "description": "Free solar calculator for Jamaica and Canada: panels, cost, savings and payback from your power bill."
   }
 }
