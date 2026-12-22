@@ -2,6 +2,14 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## 2026-12-21: deploy-ready
+
+- RideEasy API and Mathbuddy have Dockerfiles, `/api/health` checks and a Render blueprint (`render.yaml`). GitHub now builds both images on every push. Guide: `docs/DEPLOY.md`.
+- Privacy notices now say where data is actually stored during testing (AWS, Virginia) and promise a move to Montréal before launch.
+- Portfolio: seven projects with v1.0 status and "Try it" links. Cards are written into the page, so search engines and AI crawlers see them without running JavaScript.
+- Links page shows project cards right away instead of waiting on the network. Fixed the doubled "New: New:" text.
+- CourtCommand's share image uses its safety statistic.
+
 ## 2026-12-21: future-proofing
 
 ### Added

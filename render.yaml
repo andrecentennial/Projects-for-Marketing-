@@ -1,0 +1,34 @@
+# Render Blueprint: hosts the two servers from this repo.
+# In Render: New > Blueprint > pick this repo. Secrets marked sync: false
+# are typed into Render's dashboard, never committed here.
+services:
+  - type: web
+    name: rideeasy-api
+    runtime: docker
+    rootDir: 01-sudbury-bus-pass/server
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: rideeasy
+      - key: STRIPE_SECRET_KEY      # sk_test_ only; the server refuses live keys
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: ADMIN_TOKEN
+        generateValue: true
+  - type: web
+    name: mathbuddy
+    runtime: docker
+    rootDir: 06-math-tutor-chatbot
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: mathbuddy
+      - key: ANTHROPIC_API_KEY      # optional: word-problem hints
+        sync: false

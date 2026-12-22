@@ -12,18 +12,17 @@ function linkCard(label, url, note) {
   return el('a', { class: 'link', href: out(url), rel: 'noopener' }, el('b', {}, label), note ? el('span', {}, note) : null);
 }
 
-async function projectCards() {
-  // Each card uses the project's own "What's new" banner, so it stays current by itself.
-  const cards = await Promise.all(PROJECTS.map(async (p) => {
-    const site = `${SITE_BASE}/${p.folder}/website/`;
-    let note = p.pitch;
-    try {
-      const r = await fetch(`../../${p.folder}/website/content.json`, { cache: 'no-cache' });
-      if (r.ok) { const c = await r.json(); if (c.banner?.text) note = `New: ${c.banner.text}`; }
-    } catch { /* keep the pitch */ }
-    return linkCard(p.name, site, note);
-  }));
-  return cards;
+function projectCards() {
+  // Cards show straight away with each project's pitch, then switch to its own
+  // "What's new" banner as it arrives, so the page never waits on the network.
+  return PROJECTS.map((p) => {
+    const card = linkCard(p.name, `${SITE_BASE}/${p.folder}/website/`, p.pitch);
+    fetch(`../../${p.folder}/website/content.json`, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c) => { if (c?.banner?.text) card.querySelector('span').textContent = `New: ${c.banner.text}`; })
+      .catch(() => { /* keep the pitch */ });
+    return card;
+  });
 }
 
 async function main() {
@@ -38,7 +37,7 @@ async function main() {
     .map((s) => el('a', { class: 'btn ghost', href: s.url, rel: 'me noopener' }, s.label)));
 
   const links = (cfg.featured || []).filter((f) => safe(f.url)).map((f) => linkCard(f.label, f.url, f.note));
-  if (cfg.projectsFromContent !== false) links.push(...(await projectCards()));
+  if (cfg.projectsFromContent !== false) links.push(...projectCards());
   $('links').replaceChildren(...links);
 
   const n = cfg.newsletter || {};

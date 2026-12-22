@@ -58,3 +58,5 @@ The loader is `shared/site-content.js`. After editing, run `python3 tools/sync_c
 **Future-proofing:** `docs/FUTURE-PROOFING.md` covers AI search, social search, AI labels, accessibility rules and store changes, with a yearly calendar. Pages carry their content in the HTML (`tools/bake_content.py`), and every push runs a WCAG 2.2 AA check (`tools/a11y_check.py`).
 
 See `docs/INDUSTRY-READINESS.md` for what each project needs before launch, `SECURITY.md` for security rules and `CHANGELOG.md` for what changed. To preview locally, run `python3 -m http.server` in the repo root and open `http://localhost:8000/<folder>/website/`.
+
+**Putting the servers online:** see [docs/DEPLOY.md](docs/DEPLOY.md). `render.yaml` hosts the RideEasy API and Mathbuddy on Render's free tier from this repo.

@@ -180,7 +180,8 @@ def og_image(folder: str) -> None:
     for line in wrap(c["seo"]["description"], f_body, 1040)[:4]:
         d.text((80, y), line, font=f_body, fill="#d6d8e0")
         y += 48
-    stat = (c.get("stats") or [None])[0]
+    stats = c.get("stats") or [None]
+    stat = stats[min(int(c["seo"].get("ogStat", 0)), len(stats) - 1)]
     if stat:
         d.text((80, 440), stat["value"], font=f_stat, fill=accent)
         label = wrap(stat["label"], f_small, 1040 - d.textlength(stat["value"], font=f_stat) - 40)[:2]
