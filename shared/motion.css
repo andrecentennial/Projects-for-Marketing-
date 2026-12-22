@@ -176,6 +176,7 @@
 }
 .sc-float a:hover { background: color-mix(in srgb, var(--sc-ink, CanvasText) 9%, transparent); }
 .sc-float a:focus-visible { outline: 3px solid var(--sc-accent, Highlight); outline-offset: 2px; }
+.sc-float a.on:hover { background: color-mix(in srgb, var(--sc-ink, CanvasText) 18%, transparent); }
 .sc-float a.on { background: color-mix(in srgb, var(--sc-ink, CanvasText) 12%, transparent); box-shadow: inset 0 -2px 0 var(--sc-accent, Highlight); }
 .sc-float-brand { font-weight: 800 !important; padding-right: 10px !important; }
 .sc-float-links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }

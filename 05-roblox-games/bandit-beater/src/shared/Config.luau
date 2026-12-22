@@ -11,6 +11,7 @@ local Config = {
 		DodgeCooldown = 1.5,
 		ParryWindow = 0.25,
 		ParryStun = 1.5,
+		FinisherKnockback = 28, -- studs/second added to a bandit hit by a combo finisher
 	},
 	Bandit = {
 		MaxHealth = 60,

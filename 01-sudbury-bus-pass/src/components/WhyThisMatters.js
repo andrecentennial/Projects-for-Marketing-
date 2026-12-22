@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Pressable, Linking, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, Linking, StyleSheet, ActivityIndicator } from 'react-native';
+import Tap from './Tap';
 import { BUNDLED, loadContent } from '../services/content';
 import { formatDate } from '../lib/content.js';
 
@@ -32,7 +33,7 @@ export default function WhyThisMatters({ colors, title = 'Why this matters' }) {
       )}
 
       {content.stats.map((st) => (
-        <Pressable
+        <Tap
           key={st.value + st.label}
           style={s.card}
           disabled={!st.url}
@@ -46,7 +47,7 @@ export default function WhyThisMatters({ colors, title = 'Why this matters' }) {
             Source: <Text style={st.url ? s.link : null}>{st.source}</Text>
             {st.asOf ? ` · data as of ${st.asOf}` : ''}
           </Text>
-        </Pressable>
+        </Tap>
       ))}
 
       {content.plans.length > 0 && <Text style={s.h3} accessibilityRole="header">Plans</Text>}
@@ -60,7 +61,7 @@ export default function WhyThisMatters({ colors, title = 'Why this matters' }) {
 
       {content.faq.length > 0 && <Text style={s.h3} accessibilityRole="header">Questions people ask</Text>}
       {content.faq.map((f, i) => (
-        <Pressable
+        <Tap
           key={f.q}
           style={s.card}
           onPress={() => setOpen(open === i ? null : i)}
@@ -69,7 +70,7 @@ export default function WhyThisMatters({ colors, title = 'Why this matters' }) {
         >
           <Text style={s.body}>{open === i ? '▾ ' : '▸ '}{f.q}</Text>
           {open === i && <Text style={[s.small, { marginTop: 8 }]}>{f.a}</Text>}
-        </Pressable>
+        </Tap>
       ))}
 
       {!!content.lastUpdated && <Text style={s.small}>Last updated {formatDate(content.lastUpdated)}</Text>}

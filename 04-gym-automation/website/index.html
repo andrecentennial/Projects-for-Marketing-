@@ -86,10 +86,16 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
 <header class="wrap hero">
   <div class="top"><b>CourtCommand</b><a href="https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/04-gym-automation">Source code</a></div>
   <h1>Set up the whole gym <span>with one tap.</span></h1>
-  <p>Pick the event. CourtCommand moves the dividers, baskets and curtains into place one at a time, with a person confirming each area is clear. Try it below.</p>
+  <p>Pick the event. CourtCommand moves the dividers, baskets and curtains into place one at a time, with a person confirming each area is clear.</p>
+  <div class="hero-cta"><a class="go sc-magnet" href="#presets">Try the simulator</a></div>
 </header>
 
 <style>
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.hero-cta a{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border-radius:12px;font-weight:800;text-decoration:none;transition:transform .12s ease-out,filter .15s ease-out}
+.hero-cta a:hover{filter:brightness(1.08)}
+.hero-cta a:active{transform:scale(.97)}
+.hero-cta .go{background:var(--orange);color:#16130f}
 .demo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-bottom:64px}
 .gym{background:var(--panel);border-radius:22px;padding:14px;align-self:start}
 .gym svg{width:100%;height:auto;display:block}
@@ -97,6 +103,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
 .side{display:grid;gap:12px;align-content:start}
 .presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .presets button{min-height:52px;border-radius:12px;border:2px solid #3a3128;background:var(--panel);color:var(--ink);font-weight:600;padding:6px 10px;text-align:start}
+.presets button{transition:border-color .15s ease-out,transform .1s ease-out;cursor:pointer}
+.presets button:not(:disabled):hover{border-color:#f07b2a}
+.presets button:not(:disabled):active{transform:scale(.97)}
 .presets button[aria-pressed=true]{border-color:var(--orange);background:#3a2617}
 .presets button:disabled{opacity:.5;cursor:not-allowed}
 .stop{min-height:64px;border:0;border-radius:14px;background:var(--stop);color:#fff;font-family:"Barlow Condensed";font-size:28px;font-weight:800}

@@ -18,6 +18,7 @@ export function SpringPressable({ style, onPress, children, haptic = 'selection'
   };
   return (
     <Pressable
+      hitSlop={6}
       {...rest}
       onPressIn={() => to(0.95)}
       onPressOut={() => to(1)}

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, View, Text, TextInput, Pressable, StyleSheet, Linking } from 'react-native';
+import { ScrollView, View, Text, TextInput, StyleSheet, Linking } from 'react-native';
+import Tap from './src/components/Tap';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { REGIONS } from './src/lib/regions.js';
 import { estimate, checkInput, batteryFor, SHADE, FACING } from './src/lib/solar.js';
@@ -113,7 +114,7 @@ function App() {
                 Realistic range: {fmt(result.range.savingsLow, result.currency)} to {fmt(result.range.savingsHigh, result.currency)} a year,
                 paying back in {result.range.paybackLow} to {result.range.paybackHigh} years, depending on the weather and your quotes.
               </Text>
-              <SpringPressable onPress={() => setShowHow((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: showHow }}>
+              <SpringPressable style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => setShowHow((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: showHow }}>
                 <Text style={{ color: C.sun, fontWeight: '700', marginTop: 12 }}>{showHow ? '▾' : '▸'} How we worked this out</Text>
               </SpringPressable>
               {showHow && [
@@ -167,9 +168,9 @@ function App() {
           />
           <View style={s.footer}>
             {[['Help and support', 'support.html'], ['Privacy notice', 'privacy.html']].map(([label, page]) => (
-              <Pressable key={page} onPress={() => Linking.openURL(SITE + page)} accessibilityRole="link" hitSlop={8}>
+              <Tap key={page} onPress={() => Linking.openURL(SITE + page)} accessibilityRole="link" hitSlop={8}>
                 <Text style={s.footLink}>{label}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </View>
         </ScrollView>
@@ -196,7 +197,7 @@ const s = StyleSheet.create({
   muted: { color: C.muted },
   label: { marginTop: 16, marginBottom: 6, fontWeight: '600', color: C.ink },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: C.green, backgroundColor: C.card },
+  chip: { paddingHorizontal: 14, paddingVertical: 10, minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: C.green, backgroundColor: C.card },
   chipOn: { backgroundColor: C.green },
   chipText: { color: C.green, fontWeight: '600' },
   input: { backgroundColor: C.card, borderRadius: 12, padding: 14, fontSize: 18, borderWidth: 1.5, borderColor: C.line, color: C.ink },

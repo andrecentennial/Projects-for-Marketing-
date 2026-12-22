@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Alert, RefreshControl, ScrollView, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Alert, RefreshControl, ScrollView } from 'react-native';
+import Tap from '../components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import BigButton from '../components/BigButton';
@@ -130,18 +131,18 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
           ))
         )}
         {onWhy && (
-          <Pressable onPress={onWhy} accessibilityRole="button" style={{ paddingVertical: space.md }}>
+          <Tap onPress={onWhy} accessibilityRole="button" style={{ paddingVertical: space.md }}>
             <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>
               {t('Why RideEasy · plans · FAQ')}
             </Text>
-          </Pressable>
+          </Tap>
         )}
         {onAccount && (
-          <Pressable onPress={onAccount} accessibilityRole="button" style={{ paddingVertical: space.md }}>
+          <Tap onPress={onAccount} accessibilityRole="button" style={{ paddingVertical: space.md }}>
             <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>
               {t('Account · help · sign out · delete account')}
             </Text>
-          </Pressable>
+          </Tap>
         )}
       </ScrollView>
       <BigButton label={t('Buy a pass')} variant="secondary" onPress={onBuy} />

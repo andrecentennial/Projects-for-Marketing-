@@ -28,7 +28,7 @@ jobs:
         run: cmp shared/motion.css 06-math-tutor-chatbot/public/shared/motion.css && cmp shared/motion.js 06-math-tutor-chatbot/public/shared/motion.js
 
   accessibility:
-    name: Accessibility (WCAG 2.2 AA)
+    name: Accessibility (WCAG 2.2 AA) and UX principles
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -42,6 +42,8 @@ jobs:
         working-directory: /tmp
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python3 tools/a11y_check.py /tmp/node_modules/axe-core/axe.min.js
+      - name: UX principles (hit areas, feedback, timing, Hick, Miller, Doherty, Postel, Jakob)
+        run: python3 tools/ux_check.py
 
   links:
     name: Source links still work (monthly)

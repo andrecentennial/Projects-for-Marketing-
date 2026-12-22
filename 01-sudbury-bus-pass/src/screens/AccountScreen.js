@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Tap from '../components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BigButton from '../components/BigButton';
 import { api } from '../services/api';
@@ -49,9 +50,9 @@ export default function AccountScreen({ session, onClose, onSignedOut }) {
     );
 
   const link = (label, url) => (
-    <Pressable onPress={() => Linking.openURL(url)} accessibilityRole="link" style={styles.row}>
+    <Tap onPress={() => Linking.openURL(url)} accessibilityRole="link" style={styles.row}>
       <Text style={[type.body, { color: colors.accent }]}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 
   return (
@@ -64,13 +65,13 @@ export default function AccountScreen({ session, onClose, onSignedOut }) {
         </View>
         {link(t('Help and support'), `${SITE}support.html`)}
         {link(t('Privacy notice'), `${SITE}privacy.html`)}
-        <Pressable onPress={signOut} accessibilityRole="button" style={styles.row} disabled={busy}>
+        <Tap onPress={signOut} accessibilityRole="button" style={styles.row} disabled={busy}>
           <Text style={type.body}>{t('Sign out')}</Text>
-        </Pressable>
-        <Pressable onPress={confirmDelete} accessibilityRole="button" style={styles.row} disabled={busy}
+        </Tap>
+        <Tap onPress={confirmDelete} accessibilityRole="button" style={styles.row} disabled={busy}
           accessibilityHint={t('Permanently deletes your account and passes')}>
           <Text style={[type.body, { color: colors.danger, fontWeight: '700' }]}>{busy ? t('Deleting…') : t('Delete account')}</Text>
-        </Pressable>
+        </Tap>
       </ScrollView>
       <BigButton label={t('Back to my pass')} variant="secondary" onPress={onClose} />
     </SafeAreaView>

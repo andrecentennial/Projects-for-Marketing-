@@ -118,3 +118,10 @@ $('example').addEventListener('click', () => {
 registerSW();
 setup();
 render();
+
+// The most-used action is one tap from the top of the page: jump to the form and start typing.
+$('log-jump').addEventListener('click', (ev) => {
+  ev.preventDefault();
+  $('log-h').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  $('f-date').focus({ preventScroll: true });
+});

@@ -2,6 +2,12 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## UX principles check — 2026-12-22
+
+- New `tools/ux_check.py` measures the 20 principles of UX & animation that a tool can measure (hit areas, Fitts, Hick, Miller, Doherty, Postel, Jakob, frequency of use, staging, easing, timing, feedback, reduced motion) on every page at phone and laptop sizes and in both apps. It runs in CI. Per-project verdicts: `docs/ux-principles.md`.
+- Fixed what it found: small banner, "Back" and toggle targets; missing hover and press states; Mathbuddy examples cut to 6; the Growth tracker form grouped, with a "+ Log a post" button at the top; hero buttons on BreakBoard and CourtCommand; RideEasy fare chips are now real buttons; a new `Tap` component gives every plain button in both apps a 44 pt target and press feedback.
+- Bandit Breaker hits now flash white, show a damage number that pops, settles and curves away, and a combo finisher shoves the bandit back (calmer with Roblox's Reduce Motion setting).
+
 ## Floating navigation — 2026-12-22
 
 - Every project site and the portfolio now has a floating, frosted-glass menu in its own colours: a pill at the top centre on laptops, and a bottom tab bar within thumb reach on phones. It tucks away while you scroll down to read, comes back when you scroll up (never while it has keyboard focus), and highlights the section you're reading.

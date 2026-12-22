@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, Alert } from 'react-native';
+import { View, Text, StyleSheet, Alert } from 'react-native';
+import Tap from '../components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BigButton from '../components/BigButton';
 import { api, PRODUCTS } from '../services/api';
@@ -48,12 +49,12 @@ export default function BuyPassScreen({ session, onClose }) {
       <Text style={[type.small, { marginBottom: space.lg }]}>{t('{fare} fare', { fare: fare(session.fareType) })} · {t('prices are examples')}{demo ? ` · ${t('demo mode, no payment')}` : ''}</Text>
 
       {products.map((p) => (
-        <Pressable key={p.id} onPress={() => setSelected(p.id)}
+        <Tap key={p.id} onPress={() => setSelected(p.id)}
           accessibilityRole="radio" accessibilityState={{ selected: selected === p.id }}
           style={[styles.option, selected === p.id && styles.optionOn]}>
           <Text style={type.body}>{t(p.name)}</Text>
           <Text style={[type.body, { fontWeight: '700' }]}>{money(p.priceCents)}</Text>
-        </Pressable>
+        </Tap>
       ))}
 
       <View style={{ flex: 1 }} />

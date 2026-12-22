@@ -13,6 +13,11 @@ local remote = Instance.new("RemoteEvent")
 remote.Name = "CombatAction"
 remote.Parent = ReplicatedStorage
 
+-- Hit feedback for every player's screen: flash, damage number, and on a combo finisher a shove.
+local hitFx = Instance.new("RemoteEvent")
+hitFx.Name = "HitFx"
+hitFx.Parent = ReplicatedStorage
+
 type State = { lastAttack: number, comboCount: number, lastDodge: number, iframesUntil: number, parryUntil: number }
 local states: { [Player]: State } = {}
 
@@ -66,6 +71,18 @@ local function onAttack(player: Player)
 		damage *= 2 -- reward for a successful parry
 	end
 	hum:TakeDamage(damage)
+	local finisher = s.comboCount == 3
+	hitFx:FireAllClients(target, damage, finisher)
+	if finisher and not target:GetAttribute("IsBoss") then
+		-- Squash & stretch's game cousin: a finisher shoves the bandit back a step.
+		local tRoot = target:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if tRoot then
+			local away = (tRoot.Position - root.Position) * Vector3.new(1, 0, 1)
+			if away.Magnitude > 0.01 then
+				tRoot:ApplyImpulse((away.Unit * C.FinisherKnockback + Vector3.new(0, C.FinisherKnockback * 0.35, 0)) * tRoot.AssemblyMass)
+			end
+		end
+	end
 	-- remember who helped, so a boss can reward everyone who fought it
 	local helpers = target:FindFirstChild("Attackers") :: Folder?
 	if helpers and not helpers:FindFirstChild(tostring(player.UserId)) then

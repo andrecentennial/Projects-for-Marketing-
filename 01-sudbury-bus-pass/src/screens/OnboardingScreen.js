@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Alert, Share, Pressable, KeyboardAvoidingView, ScrollView, Platform } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Alert, Share, KeyboardAvoidingView, ScrollView, Platform } from 'react-native';
+import Tap from '../components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BigButton from '../components/BigButton';
 import { api } from '../services/api';
@@ -89,9 +90,9 @@ export default function OnboardingScreen({ onDone }) {
           autoCapitalize="none" textContentType="emailAddress" />
         <TextInput style={styles.input} placeholder={t('Recovery code, like K7PM-2XQF-9WRT')} placeholderTextColor={colors.muted}
           value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} />
-        <Pressable onPress={() => setMode('signup')} accessibilityRole="button" style={{ paddingVertical: space.md }}>
+        <Tap onPress={() => setMode('signup')} accessibilityRole="button" style={{ paddingVertical: space.md }}>
           <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>{t("I'm new: create an account")}</Text>
-        </Pressable>
+        </Tap>
         <View style={{ flex: 1 }} />
         <BigButton label={busy ? t('Restoring…') : t('Restore')} onPress={restore} disabled={busy || !email || code.replace(/[^A-Za-z0-9]/g, '').length < 12} />
       </Shell>
@@ -114,9 +115,9 @@ export default function OnboardingScreen({ onDone }) {
       <Text style={[type.small, { marginTop: space.md }]}>{t('Fare type')}</Text>
       <View style={styles.row}>
         {FARE_TYPES.map((f) => (
-          <Text key={f} onPress={() => setFareType(f)}
+          <Tap key={f} onPress={() => setFareType(f)}
             accessibilityRole="radio" accessibilityState={{ selected: fareType === f }}
-            style={[styles.chip, fareType === f && styles.chipOn]}>{t(f)}</Text>
+            style={[styles.chip, fareType === f && styles.chipOn]}><Text style={[styles.chipText, fareType === f && styles.chipTextOn]}>{t(f)}</Text></Tap>
         ))}
       </View>
       {fareType !== 'Adult' && (
@@ -125,9 +126,9 @@ export default function OnboardingScreen({ onDone }) {
         </Text>
       )}
 
-      <Pressable onPress={() => setMode('restore')} accessibilityRole="button" style={{ paddingVertical: space.md }}>
+      <Tap onPress={() => setMode('restore')} accessibilityRole="button" style={{ paddingVertical: space.md }}>
         <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>{t('New phone? Restore my passes')}</Text>
-      </Pressable>
+      </Tap>
       <View style={{ flex: 1 }} />
       <BigButton label={busy ? t('Creating…') : t('Continue')} onPress={submit} disabled={busy || !name || !email} />
     </Shell>
@@ -142,11 +143,10 @@ const styles = StyleSheet.create({
     padding: space.md, borderRadius: 12, marginBottom: space.sm,
   },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginVertical: space.sm },
-  chip: {
-    color: colors.text, backgroundColor: colors.card, paddingHorizontal: space.md,
-    paddingVertical: space.sm, borderRadius: 999, overflow: 'hidden',
-  },
-  chipOn: { backgroundColor: colors.accent, color: colors.bg, fontWeight: '700' },
+  chip: { backgroundColor: colors.card, paddingHorizontal: space.md, borderRadius: 999, overflow: 'hidden' },
+  chipOn: { backgroundColor: colors.accent },
+  chipText: { color: colors.text, fontSize: 16 },
+  chipTextOn: { color: colors.bg, fontWeight: '700' },
   code: {
     color: colors.text, fontSize: 30, fontWeight: '800', letterSpacing: 2, textAlign: 'center',
     backgroundColor: colors.card, borderRadius: 16, padding: space.lg, marginBottom: space.md, fontVariant: ['tabular-nums'],

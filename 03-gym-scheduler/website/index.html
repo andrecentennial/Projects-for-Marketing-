@@ -78,10 +78,18 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brick);outline-offs
   <div class="hero">
     <h1>Every break placed. Every area covered.</h1>
     <p>BreakBoard reads your Dayforce schedule, staggers meal and rest breaks so the desk and the floor are never empty, and tells you exactly where you're short.</p>
+    <div class="hero-cta"><a class="go sc-magnet" href="../web/">Try it with your schedule</a><a class="alt" href="#tl">See a sample day</a></div>
   </div>
 </header>
 
 <style>
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.hero-cta a{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border-radius:12px;font-weight:800;text-decoration:none;transition:transform .12s ease-out,filter .15s ease-out}
+.hero-cta a:hover{filter:brightness(1.08)}
+.hero-cta a:active{transform:scale(.97)}
+.hero-cta .go{background:var(--brick);color:#fff}
+.hero-cta .alt{border:2px solid var(--ink);color:var(--ink)}
+.hero-cta .alt:hover{background:var(--panel);filter:none}
 .board{background:var(--panel);border:2px solid var(--ink);margin-bottom:56px}
 .bhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:2px solid var(--ink);font-weight:700}
 .key{display:flex;gap:16px;flex-wrap:wrap;font-weight:400;font-size:14px;color:var(--muted)}
