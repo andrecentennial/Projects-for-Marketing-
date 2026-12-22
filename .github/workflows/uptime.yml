@@ -7,6 +7,9 @@ on:
     - cron: "17 13 * * *"   # 8:17 am Toronto time
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest

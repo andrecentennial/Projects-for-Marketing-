@@ -8,7 +8,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 const PORT = process.env.PORT || 3000;
 const ROOT = resolve('.');
 const PUBLIC = join(ROOT, 'public');
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 
 // Optional practice tally in MongoDB (set MONGODB_URI). Stores only an anonymous
 // device id, the kind of problem and the time. No names, no problem text.
@@ -22,6 +22,42 @@ if (process.env.MONGODB_URI) {
   await progress.createIndex({ deviceId: 1, at: -1 }, { name: 'deviceId_at' });
   console.log('Practice progress: saving to MongoDB');
 }
+// Limits that protect the AI bill and the database from scripts hammering the server.
+// The per-address limit is best effort (addresses can be faked); the daily total is a hard cap.
+const AI_PER_MINUTE = 6;
+const AI_PER_DAY = Number(process.env.AI_DAILY_LIMIT) || 300;
+const SAVES_PER_MINUTE = 30;
+const recent = new Map(); // "bucket:address" -> request times in the last minute
+let aiDay = '', aiToday = 0;
+
+function clientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || req.socket.remoteAddress || 'unknown';
+}
+function tooMany(bucket, req, max) {
+  const now = Date.now();
+  if (recent.size > 50_000) recent.clear();
+  const key = `${bucket}:${clientIp(req)}`;
+  const h = (recent.get(key) || []).filter((t) => now - t < 60_000);
+  h.push(now);
+  recent.set(key, h);
+  return h.length > max;
+}
+setInterval(() => { const now = Date.now(); for (const [k, h] of recent) if (now - h[h.length - 1] >= 60_000) recent.delete(k); }, 60_000).unref();
+function aiBudgetLeft() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== aiDay) { aiDay = today; aiToday = 0; }
+  return aiToday < AI_PER_DAY;
+}
+
+const HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Strict-Transport-Security': 'max-age=31536000',
+  'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+};
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 async function readJson(req) {
@@ -70,6 +106,7 @@ function resolveStatic(urlPath) {
 }
 
 http.createServer(async (req, res) => {
+  for (const [k, v] of Object.entries(HEADERS)) res.setHeader(k, v);
   try {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/api/health') {
@@ -79,6 +116,7 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/api/progress') {
       if (!progress) return res.writeHead(404).end();
       if (req.method === 'POST') {
+        if (tooMany('save', req, SAVES_PER_MINUTE)) return res.writeHead(429).end();
         const { deviceId, kind } = await readJson(req);
         if (!UUID.test(deviceId || '') || !KINDS.has(kind)) return res.writeHead(400).end();
         await progress.insertOne({ deviceId, kind, at: new Date() });
@@ -90,8 +128,17 @@ http.createServer(async (req, res) => {
       return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(Object.fromEntries(rows.map((r) => [r._id, r.count]))));
     }
     if (req.method === 'POST' && req.url === '/api/ask') {
+      if (tooMany('ai', req, AI_PER_MINUTE)) {
+        return res.writeHead(429, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: 'Slow down a little: try again in a minute.' }));
+      }
       const { question } = await readJson(req);
-      const out = typeof question === 'string' && question.trim() ? await askClaude(question) : { error: 'Empty question' };
+      let out;
+      if (typeof question !== 'string' || !question.trim()) out = { error: 'Empty question' };
+      else if (process.env.ANTHROPIC_API_KEY && !aiBudgetLeft()) out = { error: 'AI help has reached today’s limit. Arithmetic, equations and percentages still work.' };
+      else {
+        if (process.env.ANTHROPIC_API_KEY) aiToday += 1;
+        out = await askClaude(question);
+      }
       res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(out));
       return;
     }
@@ -101,6 +148,7 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }).end(data);
   } catch (err) {
     if (err.status === 413) return res.writeHead(413).end();
+    if (err instanceof URIError || err.code === 'ERR_INVALID_ARG_VALUE') return res.writeHead(400).end('Bad address');
     if (err instanceof SyntaxError) return res.writeHead(400).end('Bad JSON');
     res.writeHead(err.code === 'ENOENT' ? 404 : 500).end(err.code === 'ENOENT' ? 'Not found' : 'Server error');
   }

@@ -88,3 +88,48 @@ test('admin panel is off when no admin password is set', async () => {
 test('webhook route is closed in demo mode', async () => {
   assert.equal((await fetch(`${base}/webhooks/stripe`, { method: 'POST' })).status, 404);
 });
+
+test('webhook refuses every event when the webhook secret is missing (no forged payments)', async () => {
+  const Stripe = (await import('stripe')).default;
+  const stripe = new Stripe('sk_test_fake');
+  const s = createApp({ db: fakeDb(), stripe, webhookSecret: '' }).listen(0);
+  const payload = JSON.stringify({ id: 'evt_1', type: 'payment_intent.succeeded', data: { object: { id: 'pi_1', metadata: {} } } });
+  const forged = stripe.webhooks.generateTestHeaderString({ payload, secret: '' });
+  const r = await fetch(`http://127.0.0.1:${s.address().port}/webhooks/stripe`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'stripe-signature': forged }, body: payload });
+  assert.equal(r.status, 503);
+  s.close();
+});
+
+test('webhook grants a pass only for a correctly signed event, and only once', async () => {
+  const Stripe = (await import('stripe')).default;
+  const stripe = new Stripe('sk_test_fake');
+  const d = fakeDb();
+  await ensureIndexes(d);
+  const rider = await d.collection('riders').insertOne({ name: 'W', email: 'w@example.com', tokenHash: 'h' });
+  const s = createApp({ db: d, stripe, webhookSecret: 'whsec_test' }).listen(0);
+  const url = `http://127.0.0.1:${s.address().port}/webhooks/stripe`;
+  const payload = JSON.stringify({ id: 'evt_2', type: 'payment_intent.succeeded', data: { object: { id: 'pi_2', metadata: { riderId: String(rider.insertedId), productId: 'single' } } } });
+  const send = (secret) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'stripe-signature': stripe.webhooks.generateTestHeaderString({ payload, secret }) }, body: payload });
+  assert.equal((await send('whsec_wrong')).status, 400);
+  assert.equal(await d.collection('passes').countDocuments({}), 0);
+  assert.equal((await send('whsec_test')).status, 200);
+  assert.equal((await send('whsec_test')).status, 200); // Stripe retries: still one pass
+  assert.equal(await d.collection('passes').countDocuments({}), 1);
+  s.close();
+});
+
+test('security headers are sent', async () => {
+  const r = await fetch(`${base}/api/health`);
+  assert.equal(r.headers.get('x-frame-options'), 'DENY');
+  assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+  assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+});
+
+test('rate limiter: one counter per address whatever the URL, and it blocks past the limit', async () => {
+  const { limiter } = await import('../app.js');
+  const lim = limiter({ windowMs: 60_000, max: 3 });
+  const codes = [];
+  const res = { status: (c) => ({ json: () => codes.push(c) }) };
+  for (let i = 0; i < 5; i++) lim({ ip: '1.2.3.4', path: `/x/${i}` }, res, () => codes.push(200));
+  assert.deepEqual(codes, [200, 200, 200, 429, 429]);
+});

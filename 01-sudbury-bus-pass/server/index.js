@@ -13,6 +13,10 @@ if (STRIPE_SECRET_KEY && !STRIPE_SECRET_KEY.startsWith('sk_test_')) {
   console.error('Only Stripe TEST keys (sk_test_...) are allowed until launch is approved.');
   process.exit(1);
 }
+if (STRIPE_SECRET_KEY && !STRIPE_WEBHOOK_SECRET) {
+  console.error('Set STRIPE_WEBHOOK_SECRET too: without it, fake payment events could be accepted.');
+  process.exit(1);
+}
 if (ADMIN_TOKEN && ADMIN_TOKEN.length < 24) {
   console.error('ADMIN_TOKEN must be at least 24 characters.');
   process.exit(1);

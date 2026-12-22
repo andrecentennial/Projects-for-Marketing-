@@ -31,8 +31,8 @@ Both have a `Dockerfile` and a health check at `/api/health`. GitHub builds both
 4. **Secrets.** Render asks for the values marked `sync: false`:
    - `MONGODB_URI`: the string from step 1.
    - `STRIPE_SECRET_KEY`: a `sk_test_...` key, or leave it blank for demo mode.
-   - `STRIPE_WEBHOOK_SECRET`: blank for now.
-   - `ANTHROPIC_API_KEY`: optional.
+   - `STRIPE_WEBHOOK_SECRET`: leave blank while `STRIPE_SECRET_KEY` is blank. If you add a Stripe key, add this at the same time (step 6): the server won't start with a Stripe key but no webhook secret, because without it fake "payment succeeded" messages could be accepted.
+   - `ANTHROPIC_API_KEY`: optional. Mathbuddy caps AI answers at 6 a minute per visitor and 300 a day in total to protect your bill; change the daily cap with `AI_DAILY_LIMIT`.
 
    `ADMIN_TOKEN` is generated for you. Find it under the service's Environment tab.
 5. **Check it.** Open `https://rideeasy-api-XXXX.onrender.com/api/health`. You should see `{"ok":true,...}`. The admin panel is at `/admin/`.

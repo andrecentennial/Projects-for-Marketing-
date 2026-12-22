@@ -2,6 +2,17 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Security review — 2026-12-22
+
+- RideEasy: the Stripe webhook now refuses all events when its signing secret is missing, and the server won't start with a Stripe key but no webhook secret. Before, a missing secret would have let a faked "payment succeeded" event add passes without paying. Tests cover forged, wrong-secret and repeated events.
+- RideEasy: rate limiter keeps one counter per address (changing the URL can't create endless counters) and clears old ones, so memory can't be filled; a generous flood guard on all API routes; overlong sign-in tokens rejected; webhook errors no longer echo details.
+- Both servers send security headers (no framing of the admin panel, no MIME sniffing, HTTPS only, a strict content policy).
+- Mathbuddy: AI answers limited to 6 a minute per visitor and 300 a day in total (`AI_DAILY_LIMIT`), so nobody can run up the AI bill; practice saves rate-limited; bad addresses get 400 instead of 500.
+- Mathbuddy: the server now serves its own copy of the motion files (it couldn't reach ../shared on Render); CI checks the copy matches.
+- Uptime workflow runs with read-only repository access.
+- Checked and fine: no secrets in the repo or its history; passwords stored only as hashes; prices set by the server; riders can't see each other's passes; file paths can't escape the public folder; every page escapes what users type.
+- Not fixed: npm advisories in Expo's build tools (plist, xcode, minimatch). They run only on the developer's computer during builds, not in the apps, and the only offered fix is going back to Expo 52. Dependabot will pick up Expo's patch.
+
 ## App icons for every phone — 2026-12-22
 
 - New icon set for all eight projects, each in its own colours (`brand/icons/`, drawn by `tools/make_icons.py`; re-run it to change a colour).

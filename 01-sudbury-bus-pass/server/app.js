@@ -58,11 +58,19 @@ export async function ensureIndexes(db) {
 }
 
 // Tiny in-memory rate limiter: enough to slow down guessing on one server.
-function limiter({ windowMs, max }) {
+// One counter per address for each limiter (not per path, so changing the URL can't
+// create endless counters), and old counters are cleared so memory can't fill up.
+export function limiter({ windowMs, max, maxKeys = 50_000 }) {
   const hits = new Map();
+  let lastSweep = Date.now();
   return (req, res, next) => {
-    const key = `${req.ip}:${req.path}`;
     const now = Date.now();
+    if (now - lastSweep > windowMs || hits.size > maxKeys) {
+      for (const [k, h] of hits) if (!h.length || now - h[h.length - 1] >= windowMs) hits.delete(k);
+      if (hits.size > maxKeys) hits.clear();
+      lastSweep = now;
+    }
+    const key = req.ip || 'unknown';
     const h = (hits.get(key) || []).filter((t) => now - t < windowMs);
     h.push(now);
     hits.set(key, h);
@@ -82,6 +90,16 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  app.use((req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY', // the admin panel can't be hidden inside another site (clickjacking)
+      'Referrer-Policy': 'no-referrer',
+      'Strict-Transport-Security': 'max-age=31536000',
+      'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+    });
+    next();
+  });
 
   const grantPass = async ({ riderId, product, paymentIntentId }) => {
     const doc = {
@@ -103,11 +121,13 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   // Stripe webhook needs the raw body, so it's registered before express.json().
   app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (req, res) => {
     if (!stripe) return res.status(404).end();
+    // Without the secret anyone could sign a fake "payment succeeded" event, so refuse.
+    if (!webhookSecret) return res.status(503).send('Webhook secret not set');
     let event;
     try {
       event = stripe.webhooks.constructEvent(req.body, req.headers['stripe-signature'], webhookSecret);
     } catch (err) {
-      return res.status(400).send(`Webhook signature failed: ${err.message}`);
+      return res.status(400).send('Webhook signature failed');
     }
     if (event.type === 'payment_intent.succeeded') {
       const pi = event.data.object;
@@ -122,9 +142,12 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
 
   app.get('/api/health', (req, res) => res.json({ ok: true, payments: demoMode ? 'demo' : 'stripe' }));
 
+  // Flood guard only: generous, because riders on one campus or café Wi-Fi share an address.
+  app.use('/api', limiter({ windowMs: 60_000, max: 600 }));
+
   async function auth(req, res, next) {
     const token = req.headers.authorization?.replace('Bearer ', '');
-    if (!token) return res.status(401).json({ error: 'Not signed in' });
+    if (!token || token.length > 200) return res.status(401).json({ error: 'Not signed in' });
     req.rider = await riders.findOne({ tokenHash: sha256(token) });
     if (!req.rider) return res.status(401).json({ error: 'Session expired' });
     next();

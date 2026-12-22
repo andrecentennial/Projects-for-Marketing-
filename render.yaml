@@ -15,7 +15,7 @@ services:
         value: rideeasy
       - key: STRIPE_SECRET_KEY      # sk_test_ only; the server refuses live keys
         sync: false
-      - key: STRIPE_WEBHOOK_SECRET
+      - key: STRIPE_WEBHOOK_SECRET  # required whenever STRIPE_SECRET_KEY is set
         sync: false
       - key: ADMIN_TOKEN
         generateValue: true
