@@ -153,3 +153,46 @@
   .sc-seg .sc-pill { transition: none; }
   .motion-ready .sc-reveal .sc-lift { opacity: 1; transform: none; }
 }
+
+/* ---------- Floating navigation (built by motion.js from <body data-nav>) ---------- */
+.sc-float {
+  position: fixed; z-index: 900; left: 50%; top: 14px; translate: -50% 0;
+  display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 24px);
+  padding: 6px; border-radius: 999px;
+  /* Mostly solid so text stays readable on any background (glass is criticised for
+     contrast); the blur adds the frosted edge where the browser supports it. */
+  background: color-mix(in srgb, var(--sc-panel, Canvas) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sc-ink, CanvasText) 14%, transparent);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .12);
+  transition: translate .35s var(--ease-out), opacity .35s var(--ease-out);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .sc-float { -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
+}
+.sc-float a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px;
+  color: var(--sc-ink, CanvasText); text-decoration: none; font-weight: 600; font-size: 15px; white-space: nowrap;
+  transition: background-color .2s, color .2s;
+}
+.sc-float a:hover { background: color-mix(in srgb, var(--sc-ink, CanvasText) 9%, transparent); }
+.sc-float a:focus-visible { outline: 3px solid var(--sc-accent, Highlight); outline-offset: 2px; }
+.sc-float a.on { background: color-mix(in srgb, var(--sc-ink, CanvasText) 12%, transparent); box-shadow: inset 0 -2px 0 var(--sc-accent, Highlight); }
+.sc-float-brand { font-weight: 800 !important; padding-right: 10px !important; }
+.sc-float-links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.sc-float-links::-webkit-scrollbar { display: none; }
+.sc-float .sc-float-cta { background: var(--sc-accent, Highlight); color: var(--sc-on-accent, HighlightText); font-weight: 700; }
+.sc-float .sc-float-cta:hover { background: var(--sc-accent, Highlight); filter: brightness(1.08); }
+.sc-float.away { translate: -50% calc(-100% - 24px); opacity: 0; }
+.sc-has-float [id] { scroll-margin-top: 84px; }
+
+/* Phones: a bottom tab bar within thumb reach. */
+@media (max-width: 700px) {
+  .sc-float { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .sc-float.away { translate: -50% calc(100% + 24px); }
+  .sc-float-brand { display: none !important; }
+  .sc-float a { padding: 0 12px; font-size: 14px; }
+  body.sc-has-float { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .sc-has-float [id] { scroll-margin-top: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .sc-float { transition: none; } }
+@media print { .sc-float { display: none; } }

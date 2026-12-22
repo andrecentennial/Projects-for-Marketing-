@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0e1116);--ink:light-dark(#14171c,#eef0f3);--muted:light-dark(#5a606b,#a3a9b4);--field:#1f4fd8;--sun:#ffc23d;--leaf:#0b8a52;--card:light-dark(#ffffff,#171b22);--line:light-dark(#e4e1da,#262c36)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0e1116);--ink:light-dark(#14171c,#eef0f3);--muted:light-dark(#5a606b,#a3a9b4);--field:#1f4fd8;--sun:#ffc23d;--leaf:#0b8a52;--card:light-dark(#ffffff,#171b22);--line:light-dark(#e4e1da,#262c36);--sc-accent:#1f4fd8;--sc-on-accent:#ffffff;--sc-ink:var(--ink);--sc-panel:var(--card)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -24,15 +24,10 @@ a{color:inherit}
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 </head>
-<body data-motif="portfolio" data-floaters="☀ ÷ ✦ ◷ ▲" style="--glow:rgba(31,79,216,.20);--glow-2:rgba(255,194,61,.22);--floater:#ffffff">
+<body data-nav="Projects#projects|How I work#how|Contact#contact" data-nav-brand="Andre Blake" data-motif="portfolio" data-floaters="☀ ÷ ✦ ◷ ▲" style="--glow:rgba(31,79,216,.20);--glow-2:rgba(255,194,61,.22);--floater:#ffffff">
 
 <style>
-nav{background:var(--field);color:#fff}
-nav .wrap{display:flex;justify-content:space-between;align-items:center;min-height:60px;gap:16px;flex-wrap:wrap}
-nav b{font-weight:800;font-size:18px}
-nav div{display:flex;gap:18px;flex-wrap:wrap}
-nav a{text-decoration:none;font-weight:600;padding:10px 0}
-nav a:focus-visible,.btn:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.btn:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .hero{background:var(--field);color:#fff;padding:24px 0 0}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:end}
 .hero h1{font-size:clamp(38px,6vw,64px);font-weight:800}
@@ -44,7 +39,7 @@ nav a:focus-visible,.btn:focus-visible{outline:3px solid var(--sun);outline-offs
 .hero svg{width:100%;height:auto;display:block}
 @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.btns{padding-bottom:8px}}
 </style>
-<nav><div class="wrap"><b>Andre Blake</b><div><a href="#projects">Projects</a><a href="#how">How I work</a><a href="#contact">Contact</a></div></div></nav>
+
 <header class="hero">
   <div class="wrap">
     <div>

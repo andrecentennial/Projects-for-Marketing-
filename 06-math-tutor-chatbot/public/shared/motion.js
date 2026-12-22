@@ -201,6 +201,60 @@
     }
   };
   numberCards();
+
+  // ---------- Floating navigation ----------
+  // <body data-nav="Features#features|Plans#plans|FAQ#faq" data-nav-brand="RideEasy" data-nav-cta="Try it|../web/">
+  // A frosted pill: top centre on wide screens, a bottom tab bar on phones (thumb reach).
+  // It tucks away while you scroll down to read and comes back when you scroll up,
+  // never while it has keyboard focus. The section you're reading is highlighted.
+  const navSpec = document.body.dataset.nav;
+  if (navSpec && !document.querySelector('.sc-float')) {
+    const nav = document.createElement('nav');
+    nav.className = 'sc-float';
+    nav.setAttribute('aria-label', 'On this page');
+    const brand = document.body.dataset.navBrand;
+    if (brand) { const b = document.createElement('a'); b.className = 'sc-float-brand'; b.href = '#'; b.textContent = brand; nav.append(b); }
+    const list = document.createElement('div'); list.className = 'sc-float-links';
+    const links = navSpec.split('|').map((spec) => {
+      const at = spec.indexOf('#');
+      const a = document.createElement('a'); a.textContent = spec.slice(0, at).trim(); a.href = spec.slice(at);
+      list.append(a); return a;
+    });
+    nav.append(list);
+    const cta = document.body.dataset.navCta;
+    if (cta) { const [label, href] = cta.split('|'); const c = document.createElement('a'); c.className = 'sc-float-cta'; c.textContent = label; c.href = href; nav.append(c); }
+    const skip = document.querySelector('.skip, .skip-link, a[href="#main"]');
+    (skip ? skip.after(nav) : document.body.prepend(nav));
+    document.body.classList.add('sc-has-float');
+
+    // Highlight the section in view.
+    const targets = links.map((a) => [a, document.getElementById(a.hash.slice(1))]).filter(([, t]) => t);
+    // The current section is the last one whose top has passed a third of the way down.
+    const mark = () => {
+      let current = null;
+      for (const [a, t] of targets) if (t.getBoundingClientRect().top <= innerHeight / 3) current = a;
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = targets.at(-1)?.[0] ?? current; // at the very bottom
+      for (const [a] of targets) { const on = a === current; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }
+    };
+    let marking = false;
+    addEventListener('scroll', () => { if (!marking) { marking = true; requestAnimationFrame(() => { mark(); marking = false; }); } }, { passive: true });
+    addEventListener('resize', mark); mark();
+
+    // Tuck away on scroll down, return on scroll up.
+    let lastY = scrollY, ticking = false;
+    const update = () => {
+      const y = scrollY, down = y > lastY + 6, up = y < lastY - 6;
+      if (!nav.matches(':focus-within')) {
+        if (down && y > 240) nav.classList.add('away');
+        else if (up || y < 240) nav.classList.remove('away');
+      }
+      if (down || up) lastY = y;
+      ticking = false;
+    };
+    if (!reduced) addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    nav.addEventListener('focusin', () => nav.classList.remove('away'));
+  }
+
   // Content can be redrawn after load (site-content.js), so re-run these when it is.
   let later = 0;
   new MutationObserver(() => { cancelAnimationFrame(later); later = requestAnimationFrame(() => { watchStats(); numberCards(); }); })

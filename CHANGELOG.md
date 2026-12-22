@@ -2,6 +2,13 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Floating navigation — 2026-12-22
+
+- Every project site and the portfolio now has a floating, frosted-glass menu in its own colours: a pill at the top centre on laptops, and a bottom tab bar within thumb reach on phones. It tucks away while you scroll down to read, comes back when you scroll up (never while it has keyboard focus), and highlights the section you're reading.
+- It's mostly solid rather than fully see-through, so text stays readable on any background; it passes the WCAG 2.2 AA contrast check in light and dark mode.
+- Replaces the static menus on RideEasy and the portfolio. Built once in `shared/motion.js` and `shared/motion.css`; each page lists its sections in `<body data-nav="...">`.
+- RideEasy's site no longer says reduced-fare proof is uploaded in the app (there is no upload step).
+
 ## v2.0 — 2026-12-22
 
 Every project was rebuilt around what reviews say rival apps and sites get wrong. Earlier V2 entries below cover RideEasy, Drecoszns, BreakBoard and the App Store check; this entry covers the rest.
