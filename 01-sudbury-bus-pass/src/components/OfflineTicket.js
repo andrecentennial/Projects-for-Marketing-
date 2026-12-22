@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Text, View, StyleSheet, AccessibilityInfo } from 'react-native';
 import { colors, space, type } from '../theme';
+import { t, day, clock } from '../lib/i18n';
 
 // A pass that works with no signal: the driver checks it by eye, the way many agencies'
 // "visual validation" tickets work. Two things a screenshot can't fake: a clock that
@@ -15,9 +16,9 @@ export default function OfflineTicket({ pass, riderName }) {
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
+    const timer = setInterval(() => setNow(new Date()), 1000);
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
-    return () => clearInterval(t);
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -33,17 +34,17 @@ export default function OfflineTicket({ pass, riderName }) {
 
   return (
     <View style={[styles.card, { borderColor: colour }]}
-      accessibilityLabel={`${pass.name}, ${valid ? 'valid' : 'expired'}, shown offline`}>
+      accessibilityLabel={t(valid ? '{pass}, valid, shown offline' : '{pass}, expired, shown offline', { pass: t(pass.name) })}>
       <View style={[styles.band, { backgroundColor: colour }]}>
         <Animated.View style={[styles.stripe, { transform: [{ translateX: shift }] }]} />
       </View>
-      <Text style={styles.name}>{pass.name}</Text>
+      <Text style={styles.name}>{t(pass.name)}</Text>
       <Text style={styles.rider}>{riderName}</Text>
-      <Text style={styles.clock}>{now.toLocaleTimeString()}</Text>
+      <Text style={styles.clock}>{clock(now)}</Text>
       <Text style={[type.small, { color: '#333' }]}>
-        {valid ? `Valid until ${new Date(pass.validUntil).toDateString()}` : 'This pass has expired'}
+        {valid ? t('Valid until {date}', { date: day(pass.validUntil) }) : t('This pass has expired')}
       </Text>
-      <Text style={styles.note}>Shown without a connection · DEMO, not valid on GOVA buses</Text>
+      <Text style={styles.note}>{t('Shown without a connection · DEMO, not valid on GOVA buses')}</Text>
     </View>
   );
 }

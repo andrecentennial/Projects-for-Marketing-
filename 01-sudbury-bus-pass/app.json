@@ -61,6 +61,15 @@
           "organization": "centennial-college-6l",
           "project": "rideeasy-app"
         }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "en",
+            "fr"
+          ]
+        }
       ]
     ],
     "icon": "./assets/icon.png",
@@ -76,6 +85,10 @@
       "favicon": "./assets/favicon.png"
     },
     "scheme": "rideeasy",
-    "description": "Show your bus pass in two taps. Face ID, Apple Pay and Google Pay, and live service notices."
+    "description": "Show your bus pass in two taps. Face ID, Apple Pay and Google Pay, and live service notices.",
+    "locales": {
+      "en": "./locales/en.json",
+      "fr": "./locales/fr.json"
+    }
   }
 }

@@ -2,6 +2,13 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## RideEasy in French — 2026-12-22
+
+- The app follows the phone's language: English or Canadian French. Riders can also choose French for RideEasy alone in the phone's settings.
+- Every screen, alert, pass name, fare name, server error, date, time and price (3,50 $) is translated or formatted for French. The Face ID permission prompt is translated too.
+- A test fails if any on-screen phrase has no French translation, so new text can't ship in English only.
+- Still English: the "Why RideEasy" plans and FAQ content, and the website. The French should be checked by a fluent speaker before launch.
+
 ## Phone compatibility fixes — 2026-12-22
 
 - **Android back button** in RideEasy goes back to the wallet from Buy, Why and Account instead of closing the app.

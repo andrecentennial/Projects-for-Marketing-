@@ -8,6 +8,7 @@ import { savePasses, getSavedPasses } from '../services/session';
 import OfflineTicket from '../components/OfflineTicket';
 import { useBrightScreen } from '../lib/useBrightScreen';
 import { colors, space, type } from '../theme';
+import { t, fare, day, when } from '../lib/i18n';
 
 const QR_LIFETIME_S = 5 * 60;
 
@@ -36,7 +37,7 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
         setPasses(saved.passes);
         setOffline({ savedAt: saved.savedAt });
       } else {
-        Alert.alert('Could not load passes', e.message);
+        Alert.alert(t('Could not load passes'), t(e.message));
       }
     } finally {
       setLoading(false);
@@ -45,8 +46,8 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
   }, []);
 
   const secondsLeft = active ? Math.max(0, Math.round((active.expiresAt - now) / 1000)) : 0;
@@ -54,16 +55,16 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
   const usable = passes.filter((p) => p.ridesLeft > 0 || p.validUntil > Date.now());
 
   const activate = (pass) =>
-    Alert.alert('Is your bus here?', 'Your code lasts 5 minutes once activated.', [
-      { text: 'Not yet', style: 'cancel' },
+    Alert.alert(t('Is your bus here?'), t('Your code lasts 5 minutes once activated.'), [
+      { text: t('Not yet'), style: 'cancel' },
       {
-        text: 'Activate',
+        text: t('Activate'),
         onPress: async () => {
           try {
             const { qr, expiresInSeconds = QR_LIFETIME_S } = await api.activate(session.token, pass.id);
             setActive({ qr, expiresAt: Date.now() + expiresInSeconds * 1000 });
           } catch (e) {
-            Alert.alert('Could not activate', e.message);
+            Alert.alert(t('Could not activate'), t(e.message));
           }
           load();
         },
@@ -73,8 +74,8 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
   return (
     <SafeAreaView style={styles.root}>
       <ScrollView refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
-        <Text style={type.small}>{session.name} · {session.fareType} fare</Text>
-        <Text style={[type.title, { marginBottom: space.md }]}>My pass</Text>
+        <Text style={type.small}>{session.name} · {t('{fare} fare', { fare: fare(session.fareType) })}</Text>
+        <Text style={[type.title, { marginBottom: space.md }]}>{t('My pass')}</Text>
 
         {notices.map((n) => (
           <View key={n.id} style={[styles.notice, n.level !== 'info' && styles.noticeWarn]} accessibilityRole="alert">
@@ -85,9 +86,9 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
 
         {offline && (
           <View style={[styles.notice, styles.noticeWarn]} accessibilityRole="alert">
-            <Text style={[type.body, { fontWeight: '700' }]}>No connection</Text>
+            <Text style={[type.body, { fontWeight: '700' }]}>{t('No connection')}</Text>
             <Text style={type.small}>
-              Showing your passes saved {new Date(offline.savedAt).toLocaleString()}. Day and monthly passes still work. Ride cards need a connection to use a ride.
+              {t('Showing your passes saved {when}. Day and monthly passes still work. Ride cards need a connection to use a ride.', { when: when(offline.savedAt) })}
             </Text>
           </View>
         )}
@@ -96,34 +97,34 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
           <View>
             <OfflineTicket pass={showing} riderName={session.name} />
             <View style={{ height: space.md }} />
-            <BigButton label="Done" variant="secondary" onPress={() => setShowing(null)} />
+            <BigButton label={t('Done')} variant="secondary" onPress={() => setShowing(null)} />
           </View>
         ) : active && secondsLeft > 0 ? (
-          <View style={styles.qrCard} accessibilityLabel={`Pass active, ${secondsLeft} seconds left`}>
+          <View style={styles.qrCard} accessibilityLabel={t('Pass active, {seconds} seconds left', { seconds: secondsLeft })}>
             <QRCode value={active.qr} size={240} backgroundColor="white" />
             <Text style={[type.body, { color: colors.bg, marginTop: space.md, fontWeight: '700' }]}>
-              Scan within {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
+              {t('Scan within {time}', { time: `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')}` })}
             </Text>
-            <Text style={{ color: colors.danger, fontSize: 12 }}>DEMO — not valid on GOVA buses</Text>
+            <Text style={{ color: colors.danger, fontSize: 12 }}>{t('DEMO — not valid on GOVA buses')}</Text>
           </View>
         ) : usable.length === 0 ? (
-          <Text style={[type.body, { marginVertical: space.lg }]}>No passes yet. Buy one below.</Text>
+          <Text style={[type.body, { marginVertical: space.lg }]}>{t('No passes yet. Buy one below.')}</Text>
         ) : (
           usable.map((p) => (
             <View key={p.id} style={styles.passCard}>
-              <Text style={type.body}>{p.name}</Text>
+              <Text style={type.body}>{t(p.name)}</Text>
               <Text style={type.small}>
-                {p.ridesLeft != null ? `${p.ridesLeft} rides left` : `Valid until ${new Date(p.validUntil).toDateString()}`}
+                {p.ridesLeft != null ? t('{n} rides left', { n: p.ridesLeft }) : t('Valid until {date}', { date: day(p.validUntil) })}
               </Text>
               <View style={{ height: space.sm }} />
               {offline ? (
                 p.ridesLeft == null ? (
-                  <BigButton label="Show pass" onPress={() => setShowing(p)} />
+                  <BigButton label={t('Show pass')} onPress={() => setShowing(p)} />
                 ) : (
-                  <Text style={[type.small, { color: colors.warn }]}>Needs a connection to use a ride. Pull down to try again.</Text>
+                  <Text style={[type.small, { color: colors.warn }]}>{t('Needs a connection to use a ride. Pull down to try again.')}</Text>
                 )
               ) : (
-                <BigButton label="Activate when bus arrives" onPress={() => activate(p)} />
+                <BigButton label={t('Activate when bus arrives')} onPress={() => activate(p)} />
               )}
             </View>
           ))
@@ -131,19 +132,19 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
         {onWhy && (
           <Pressable onPress={onWhy} accessibilityRole="button" style={{ paddingVertical: space.md }}>
             <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>
-              Why RideEasy · plans · FAQ
+              {t('Why RideEasy · plans · FAQ')}
             </Text>
           </Pressable>
         )}
         {onAccount && (
           <Pressable onPress={onAccount} accessibilityRole="button" style={{ paddingVertical: space.md }}>
             <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>
-              Account · help · sign out · delete account
+              {t('Account · help · sign out · delete account')}
             </Text>
           </Pressable>
         )}
       </ScrollView>
-      <BigButton label="Buy a pass" variant="secondary" onPress={onBuy} />
+      <BigButton label={t('Buy a pass')} variant="secondary" onPress={onBuy} />
     </SafeAreaView>
   );
 }

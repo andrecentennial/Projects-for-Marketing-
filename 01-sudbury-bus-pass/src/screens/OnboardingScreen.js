@@ -5,6 +5,7 @@ import BigButton from '../components/BigButton';
 import { api } from '../services/api';
 import { saveSession } from '../services/session';
 import { colors, space, type } from '../theme';
+import { t } from '../lib/i18n';
 
 // Scrolls when text is set very large, and lifts above the keyboard on small phones.
 function Shell({ children }) {
@@ -41,7 +42,7 @@ export default function OnboardingScreen({ onDone }) {
     try {
       await finish(await api.register({ name, email, fareType }));
     } catch (e) {
-      Alert.alert('Could not create account', e.message);
+      Alert.alert(t('Could not create account'), t(e.message));
     } finally {
       setBusy(false);
     }
@@ -52,7 +53,7 @@ export default function OnboardingScreen({ onDone }) {
     try {
       await finish(await api.restore(email, code));
     } catch (e) {
-      Alert.alert('Could not restore', e.message);
+      Alert.alert(t('Could not restore'), t(e.message));
     } finally {
       setBusy(false);
     }
@@ -61,17 +62,17 @@ export default function OnboardingScreen({ onDone }) {
   if (mode === 'code' && pending) {
     return (
       <Shell>
-        <Text style={type.title}>Save your recovery code</Text>
+        <Text style={type.title}>{t('Save your recovery code')}</Text>
         <Text style={[type.small, { marginBottom: space.lg }]}>
-          If your phone is lost, broken or out of battery for good, this code and your email bring your passes back on a new phone. We can't show it again.
+          {t("If your phone is lost, broken or out of battery for good, this code and your email bring your passes back on a new phone. We can't show it again.")}
         </Text>
-        <Text selectable accessibilityLabel={`Recovery code ${pending.recoveryCode.split('').join(' ')}`} style={styles.code}>
+        <Text selectable accessibilityLabel={t('Recovery code {code}', { code: pending.recoveryCode.split('').join(' ') })} style={styles.code}>
           {pending.recoveryCode}
         </Text>
-        <BigButton label="Save it somewhere safe" variant="secondary"
-          onPress={() => Share.share({ message: `RideEasy recovery code for ${email}: ${pending.recoveryCode}` }).catch(() => {})} />
+        <BigButton label={t('Save it somewhere safe')} variant="secondary"
+          onPress={() => Share.share({ message: t('RideEasy recovery code for {email}: {code}', { email, code: pending.recoveryCode }) }).catch(() => {})} />
         <View style={{ flex: 1 }} />
-        <BigButton label="I've saved it" onPress={() => onDone(pending.session)} />
+        <BigButton label={t("I've saved it")} onPress={() => onDone(pending.session)} />
       </Shell>
     );
   }
@@ -79,56 +80,56 @@ export default function OnboardingScreen({ onDone }) {
   if (mode === 'restore') {
     return (
       <Shell>
-        <Text style={type.title}>Restore my passes</Text>
+        <Text style={type.title}>{t('Restore my passes')}</Text>
         <Text style={[type.small, { marginBottom: space.lg }]}>
-          Use the email you signed up with and the recovery code you saved. Your old phone will be signed out.
+          {t('Use the email you signed up with and the recovery code you saved. Your old phone will be signed out.')}
         </Text>
-        <TextInput style={styles.input} placeholder="Email" placeholderTextColor={colors.muted}
+        <TextInput style={styles.input} placeholder={t('Email')} placeholderTextColor={colors.muted}
           value={email} onChangeText={setEmail} autoComplete="email" keyboardType="email-address"
           autoCapitalize="none" textContentType="emailAddress" />
-        <TextInput style={styles.input} placeholder="Recovery code, like K7PM-2XQF-9WRT" placeholderTextColor={colors.muted}
+        <TextInput style={styles.input} placeholder={t('Recovery code, like K7PM-2XQF-9WRT')} placeholderTextColor={colors.muted}
           value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} />
         <Pressable onPress={() => setMode('signup')} accessibilityRole="button" style={{ paddingVertical: space.md }}>
-          <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>I'm new: create an account</Text>
+          <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>{t("I'm new: create an account")}</Text>
         </Pressable>
         <View style={{ flex: 1 }} />
-        <BigButton label={busy ? 'Restoring…' : 'Restore'} onPress={restore} disabled={busy || !email || code.replace(/[^A-Za-z0-9]/g, '').length < 12} />
+        <BigButton label={busy ? t('Restoring…') : t('Restore')} onPress={restore} disabled={busy || !email || code.replace(/[^A-Za-z0-9]/g, '').length < 12} />
       </Shell>
     );
   }
 
   return (
     <Shell>
-      <Text style={type.title}>Welcome 👋</Text>
+      <Text style={type.title}>{t('Welcome 👋')}</Text>
       <Text style={[type.small, { marginBottom: space.lg }]}>
-        Set up once. After this, Face ID opens your pass.
+        {t('Set up once. After this, Face ID opens your pass.')}
       </Text>
 
-      <TextInput style={styles.input} placeholder="Full name" placeholderTextColor={colors.muted}
+      <TextInput style={styles.input} placeholder={t('Full name')} placeholderTextColor={colors.muted}
         value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
-      <TextInput style={styles.input} placeholder="Email" placeholderTextColor={colors.muted}
+      <TextInput style={styles.input} placeholder={t('Email')} placeholderTextColor={colors.muted}
         value={email} onChangeText={setEmail} autoComplete="email" keyboardType="email-address"
         autoCapitalize="none" textContentType="emailAddress" />
 
-      <Text style={[type.small, { marginTop: space.md }]}>Fare type</Text>
+      <Text style={[type.small, { marginTop: space.md }]}>{t('Fare type')}</Text>
       <View style={styles.row}>
         {FARE_TYPES.map((f) => (
           <Text key={f} onPress={() => setFareType(f)}
             accessibilityRole="radio" accessibilityState={{ selected: fareType === f }}
-            style={[styles.chip, fareType === f && styles.chipOn]}>{f}</Text>
+            style={[styles.chip, fareType === f && styles.chipOn]}>{t(f)}</Text>
         ))}
       </View>
       {fareType !== 'Adult' && (
         <Text style={[type.small, { color: colors.warn }]}>
-          Reduced fares need proof of eligibility. Your fare shows as pending until the transit agency checks it.
+          {t('Reduced fares need proof of eligibility. Your fare shows as pending until the transit agency checks it.')}
         </Text>
       )}
 
       <Pressable onPress={() => setMode('restore')} accessibilityRole="button" style={{ paddingVertical: space.md }}>
-        <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>New phone? Restore my passes</Text>
+        <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>{t('New phone? Restore my passes')}</Text>
       </Pressable>
       <View style={{ flex: 1 }} />
-      <BigButton label={busy ? 'Creating…' : 'Continue'} onPress={submit} disabled={busy || !name || !email} />
+      <BigButton label={busy ? t('Creating…') : t('Continue')} onPress={submit} disabled={busy || !name || !email} />
     </Shell>
   );
 }

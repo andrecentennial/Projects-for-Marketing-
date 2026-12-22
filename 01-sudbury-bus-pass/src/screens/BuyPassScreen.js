@@ -5,8 +5,8 @@ import BigButton from '../components/BigButton';
 import { api, PRODUCTS } from '../services/api';
 import { buyPass } from '../services/payments';
 import { colors, space, type } from '../theme';
+import { t, fare, money } from '../lib/i18n';
 
-const money = (cents) => `$${(cents / 100).toFixed(2)}`;
 
 export default function BuyPassScreen({ session, onClose }) {
   const [products, setProducts] = useState(PRODUCTS);
@@ -32,11 +32,11 @@ export default function BuyPassScreen({ session, onClose }) {
     try {
       const result = await buyPass(session.token, selected);
       if (result.paid) {
-        Alert.alert('Done ✅', `${product.name} added to your wallet.${result.demo ? ' (Demo: no payment taken.)' : ''}`);
+        Alert.alert(t('Done ✅'), t('{pass} added to your wallet.', { pass: t(product.name) }) + (result.demo ? ` ${t('(Demo: no payment taken.)')}` : ''));
         onClose();
       }
     } catch (e) {
-      Alert.alert('Payment failed', e.message);
+      Alert.alert(t('Payment failed'), t(e.message));
     } finally {
       setBusy(false);
     }
@@ -44,25 +44,25 @@ export default function BuyPassScreen({ session, onClose }) {
 
   return (
     <SafeAreaView style={styles.root}>
-      <Text style={type.title}>Buy a pass</Text>
-      <Text style={[type.small, { marginBottom: space.lg }]}>{session.fareType} fare · prices are examples{demo ? ' · demo mode, no payment' : ''}</Text>
+      <Text style={type.title}>{t('Buy a pass')}</Text>
+      <Text style={[type.small, { marginBottom: space.lg }]}>{t('{fare} fare', { fare: fare(session.fareType) })} · {t('prices are examples')}{demo ? ` · ${t('demo mode, no payment')}` : ''}</Text>
 
       {products.map((p) => (
         <Pressable key={p.id} onPress={() => setSelected(p.id)}
           accessibilityRole="radio" accessibilityState={{ selected: selected === p.id }}
           style={[styles.option, selected === p.id && styles.optionOn]}>
-          <Text style={type.body}>{p.name}</Text>
+          <Text style={type.body}>{t(p.name)}</Text>
           <Text style={[type.body, { fontWeight: '700' }]}>{money(p.priceCents)}</Text>
         </Pressable>
       ))}
 
       <View style={{ flex: 1 }} />
       <Text style={[type.small, { textAlign: 'center', marginBottom: space.sm }]}>
-        Apple Pay, Google Pay or your saved card
+        {t('Apple Pay, Google Pay or your saved card')}
       </Text>
-      <BigButton label={busy ? 'Processing…' : `Pay ${money(product.priceCents)}`} onPress={pay} disabled={busy} />
+      <BigButton label={busy ? t('Processing…') : t('Pay {amount}', { amount: money(product.priceCents) })} onPress={pay} disabled={busy} />
       <View style={{ height: space.sm }} />
-      <BigButton label="Cancel" variant="secondary" onPress={onClose} />
+      <BigButton label={t('Cancel')} variant="secondary" onPress={onClose} />
     </SafeAreaView>
   );
 }

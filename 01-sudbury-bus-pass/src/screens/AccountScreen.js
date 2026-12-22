@@ -5,6 +5,7 @@ import BigButton from '../components/BigButton';
 import { api } from '../services/api';
 import { clearSavedPasses, clearSession } from '../services/session';
 import { colors, space, type } from '../theme';
+import { t, fare } from '../lib/i18n';
 
 const SITE = 'https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/';
 
@@ -20,9 +21,9 @@ export default function AccountScreen({ session, onClose, onSignedOut }) {
   };
 
   const signOut = () =>
-    Alert.alert('Sign out?', 'To sign back in on this phone you will need your email and recovery code.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign out', onPress: forget },
+    Alert.alert(t('Sign out?'), t('To sign back in on this phone you will need your email and recovery code.'), [
+      { text: t('Cancel'), style: 'cancel' },
+      { text: t('Sign out'), onPress: forget },
     ]);
 
   const remove = async () => {
@@ -30,20 +31,20 @@ export default function AccountScreen({ session, onClose, onSignedOut }) {
     try {
       await api.deleteAccount(session.token);
       await forget();
-      Alert.alert('Account deleted', 'Your account, passes and saved cards have been removed.');
+      Alert.alert(t('Account deleted'), t('Your account, passes and saved cards have been removed.'));
     } catch (e) {
       setBusy(false);
-      Alert.alert('Could not delete your account', `${e.message}. Check your connection and try again.`);
+      Alert.alert(t('Could not delete your account'), t('{error}. Check your connection and try again.', { error: t(e.message) }));
     }
   };
 
   const confirmDelete = () =>
     Alert.alert(
-      'Delete your account?',
-      'This removes your account, every pass on it (including unused rides and days left) and your saved cards. It cannot be undone. Passes are not refunded.',
+      t('Delete your account?'),
+      t('This removes your account, every pass on it (including unused rides and days left) and your saved cards. It cannot be undone. Passes are not refunded.'),
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete account', style: 'destructive', onPress: remove },
+        { text: t('Cancel'), style: 'cancel' },
+        { text: t('Delete account'), style: 'destructive', onPress: remove },
       ],
     );
 
@@ -56,22 +57,22 @@ export default function AccountScreen({ session, onClose, onSignedOut }) {
   return (
     <SafeAreaView style={styles.root}>
       <ScrollView>
-        <Text style={type.title} accessibilityRole="header">Account</Text>
+        <Text style={type.title} accessibilityRole="header">{t('Account')}</Text>
         <View style={styles.card}>
           <Text style={type.body}>{session?.name}</Text>
-          <Text style={type.small}>{session?.fareType} fare</Text>
+          <Text style={type.small}>{t('{fare} fare', { fare: fare(session?.fareType) })}</Text>
         </View>
-        {link('Help and support', `${SITE}support.html`)}
-        {link('Privacy notice', `${SITE}privacy.html`)}
+        {link(t('Help and support'), `${SITE}support.html`)}
+        {link(t('Privacy notice'), `${SITE}privacy.html`)}
         <Pressable onPress={signOut} accessibilityRole="button" style={styles.row} disabled={busy}>
-          <Text style={type.body}>Sign out</Text>
+          <Text style={type.body}>{t('Sign out')}</Text>
         </Pressable>
         <Pressable onPress={confirmDelete} accessibilityRole="button" style={styles.row} disabled={busy}
-          accessibilityHint="Permanently deletes your account and passes">
-          <Text style={[type.body, { color: colors.danger, fontWeight: '700' }]}>{busy ? 'Deleting…' : 'Delete account'}</Text>
+          accessibilityHint={t('Permanently deletes your account and passes')}>
+          <Text style={[type.body, { color: colors.danger, fontWeight: '700' }]}>{busy ? t('Deleting…') : t('Delete account')}</Text>
         </Pressable>
       </ScrollView>
-      <BigButton label="Back to my pass" variant="secondary" onPress={onClose} />
+      <BigButton label={t('Back to my pass')} variant="secondary" onPress={onClose} />
     </SafeAreaView>
   );
 }
