@@ -120,6 +120,7 @@ test('webhook grants a pass only for a correctly signed event, and only once', a
 
 test('security headers are sent', async () => {
   const r = await fetch(`${base}/api/health`);
+  assert.equal((await r.clone().json()).version, 'local');
   assert.equal(r.headers.get('x-frame-options'), 'DENY');
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
   assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'none'/);

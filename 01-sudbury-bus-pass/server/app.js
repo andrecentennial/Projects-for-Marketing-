@@ -140,7 +140,9 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
 
   app.use(express.json({ limit: '20kb' }));
 
-  app.get('/api/health', (req, res) => res.json({ ok: true, payments: demoMode ? 'demo' : 'stripe' }));
+  // version = the Git commit Render deployed (RENDER_GIT_COMMIT), so a deploy can be confirmed from this page.
+  const version = (process.env.RENDER_GIT_COMMIT || 'local').slice(0, 7);
+  app.get('/api/health', (req, res) => res.json({ ok: true, payments: demoMode ? 'demo' : 'stripe', version }));
 
   // Flood guard only: generous, because riders on one campus or café Wi-Fi share an address.
   app.use('/api', limiter({ windowMs: 60_000, max: 600 }));

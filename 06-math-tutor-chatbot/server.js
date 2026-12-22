@@ -111,7 +111,7 @@ http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/api/health') {
       res.writeHead(200, { 'content-type': 'application/json' });
-      return res.end(JSON.stringify({ ok: true, ai: Boolean(process.env.ANTHROPIC_API_KEY), progress: Boolean(progress) }));
+      return res.end(JSON.stringify({ ok: true, ai: Boolean(process.env.ANTHROPIC_API_KEY), progress: Boolean(progress), version: (process.env.RENDER_GIT_COMMIT || 'local').slice(0, 7) }));
     }
     if (url.pathname === '/api/progress') {
       if (!progress) return res.writeHead(404).end();
