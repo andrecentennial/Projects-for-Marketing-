@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js",
+    "start": "node --env-file-if-exists=.env --import ./instrument.mjs server.js",
     "test": "node --test tests/*.test.js"
   },
   "optionalDependencies": {
-    "mongodb": "^6.10.0"
+    "mongodb": "^6.10.0",
+    "@sentry/node": "^11.29.0"
   }
 }

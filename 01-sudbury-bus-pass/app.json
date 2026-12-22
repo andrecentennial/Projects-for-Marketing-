@@ -53,6 +53,14 @@
           "merchantIdentifier": "merchant.com.andreblake.rideeasy",
           "enableGooglePay": true
         }
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "organization": "centennial-college-6l",
+          "project": "rideeasy-app"
+        }
       ]
     ],
     "icon": "./assets/icon.png",

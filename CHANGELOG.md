@@ -2,6 +2,16 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Crash and error reports (Sentry) — 2026-12-22
+
+- Sentry projects for RideEasy (app and server), Drecoszns (app) and Mathbuddy (server), on the free plan.
+- Errors only: no performance tracing, screen recordings or session replays.
+- Privacy: reports carry no sign-in tokens, headers, cookies, request bodies, user details or anything after "?" in an address. A test proves a failing request with a token and an email reaches Sentry without either (`tests/sentry-privacy.test.js`), and fails if the stripping is removed.
+- Off unless `SENTRY_DSN` is set (servers) or in release builds only (apps), so tests and development send nothing. Mathbuddy still runs with no packages installed.
+- App builds skip uploading source maps (`SENTRY_DISABLE_AUTO_UPLOAD` in eas.json) until a Sentry auth token is added as an EAS secret; without that switch, iOS and Android release builds would fail.
+- Privacy notices updated to describe crash reports.
+- Health checks show the deployed commit; Render redeploys automatically on push.
+
 ## Security review — 2026-12-22
 
 - RideEasy: the Stripe webhook now refuses all events when its signing secret is missing, and the server won't start with a Stripe key but no webhook secret. Before, a missing secret would have let a faked "payment succeeded" event add passes without paying. Tests cover forged, wrong-secret and repeated events.

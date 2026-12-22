@@ -6,6 +6,8 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 
 const PORT = process.env.PORT || 3000;
+// Error reports (see instrument.mjs). Only loaded when Sentry is switched on.
+const Sentry = process.env.SENTRY_DSN ? await import('@sentry/node') : null;
 const ROOT = resolve('.');
 const PUBLIC = join(ROOT, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
@@ -150,6 +152,7 @@ http.createServer(async (req, res) => {
     if (err.status === 413) return res.writeHead(413).end();
     if (err instanceof URIError || err.code === 'ERR_INVALID_ARG_VALUE') return res.writeHead(400).end('Bad address');
     if (err instanceof SyntaxError) return res.writeHead(400).end('Bad JSON');
+    if (err.code !== 'ENOENT') Sentry?.captureException(err);
     res.writeHead(err.code === 'ENOENT' ? 404 : 500).end(err.code === 'ENOENT' ? 'Not found' : 'Server error');
   }
 }).listen(PORT, () => console.log(`Mathbuddy on http://localhost:${PORT}`));

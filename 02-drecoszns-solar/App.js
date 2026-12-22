@@ -5,12 +5,15 @@ import { REGIONS } from './src/lib/regions.js';
 import { estimate, checkInput, batteryFor } from './src/lib/solar.js';
 import WhyThisMatters from './src/components/WhyThisMatters';
 import { SpringPressable, TickerText, Appear } from './src/components/Motion';
+import { startMonitoring, withMonitoring } from './src/lib/monitoring';
 
 // Jamaican black, green and gold, in deep tones: emerald, warm gold and charcoal on ivory.
 const C = { bg: '#FAF6EE', sun: '#E2A52B', green: '#12704A', deep: '#0B3B2E', ink: '#13201A', card: '#FFFFFF', muted: '#555C56', line: '#E7DFCC', onDeep: '#D5E6DC' };
 const fmt = (n, cur) => `${cur} ${Math.round(n).toLocaleString()}`;
 
-export default function App() {
+startMonitoring();
+
+function App() {
   const [country, setCountry] = useState('JM');
   const [regionId, setRegionId] = useState('JM-Kingston');
   const [monthlyKwh, setMonthlyKwh] = useState('300');
@@ -155,3 +158,5 @@ const s = StyleSheet.create({
   warn: { marginTop: 12, color: '#7A4B00' },
   big: { fontSize: 24, fontWeight: '800', marginBottom: 8, color: C.ink },
 });
+
+export default withMonitoring(App);

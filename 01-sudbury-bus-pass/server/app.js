@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ObjectId } from 'mongodb';
+import * as Sentry from '@sentry/node';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -298,6 +299,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
 
   app.use((err, req, res, next) => {
     console.error(err);
+    Sentry.captureException(err); // does nothing unless instrument.mjs turned Sentry on
     res.status(500).json({ error: 'Something went wrong' });
   });
   return app;

@@ -8,12 +8,15 @@ import LockedScreen from './src/screens/LockedScreen';
 import WalletScreen from './src/screens/WalletScreen';
 import BuyPassScreen from './src/screens/BuyPassScreen';
 import WhyScreen from './src/screens/WhyScreen';
+import { startMonitoring, withMonitoring } from './src/services/monitoring';
 
 const STRIPE_KEY = process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 
 // Tiny state-machine router: onboarding → locked → wallet ⇄ buy, wallet ⇄ why.
 // Swap for React Navigation once there are more than a handful of screens.
-export default function App() {
+startMonitoring();
+
+function App() {
   const [screen, setScreen] = useState('loading');
   const [session, setSession] = useState(null);
 
@@ -52,3 +55,5 @@ export default function App() {
     </SafeAreaProvider>
   );
 }
+
+export default withMonitoring(App);
