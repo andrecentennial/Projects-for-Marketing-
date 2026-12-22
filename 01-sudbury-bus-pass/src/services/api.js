@@ -16,7 +16,10 @@ async function request(path, { token, method = 'GET', body } = {}) {
 
 export const api = {
   register: (profile) => request('/api/register', { method: 'POST', body: profile }),
+  // Lost or dead phone: email + the recovery code shown at sign-up.
+  restore: (email, recoveryCode) => request('/api/restore', { method: 'POST', body: { email, recoveryCode } }),
   passes: (token) => request('/api/passes', { token }),
+  deleteAccount: (token) => request('/api/account', { token, method: 'DELETE' }),
   paymentSheet: (token, productId) =>
     request('/api/payment-sheet', { token, method: 'POST', body: { productId } }),
   activate: (token, passId) => request(`/api/passes/${passId}/activate`, { token, method: 'POST' }),

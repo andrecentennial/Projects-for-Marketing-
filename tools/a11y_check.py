@@ -20,8 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = [
     "07-portfolio-website/",
-    "01-sudbury-bus-pass/website/", "01-sudbury-bus-pass/website/privacy.html",
-    "02-drecoszns-solar/website/", "02-drecoszns-solar/website/privacy.html",
+    "01-sudbury-bus-pass/website/", "01-sudbury-bus-pass/website/privacy.html", "01-sudbury-bus-pass/website/support.html",
+    "02-drecoszns-solar/website/", "02-drecoszns-solar/website/privacy.html", "02-drecoszns-solar/website/support.html",
     "03-gym-scheduler/website/", "03-gym-scheduler/web/",
     "04-gym-automation/website/", "05-roblox-games/website/",
     "06-math-tutor-chatbot/website/", "06-math-tutor-chatbot/public/",

@@ -2,6 +2,14 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## V2, part 1: RideEasy, Drecoszns, BreakBoard, App Store check — 2026-12-22
+
+- **RideEasy:** a recovery code at sign-up moves your passes to a new phone (the old one is signed out); passes open with no signal and time passes show a moving ticket offline; the screen goes to full brightness while a pass is showing.
+- **RideEasy:** new Account screen with sign out and **delete account** (App Store guideline 5.1.1(v)); the server removes the rider, their passes and saved cards, and logs the deletion with no personal details.
+- **Drecoszns:** shade and roof direction change the estimate; savings, cost and payback are shown as a range; every assumption is listed under "How we worked this out". The app layout stays a readable width on iPad.
+- **BreakBoard:** checks Ontario's 5-hour eating-period rule (ESA s. 20) and flags long shifts that need a second meal break; meal breaks are now timed so the stretch after them is 5 hours or less too; "re-plan from now" keeps breaks already taken.
+- **Help pages** for RideEasy and Drecoszns, linked from both apps and websites, plus **App Store reviewer notes** with a checklist of the 12 most common rejection reasons.
+
 ## Bandit Breaker fix and Luau check — 2026-12-22
 
 - Fixed a syntax error in `Enemies.luau` (a line starting with `(` read as a call on the previous line), which would have stopped enemies loading in Roblox.

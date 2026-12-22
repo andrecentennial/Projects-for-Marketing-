@@ -4,25 +4,40 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import BigButton from '../components/BigButton';
 import { api } from '../services/api';
+import { savePasses, getSavedPasses } from '../services/session';
+import OfflineTicket from '../components/OfflineTicket';
+import { useBrightScreen } from '../lib/useBrightScreen';
 import { colors, space, type } from '../theme';
 
 const QR_LIFETIME_S = 5 * 60;
 
 // The pass IS the home screen. Activate → QR with a live countdown.
-export default function WalletScreen({ session, onBuy, onWhy }) {
+export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
   const [passes, setPasses] = useState([]);
   const [active, setActive] = useState(null); // { qr, expiresAt }
   const [now, setNow] = useState(Date.now());
   const [loading, setLoading] = useState(false);
   const [notices, setNotices] = useState([]);
+  const [offline, setOffline] = useState(null); // { savedAt } when showing saved passes
+  const [showing, setShowing] = useState(null); // pass shown as an offline ticket
 
   const load = useCallback(async () => {
     setLoading(true);
     api.notices().then(setNotices).catch(() => {}); // detours and fare news from the agency
     try {
-      setPasses(await api.passes(session.token));
+      const list = await api.passes(session.token);
+      setPasses(list);
+      setOffline(null);
+      savePasses(list).catch(() => {});
     } catch (e) {
-      Alert.alert('Could not load passes', e.message);
+      // No signal at the stop: open with the passes saved last time instead of an error.
+      const saved = await getSavedPasses().catch(() => null);
+      if (saved) {
+        setPasses(saved.passes);
+        setOffline({ savedAt: saved.savedAt });
+      } else {
+        Alert.alert('Could not load passes', e.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -35,6 +50,7 @@ export default function WalletScreen({ session, onBuy, onWhy }) {
   }, []);
 
   const secondsLeft = active ? Math.max(0, Math.round((active.expiresAt - now) / 1000)) : 0;
+  useBrightScreen((active && secondsLeft > 0) || !!showing);
   const usable = passes.filter((p) => p.ridesLeft > 0 || p.validUntil > Date.now());
 
   const activate = (pass) =>
@@ -67,7 +83,22 @@ export default function WalletScreen({ session, onBuy, onWhy }) {
           </View>
         ))}
 
-        {active && secondsLeft > 0 ? (
+        {offline && (
+          <View style={[styles.notice, styles.noticeWarn]} accessibilityRole="alert">
+            <Text style={[type.body, { fontWeight: '700' }]}>No connection</Text>
+            <Text style={type.small}>
+              Showing your passes saved {new Date(offline.savedAt).toLocaleString()}. Day and monthly passes still work. Ride cards need a connection to use a ride.
+            </Text>
+          </View>
+        )}
+
+        {showing ? (
+          <View>
+            <OfflineTicket pass={showing} riderName={session.name} />
+            <View style={{ height: space.md }} />
+            <BigButton label="Done" variant="secondary" onPress={() => setShowing(null)} />
+          </View>
+        ) : active && secondsLeft > 0 ? (
           <View style={styles.qrCard} accessibilityLabel={`Pass active, ${secondsLeft} seconds left`}>
             <QRCode value={active.qr} size={240} backgroundColor="white" />
             <Text style={[type.body, { color: colors.bg, marginTop: space.md, fontWeight: '700' }]}>
@@ -85,7 +116,15 @@ export default function WalletScreen({ session, onBuy, onWhy }) {
                 {p.ridesLeft != null ? `${p.ridesLeft} rides left` : `Valid until ${new Date(p.validUntil).toDateString()}`}
               </Text>
               <View style={{ height: space.sm }} />
-              <BigButton label="Activate when bus arrives" onPress={() => activate(p)} />
+              {offline ? (
+                p.ridesLeft == null ? (
+                  <BigButton label="Show pass" onPress={() => setShowing(p)} />
+                ) : (
+                  <Text style={[type.small, { color: colors.warn }]}>Needs a connection to use a ride. Pull down to try again.</Text>
+                )
+              ) : (
+                <BigButton label="Activate when bus arrives" onPress={() => activate(p)} />
+              )}
             </View>
           ))
         )}
@@ -93,6 +132,13 @@ export default function WalletScreen({ session, onBuy, onWhy }) {
           <Pressable onPress={onWhy} accessibilityRole="button" style={{ paddingVertical: space.md }}>
             <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>
               Why RideEasy · plans · FAQ
+            </Text>
+          </Pressable>
+        )}
+        {onAccount && (
+          <Pressable onPress={onAccount} accessibilityRole="button" style={{ paddingVertical: space.md }}>
+            <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>
+              Account · help · sign out · delete account
             </Text>
           </Pressable>
         )}

@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-19",
+  "lastUpdated": "2026-12-22",
   "theme": {
     "accent": "#2ec4b6",
     "onAccent": "#0b1220",
@@ -8,10 +8,10 @@
     "panel": "var(--panel)"
   },
   "banner": {
-    "id": "2026-12-pilot",
-    "text": "RideEasy is looking for a pilot transit agency for 2027.",
-    "linkText": "See plans",
-    "linkUrl": "#plans"
+    "id": "2026-12-v2",
+    "text": "New: passes that work with no signal, and a recovery code if you lose your phone.",
+    "linkText": "How it works",
+    "linkUrl": "#faq"
   },
   "plansTitle": "Plans for transit agencies",
   "plansIntro": "Riders always download RideEasy free. The transit agency pays, and fare money goes straight to the agency. Prices are planning figures in Canadian dollars.",
@@ -62,6 +62,18 @@
     {
       "q": "How does the transit agency change fares or post a detour?",
       "a": "Agency staff sign in to the RideEasy admin panel, edit fares or publish a notice, and riders see it the next time they open the app. No app update is needed, and every change is logged."
+    },
+    {
+      "q": "What if my phone dies or I lose it?",
+      "a": "At sign-up you get a recovery code. On any new phone, tap \"Restore my passes\" and enter your email and that code: your passes move to the new phone and the old one is signed out."
+    },
+    {
+      "q": "Does it work with no signal?",
+      "a": "Yes for day and monthly passes. The app keeps your passes saved, and with no connection it shows a pass the driver checks by eye: a live clock and a moving band in today's colour, which a screenshot can't copy. Ride cards need a connection to use a ride."
+    },
+    {
+      "q": "Why does my screen get brighter?",
+      "a": "So the code scans first time in sunlight or a dim bus. Your own brightness comes back as soon as you close the code."
     }
   ],
   "statsIntro": "Why a better rider app matters now. Every figure links to its source.",

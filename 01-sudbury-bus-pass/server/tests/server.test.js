@@ -134,3 +134,42 @@ test('rate limiter: one counter per address whatever the URL, and it blocks past
   for (let i = 0; i < 5; i++) lim({ ip: '1.2.3.4', path: `/x/${i}` }, res, () => codes.push(200));
   assert.deepEqual(codes, [200, 200, 200, 429, 429]);
 });
+
+test('recovery code: shown once at sign-up, restores passes on a new phone, then changes', async () => {
+  const reg = await call('/api/register', { method: 'POST', body: { name: 'R', email: 'r@example.com' } });
+  assert.match(reg.body.recoveryCode, /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  const stored = await db.collection('riders').findOne({ email: 'r@example.com' });
+  assert.ok(stored.recoveryHash && !JSON.stringify(stored).includes(reg.body.recoveryCode.replace(/-/g, '')));
+  await call('/api/demo-purchase', { token: reg.body.token, method: 'POST', body: { productId: 'day' } });
+
+  // wrong code, wrong email, malformed: all the same refusal
+  assert.equal((await call('/api/restore', { method: 'POST', body: { email: 'r@example.com', recoveryCode: 'AAAA-BBBB-CCCC' } })).status, 401);
+  assert.equal((await call('/api/restore', { method: 'POST', body: { email: 'x@example.com', recoveryCode: reg.body.recoveryCode } })).status, 401);
+  assert.equal((await call('/api/restore', { method: 'POST', body: { email: 'r@example.com', recoveryCode: { $ne: 1 } } })).status, 401);
+
+  // typed in lower case with spaces still works
+  const typed = reg.body.recoveryCode.toLowerCase().replace(/-/g, ' ');
+  const restored = await call('/api/restore', { method: 'POST', body: { email: 'R@Example.com', recoveryCode: typed } });
+  assert.equal(restored.status, 200);
+  assert.equal((await call('/api/passes', { token: restored.body.token })).body.length, 1, 'passes follow the rider');
+  assert.equal((await call('/api/passes', { token: reg.body.token })).status, 401, 'old phone is signed out');
+  assert.notEqual(restored.body.recoveryCode, reg.body.recoveryCode);
+  assert.equal((await call('/api/restore', { method: 'POST', body: { email: 'r@example.com', recoveryCode: reg.body.recoveryCode } })).status, 401, 'a used code stops working');
+});
+
+test('delete account: removes the rider and their passes, old token stops working, email can sign up again', async () => {
+  const r = await call('/api/register', { method: 'POST', body: { name: 'Leaving Rider', email: 'leave@example.com' } });
+  const token = r.body.token;
+  await call('/api/demo-purchase', { token, method: 'POST', body: { productId: 'day' } });
+  const rider = await db.collection('riders').findOne({ email: 'leave@example.com' });
+  assert.equal(await db.collection('passes').countDocuments({ riderId: rider._id }), 1);
+  assert.equal((await call('/api/account', { method: 'DELETE' })).status, 401);
+  const del = await call('/api/account', { token, method: 'DELETE' });
+  assert.equal(del.status, 200);
+  assert.equal(await db.collection('riders').findOne({ email: 'leave@example.com' }), null);
+  assert.equal(await db.collection('passes').countDocuments({ riderId: rider._id }), 0);
+  assert.equal((await call('/api/passes', { token })).status, 401);
+  const log = await db.collection('auditLog').findOne({ action: 'account.deleted' });
+  assert.ok(log && !JSON.stringify(log).includes('leave@example.com') && !JSON.stringify(log).includes('Leaving'));
+  assert.equal((await call('/api/register', { method: 'POST', body: { name: 'Back Again', email: 'leave@example.com' } })).status, 200);
+});

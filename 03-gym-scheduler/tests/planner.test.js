@@ -31,3 +31,28 @@ test('per-area coverage and CSV export', () => {
   assert.equal(csv.trim().split('\n').length, plan.breaks.length + 1);
   assert.equal(fmtDay(toMinutes('2026-12-21', '06:00')), 'Mon Dec 21');
 });
+
+test('Ontario ESA: a 12-hour shift with one meal break is flagged; an 8-hour shift is not', async () => {
+  const { esaCheck } = await import('../web/planner.js');
+  const csv = 'Name,EmployeeId,Date,Start,End,Role\nLong,1,2026-12-21,08:00,20:00,Desk\nNormal,2,2026-12-21,09:00,17:00,Desk\nCover,3,2026-12-21,07:00,21:00,Desk\n';
+  const shifts = loadCsv(csv);
+  const plan = planBreaks(shifts, 1);
+  const flags = esaCheck(shifts, plan.breaks);
+  assert.ok(flags.some((f) => f.startsWith('Long ') && /ESA/.test(f)), flags.join('\n'));
+  assert.ok(!flags.some((f) => f.startsWith('Normal ')));
+  // a second meal break fixes it
+  const extra = { employeeId: '1', name: 'Long', role: 'Desk', kind: 'meal', start: toMinutes('2026-12-21', '15:00'), minutes: 30 };
+  assert.ok(!esaCheck(shifts, [...plan.breaks, extra]).some((f) => f.startsWith('Long ')));
+});
+
+test('re-plan from now keeps breaks already taken and never schedules in the past', async () => {
+  const { replan } = await import('../web/planner.js');
+  const shifts = loadCsv(sample);
+  const first = planBreaks(shifts, 1);
+  const day = first.breaks[0].start;
+  const now = day + 60; // an hour after the first break started
+  const taken = first.breaks.filter((b) => b.start < now);
+  const again = replan(shifts, first, now, 1);
+  for (const b of taken) assert.ok(again.breaks.some((x) => x.employeeId === b.employeeId && x.kind === b.kind && x.start === b.start), 'kept as taken');
+  for (const b of again.breaks.filter((x) => !taken.includes(x))) assert.ok(b.start >= now, 'new breaks start after now');
+});

@@ -88,18 +88,24 @@ export function onFloor(role, start, end, shifts, breaks) {
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const scoreLess = (a, b) => (a[0] !== b[0] ? a[0] < b[0] : a[1] !== b[1] ? a[1] < b[1] : a[2] < b[2]);
 
-export function planBreaks(shifts, minCoverage = 1, rules = DEFAULT_RULES) {
+// options.keep: breaks already taken, kept exactly as they were (for re-planning mid-day).
+// options.notBefore: no new break may start before this minute (it's already past).
+export function planBreaks(shifts, minCoverage = 1, rules = DEFAULT_RULES, { keep = [], notBefore = -Infinity } = {}) {
   const need = (role) => (typeof minCoverage === 'object' ? minCoverage[role] ?? 1 : minCoverage);
-  const breaks = [];
+  const breaks = [...keep];
   const problems = [];
   const ordered = [...shifts].sort((a, b) => a.start - b.start || cmp(a.role, b.role) || cmp(a.name, b.name));
   for (const shift of ordered) {
     const hours = (shift.end - shift.start) / HOUR;
     for (const rule of rules) {
       if (hours < rule.minShiftHours) continue;
+      if (keep.some((b) => b.employeeId === shift.employeeId && b.kind === rule.kind && b.start >= shift.start && b.start < shift.end)) continue;
       let best = null, bestScore = null;
       const last = Math.min(shift.start + rule.latest, shift.end - rule.minutes);
-      for (let slot = shift.start + rule.earliest; slot <= last; slot += STEP) {
+      // Meal breaks: late enough that the stretch after the meal is also 5 hours or less (ESA s. 20).
+      const earliest = rule.kind === 'meal' ? Math.min(Math.max(rule.earliest, (shift.end - shift.start) - rule.minutes - 5 * HOUR), rule.latest) : rule.earliest;
+      for (let slot = shift.start + earliest; slot <= last; slot += STEP) {
+        if (slot < notBefore) continue;
         const cand = { employeeId: shift.employeeId, name: shift.name, role: shift.role, kind: rule.kind, start: slot, minutes: rule.minutes };
         if (breaks.some((b) => b.employeeId === shift.employeeId && overlaps(b, slot, slot + rule.minutes))) continue;
         const coverage = onFloor(shift.role, slot, slot + rule.minutes, shifts, [...breaks, cand]);
@@ -124,4 +130,33 @@ export function breaksCsv(plan) {
     lines.push([dayKey(b.start), b.name, b.role, b.kind, fmtTime(b.start), fmtTime(b.start + b.minutes)].map(q).join(','));
   }
   return lines.join('\n') + '\n';
+}
+
+// Same-day change: someone called in sick, a shift moved. Breaks that already started stay
+// exactly as they were (people took them); everything from `now` on is planned again.
+export function replan(shifts, previous, now, minCoverage = 1, rules = DEFAULT_RULES) {
+  const keep = previous.breaks.filter((b) => b.start < now
+    && shifts.some((s) => s.employeeId === b.employeeId && s.start <= b.start && b.start < s.end));
+  return planBreaks(shifts, minCoverage, rules, { keep, notBefore: now });
+}
+
+// Ontario Employment Standards Act, s. 20: no one may work more than five hours in a row
+// without a 30-minute eating period. Checks the finished plan, so long shifts (10 h+) that
+// need a second meal break are caught. Rest breaks (15 min) don't count as eating periods.
+export const ESA_MAX_STRETCH = 5 * HOUR;
+export function esaCheck(shifts, breaks) {
+  const out = [];
+  for (const s of [...shifts].sort((a, b) => a.start - b.start || cmp(a.name, b.name))) {
+    const meals = breaks.filter((b) => b.employeeId === s.employeeId && b.kind === 'meal' && b.minutes >= 30 && b.start >= s.start && b.start < s.end)
+      .sort((a, b) => a.start - b.start);
+    let from = s.start;
+    for (const m of [...meals, { start: s.end, minutes: 0 }]) {
+      const stretch = m.start - from;
+      if (stretch > ESA_MAX_STRETCH) {
+        out.push(`${s.name} ${fmtDay(s.start)}: works ${Math.floor(stretch / 60)}h ${pad(stretch % 60)}m in a row (${fmtTime(from)}–${fmtTime(m.start)}) without a 30-minute eating period. Ontario's ESA allows 5 hours at most: add a meal break.`);
+      }
+      from = m.start + m.minutes;
+    }
+  }
+  return out;
 }

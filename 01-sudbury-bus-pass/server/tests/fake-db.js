@@ -26,6 +26,8 @@ class Collection {
   async findOne(f) { const d = this.docs.find((x) => matches(x, f)); return d ? { ...d } : null; }
   async insertOne(doc) { const _id = doc._id ?? new ObjectId(); this.docs.push({ ...doc, _id }); return { insertedId: _id }; }
   async insertMany(docs) { for (const d of docs) await this.insertOne(d); }
+  async deleteOne(f) { const i = this.docs.findIndex((d) => matches(d, f)); if (i >= 0) this.docs.splice(i, 1); return { deletedCount: i >= 0 ? 1 : 0 }; }
+  async deleteMany(f) { const n = this.docs.length; this.docs = this.docs.filter((d) => !matches(d, f)); return { deletedCount: n - this.docs.length }; }
   async updateOne(f, u, opts = {}) {
     const d = this.docs.find((x) => matches(x, f));
     if (!d) {

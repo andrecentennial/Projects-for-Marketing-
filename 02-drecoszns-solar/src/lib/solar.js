@@ -14,6 +14,25 @@ export const BATTERY_MODULE_KWH = 5;      // a common home battery module size
 export const DEFAULT_BACKUP = { essentialKw: 0.5, hours: 12 }; // fridge, lights, fans, router, phones overnight
 const SQFT_PER_M2 = 10.764;
 
+// Shade and roof direction change output more than anything else a bill-only calculator
+// ignores. Factors are planning estimates: an installer's site visit gives the real number.
+export const SHADE = {
+  none: { label: 'No shade', factor: 1 },
+  some: { label: 'Some shade (a tree or wall for part of the day)', factor: 0.85 },
+  heavy: { label: 'Heavy shade', factor: 0.7 },
+};
+// Facing the equator is best. Near the equator (Jamaica) a north-facing roof loses little;
+// in Canada it loses a lot.
+export const FACING = {
+  south: { label: 'South', factor: { JM: 1, CA: 1 } },
+  eastwest: { label: 'East or west', factor: { JM: 0.9, CA: 0.85 } },
+  north: { label: 'North', factor: { JM: 0.85, CA: 0.6 } },
+};
+// Honest range: sunny and cloudy years differ by about ±10%, and real installer quotes by
+// about ±15% from the typical cost per watt.
+export const PRODUCTION_SPREAD = 0.1;
+export const COST_SPREAD = 0.15;
+
 /**
  * Size a solar system and estimate savings.
  * @param {object} input
@@ -22,16 +41,20 @@ const SQFT_PER_M2 = 10.764;
  * @param {number} [input.offsetPercent]    how much of the bill to cover (default 100)
  * @param {object} [input.overrides]        user-supplied ratePerKwh / exportRatePerKwh / costPerWatt
  */
-export function estimate({ regionId, monthlyKwh, offsetPercent = 100, overrides = {}, panelWatts = DEFAULT_PANEL_WATTS, performanceRatio = DEFAULT_PERFORMANCE_RATIO, backup = DEFAULT_BACKUP }) {
+export function estimate({ regionId, monthlyKwh, offsetPercent = 100, overrides = {}, panelWatts = DEFAULT_PANEL_WATTS, performanceRatio = DEFAULT_PERFORMANCE_RATIO, backup = DEFAULT_BACKUP, shade = 'none', facing = 'south' }) {
   const base = REGIONS[regionId];
   if (!base) throw new Error(`Unknown region: ${regionId}`);
   if (!(monthlyKwh > 0)) throw new Error('monthlyKwh must be greater than 0');
   if (!(offsetPercent > 0 && offsetPercent <= 150)) throw new Error('offsetPercent must be between 1 and 150');
 
+  if (!SHADE[shade]) throw new Error(`Unknown shade: ${shade}`);
+  if (!FACING[facing]) throw new Error(`Unknown facing: ${facing}`);
+
   const r = { ...base, ...overrides };
+  const siteFactor = SHADE[shade].factor * FACING[facing].factor[r.country];
   const annualUseKwh = monthlyKwh * 12;
   const targetKwh = annualUseKwh * (offsetPercent / 100);
-  const kwhPerKwPerYear = r.peakSunHours * 365 * performanceRatio;
+  const kwhPerKwPerYear = r.peakSunHours * 365 * performanceRatio * siteFactor;
 
   const panels = Math.ceil((targetKwh / kwhPerKwPerYear) * 1000 / panelWatts);
   const systemKw = (panels * panelWatts) / 1000;
@@ -41,6 +64,13 @@ export function estimate({ regionId, monthlyKwh, offsetPercent = 100, overrides 
   const exportedKwh = Math.max(0, annualProductionKwh - annualUseKwh);
   const annualSavings = selfUsedKwh * r.ratePerKwh + exportedKwh * r.exportRatePerKwh;
   const systemCost = systemKw * 1000 * r.costPerWatt;
+
+  // Range: a cloudy year with a pricier quote, to a sunny year with a cheaper one.
+  const savingsAt = (k) => Math.min(annualProductionKwh * k, annualUseKwh) * r.ratePerKwh + Math.max(0, annualProductionKwh * k - annualUseKwh) * r.exportRatePerKwh;
+  const savingsLow = savingsAt(1 - PRODUCTION_SPREAD);
+  const savingsHigh = savingsAt(1 + PRODUCTION_SPREAD);
+  const costLow = systemCost * (1 - COST_SPREAD);
+  const costHigh = systemCost * (1 + COST_SPREAD);
 
   return {
     region: r.label,
@@ -56,6 +86,28 @@ export function estimate({ regionId, monthlyKwh, offsetPercent = 100, overrides 
     dailyProductionKwh: round(annualProductionKwh / 365, 1),
     ...layout({ panels, systemKw, latitude: r.latitude }),
     battery: batteryFor(backup),
+    shade,
+    facing,
+    siteFactor: round(siteFactor, 2),
+    range: {
+      savingsLow: Math.round(savingsLow),
+      savingsHigh: Math.round(savingsHigh),
+      costLow: Math.round(costLow),
+      costHigh: Math.round(costHigh),
+      paybackLow: savingsHigh > 0 ? round(costLow / savingsHigh, 1) : null,
+      paybackHigh: savingsLow > 0 ? round(costHigh / savingsLow, 1) : null,
+    },
+    // Every number the estimate rests on, so a homeowner can check it (and an installer can't hide behind it).
+    assumptions: {
+      peakSunHours: r.peakSunHours,
+      performanceRatio,
+      panelWatts,
+      ratePerKwh: r.ratePerKwh,
+      exportRatePerKwh: r.exportRatePerKwh,
+      costPerWatt: r.costPerWatt,
+      shadeFactor: SHADE[shade].factor,
+      facingFactor: FACING[facing].factor[r.country],
+    },
   };
 }
 
@@ -67,7 +119,6 @@ export function layout({ panels, systemKw, latitude }) {
     roofAreaSqFt: Math.round(roofM2 * SQFT_PER_M2 / 10) * 10,
     // Fixed panels produce the most over a year when tilted at about the site's latitude, facing south.
     tiltDegrees: latitude ? Math.round(latitude) : null,
-    facing: 'south',
     // Inverter about the same size as the panels (rounded up to the next 0.5 kW, at least 1 kW).
     inverterKw: Math.max(1, Math.ceil(systemKw * 2) / 2),
   };

@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-18",
+  "lastUpdated": "2026-12-22",
   "theme": {
     "accent": "#12704a",
     "ink": "var(--ink)",
@@ -8,9 +8,9 @@
     "accentText": "light-dark(#12704a,#6fd3a0)"
   },
   "banner": {
-    "id": "2026-12-launch",
-    "text": "Try the calculator for cities in Jamaica and Canada.",
-    "linkText": "Open calculator",
+    "id": "2026-12-v2",
+    "text": "New: shade and roof direction, a realistic savings range, and every assumption shown.",
+    "linkText": "Try it",
     "linkUrl": "#calc"
   },
   "plansTitle": "Free for homeowners",
@@ -53,6 +53,14 @@
     {
       "q": "Should I take Ontario's solar rebate?",
       "a": "Not always. If you accept Ontario's Home Renovation Savings solar rebate, you can't use net metering for that system, and many homeowners come out ahead with net metering instead. Compare both before you choose."
+    },
+    {
+      "q": "Why do you show a range instead of one number?",
+      "a": "Because one number hides real uncertainty. A sunny year and a cloudy year differ by about 10%, and installer quotes vary by about 15%. The range shows where your savings and payback will most likely land."
+    },
+    {
+      "q": "Why ask about shade and roof direction?",
+      "a": "They change output more than anything a bill-only calculator looks at. Heavy shade can cut output by about 30%. A north-facing roof costs little in Jamaica, near the equator, but a lot in Canada."
     }
   ],
   "statsIntro": "The numbers behind the calculator. Every figure links to its source.",

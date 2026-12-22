@@ -6,9 +6,10 @@
 **What we don't collect:** your card number. Payments go through Stripe, which stores your card; RideEasy only sees the last four digits and the card brand.
 **Face ID / fingerprint:** handled by your phone. RideEasy only learns "unlocked" or "not unlocked"; your face or fingerprint data never leaves the device.
 **Location:** not collected unless a future trip-planner feature asks you first.
+**Saved on your phone:** a copy of your passes (name, rides left, expiry date) is kept in your phone's secure storage so they open with no signal. Your recovery code is never stored by us in readable form; we keep only a scrambled fingerprint of it.
 **Crash reports:** if the app or our server runs into an error, an automatic report goes to our error-monitoring service, Sentry (servers in the United States), so we can fix it. A report holds the app version, phone model and system version, and what went wrong. It never includes your name, email, passes, payment details, location, sign-in code or IP address.
 **Why:** to sell and show your passes, and to restore them on a new phone.
 **Who sees it:** the transit agency you ride with (for fares and refunds) and our payment and hosting providers. We never sell personal information.
 **Where it's stored:** Canadian data centres.
-**Your choices:** see, correct or delete your account from Settings, or by email.
+**Your choices:** delete your account any time in the app (Account → Delete account); it happens straight away. To see or correct your information, use the support page (website/support.html).
 **Contact:** [privacy email to add before launch]

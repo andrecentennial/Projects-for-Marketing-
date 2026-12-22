@@ -8,11 +8,12 @@ import LockedScreen from './src/screens/LockedScreen';
 import WalletScreen from './src/screens/WalletScreen';
 import BuyPassScreen from './src/screens/BuyPassScreen';
 import WhyScreen from './src/screens/WhyScreen';
+import AccountScreen from './src/screens/AccountScreen';
 import { startMonitoring, withMonitoring } from './src/services/monitoring';
 
 const STRIPE_KEY = process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 
-// Tiny state-machine router: onboarding → locked → wallet ⇄ buy, wallet ⇄ why.
+// Tiny state-machine router: onboarding → locked → wallet ⇄ buy, wallet ⇄ why, wallet ⇄ account.
 // Swap for React Navigation once there are more than a handful of screens.
 startMonitoring();
 
@@ -46,11 +47,15 @@ function App() {
           />
         )}
         {screen === 'locked' && <LockedScreen onUnlock={unlock} />}
-        {screen === 'wallet' && <WalletScreen session={session} onBuy={() => setScreen('buy')} onWhy={() => setScreen('why')} />}
+        {screen === 'wallet' && <WalletScreen session={session} onBuy={() => setScreen('buy')} onWhy={() => setScreen('why')} onAccount={() => setScreen('account')} />}
         {screen === 'buy' && (
           <BuyPassScreen session={session} onClose={() => setScreen('wallet')} />
         )}
         {screen === 'why' && <WhyScreen onClose={() => setScreen('wallet')} />}
+        {screen === 'account' && (
+          <AccountScreen session={session} onClose={() => setScreen('wallet')}
+            onSignedOut={() => { setSession(null); setScreen('onboarding'); }} />
+        )}
       </StripeProvider>
     </SafeAreaProvider>
   );

@@ -16,3 +16,21 @@ export async function getSession() {
 export async function clearSession() {
   await SecureStore.deleteItemAsync(KEY);
 }
+
+// Last known passes, so the wallet still opens with no signal (bus shelters, basements,
+// a dead data plan). Small: id, name, rides left and expiry only.
+const PASSES_KEY = 'rideeasy.passes.v1';
+
+export async function savePasses(passes) {
+  const slim = passes.slice(0, 10).map(({ id, name, ridesLeft, validUntil }) => ({ id, name, ridesLeft, validUntil }));
+  await SecureStore.setItemAsync(PASSES_KEY, JSON.stringify({ savedAt: Date.now(), passes: slim }));
+}
+
+export async function getSavedPasses() {
+  const raw = await SecureStore.getItemAsync(PASSES_KEY);
+  return raw ? JSON.parse(raw) : null;
+}
+
+export async function clearSavedPasses() {
+  await SecureStore.deleteItemAsync(PASSES_KEY);
+}

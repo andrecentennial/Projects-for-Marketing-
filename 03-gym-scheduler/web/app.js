@@ -1,4 +1,4 @@
-import { loadCsv, planBreaks, breaksCsv, fmtDay, fmtTime, dayKey } from './planner.js';
+import { loadCsv, planBreaks, esaCheck, breaksCsv, fmtDay, fmtTime, dayKey } from './planner.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k != null)); return n; };
@@ -24,6 +24,7 @@ function useText(text) {
 function run() {
   const need = Object.fromEntries([...$('cov').querySelectorAll('input')].map((i) => [i.name, Math.max(0, +i.value || 0)]));
   plan = planBreaks(shifts, need);
+  plan.problems = [...plan.problems, ...esaCheck(shifts, plan.breaks)];
   render();
 }
 

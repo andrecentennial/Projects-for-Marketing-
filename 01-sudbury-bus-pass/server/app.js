@@ -28,6 +28,17 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const toId = (s) => (ObjectId.isValid(s) && String(new ObjectId(s)) === s ? new ObjectId(s) : null);
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
+// Recovery code: shown once at sign-up, so a rider with a lost or dead phone can get
+// their passes back on a new one. 12 characters from an alphabet without look-alikes
+// (no 0/O, 1/I/L), grouped for reading aloud: "K7PM-2XQF-9WRT". Only its hash is stored.
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export function newRecoveryCode() {
+  const bytes = crypto.randomBytes(12);
+  const chars = [...bytes].map((b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
+  return `${chars.slice(0, 4)}-${chars.slice(4, 8)}-${chars.slice(8, 12)}`;
+}
+export const normalizeCode = (c) => (typeof c === 'string' ? c.toUpperCase().replace(/[^A-Z0-9]/g, '') : '');
+
 // Make sure each index exists with the right options. If an older index has the same
 // keys but is missing `unique`, replace it rather than crash on start-up.
 export async function ensureIndexes(db) {
@@ -165,14 +176,46 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
 
     const customer = stripe ? await stripe.customers.create({ name, email }) : null;
     const token = crypto.randomBytes(32).toString('base64url');
+    const recoveryCode = newRecoveryCode();
     await riders.insertOne({
       name, email,
       fareType: fareType === 'Adult' ? 'Adult' : `${fareType} (pending verification)`,
       stripeCustomerId: customer?.id ?? null,
       tokenHash: sha256(token), // only the hash is stored
+      recoveryHash: sha256(normalizeCode(recoveryCode)),
       createdAt: new Date(now()),
     });
-    res.json({ token, name, fareType });
+    res.json({ token, name, fareType, recoveryCode });
+  });
+
+  // Lost or dead phone: email + recovery code moves the account to this phone.
+  // The old phone is signed out and a fresh recovery code replaces the used one.
+  app.post('/api/restore', limiter({ windowMs: 60_000, max: 5 }), async (req, res) => {
+    const email = str(req.body?.email, 200).toLowerCase();
+    const code = normalizeCode(req.body?.recoveryCode);
+    const fail = () => res.status(401).json({ error: 'That email and recovery code do not match.' });
+    if (!EMAIL.test(email) || code.length !== 12) return fail();
+    const rider = await riders.findOne({ email, recoveryHash: sha256(code) });
+    if (!rider) return fail();
+    const token = crypto.randomBytes(32).toString('base64url');
+    const recoveryCode = newRecoveryCode();
+    await riders.updateOne({ _id: rider._id }, { $set: { tokenHash: sha256(token), recoveryHash: sha256(normalizeCode(recoveryCode)) } });
+    res.json({ token, name: rider.name, fareType: rider.fareType, recoveryCode });
+  });
+
+  // Delete my account (App Store guideline 5.1.1(v)): started in the app, done at once,
+  // no email or phone call. Removes the rider, their passes and their saved cards at Stripe.
+  // Stripe keeps its own payment records as the law requires; nothing here links back to the person.
+  app.delete('/api/account', auth, async (req, res) => {
+    const r = req.rider;
+    if (stripe && r.stripeCustomerId) {
+      try { await stripe.customers.del(r.stripeCustomerId); }
+      catch (e) { if (e?.code !== 'resource_missing') throw e; }
+    }
+    const { deletedCount: passCount } = await passes.deleteMany({ riderId: r._id });
+    await riders.deleteOne({ _id: r._id });
+    await audit('account.deleted', { passes: passCount }); // no name, email or id kept
+    res.json({ deleted: true });
   });
 
   app.get('/api/products', async (req, res) => {

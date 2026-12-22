@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Alert, Share, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BigButton from '../components/BigButton';
 import { api } from '../services/api';
@@ -14,19 +14,77 @@ export default function OnboardingScreen({ onDone }) {
   const [email, setEmail] = useState('');
   const [fareType, setFareType] = useState('Adult');
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState('signup'); // signup | restore | code
+  const [code, setCode] = useState('');
+  const [pending, setPending] = useState(null); // session waiting for "I've saved my code"
+
+  // The recovery code is only on the server as a hash, so the rider must keep it now.
+  const finish = async ({ recoveryCode, ...session }) => {
+    await saveSession(session);
+    setPending({ session, recoveryCode });
+    setMode('code');
+  };
 
   const submit = async () => {
     setBusy(true);
     try {
-      const session = await api.register({ name, email, fareType });
-      await saveSession(session);
-      onDone(session);
+      await finish(await api.register({ name, email, fareType }));
     } catch (e) {
       Alert.alert('Could not create account', e.message);
     } finally {
       setBusy(false);
     }
   };
+
+  const restore = async () => {
+    setBusy(true);
+    try {
+      await finish(await api.restore(email, code));
+    } catch (e) {
+      Alert.alert('Could not restore', e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (mode === 'code' && pending) {
+    return (
+      <SafeAreaView style={styles.root}>
+        <Text style={type.title}>Save your recovery code</Text>
+        <Text style={[type.small, { marginBottom: space.lg }]}>
+          If your phone is lost, broken or out of battery for good, this code and your email bring your passes back on a new phone. We can't show it again.
+        </Text>
+        <Text selectable accessibilityLabel={`Recovery code ${pending.recoveryCode.split('').join(' ')}`} style={styles.code}>
+          {pending.recoveryCode}
+        </Text>
+        <BigButton label="Save it somewhere safe" variant="secondary"
+          onPress={() => Share.share({ message: `RideEasy recovery code for ${email}: ${pending.recoveryCode}` }).catch(() => {})} />
+        <View style={{ flex: 1 }} />
+        <BigButton label="I've saved it" onPress={() => onDone(pending.session)} />
+      </SafeAreaView>
+    );
+  }
+
+  if (mode === 'restore') {
+    return (
+      <SafeAreaView style={styles.root}>
+        <Text style={type.title}>Restore my passes</Text>
+        <Text style={[type.small, { marginBottom: space.lg }]}>
+          Use the email you signed up with and the recovery code you saved. Your old phone will be signed out.
+        </Text>
+        <TextInput style={styles.input} placeholder="Email" placeholderTextColor={colors.muted}
+          value={email} onChangeText={setEmail} autoComplete="email" keyboardType="email-address"
+          autoCapitalize="none" textContentType="emailAddress" />
+        <TextInput style={styles.input} placeholder="Recovery code, like K7PM-2XQF-9WRT" placeholderTextColor={colors.muted}
+          value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} />
+        <Pressable onPress={() => setMode('signup')} accessibilityRole="button" style={{ paddingVertical: space.md }}>
+          <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>I'm new: create an account</Text>
+        </Pressable>
+        <View style={{ flex: 1 }} />
+        <BigButton label={busy ? 'Restoring…' : 'Restore'} onPress={restore} disabled={busy || !email || code.replace(/[^A-Za-z0-9]/g, '').length < 12} />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.root}>
@@ -55,6 +113,9 @@ export default function OnboardingScreen({ onDone }) {
         </Text>
       )}
 
+      <Pressable onPress={() => setMode('restore')} accessibilityRole="button" style={{ paddingVertical: space.md }}>
+        <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>New phone? Restore my passes</Text>
+      </Pressable>
       <View style={{ flex: 1 }} />
       <BigButton label={busy ? 'Creating…' : 'Continue'} onPress={submit} disabled={busy || !name || !email} />
     </SafeAreaView>
@@ -73,4 +134,8 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm, borderRadius: 999, overflow: 'hidden',
   },
   chipOn: { backgroundColor: colors.accent, color: colors.bg, fontWeight: '700' },
+  code: {
+    color: colors.text, fontSize: 30, fontWeight: '800', letterSpacing: 2, textAlign: 'center',
+    backgroundColor: colors.card, borderRadius: 16, padding: space.lg, marginBottom: space.md, fontVariant: ['tabular-nums'],
+  },
 });

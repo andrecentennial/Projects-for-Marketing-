@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { ScrollView, View, Text, TextInput, Pressable, StyleSheet, Linking } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { REGIONS } from './src/lib/regions.js';
-import { estimate, checkInput, batteryFor } from './src/lib/solar.js';
+import { estimate, checkInput, batteryFor, SHADE, FACING } from './src/lib/solar.js';
 import WhyThisMatters from './src/components/WhyThisMatters';
 import { SpringPressable, TickerText, Appear } from './src/components/Motion';
 import { startMonitoring, withMonitoring } from './src/lib/monitoring';
 
 // Jamaican black, green and gold, in deep tones: emerald, warm gold and charcoal on ivory.
 const C = { bg: '#FAF6EE', sun: '#E2A52B', green: '#12704A', deep: '#0B3B2E', ink: '#13201A', card: '#FFFFFF', muted: '#555C56', line: '#E7DFCC', onDeep: '#D5E6DC' };
+const SITE = 'https://andrecentennial.github.io/Projects-for-Marketing-/02-drecoszns-solar/website/';
 const fmt = (n, cur) => `${cur} ${Math.round(n).toLocaleString()}`;
 
 startMonitoring();
@@ -20,6 +21,9 @@ function App() {
   const [rate, setRate] = useState('');
   const [essentialKw, setEssentialKw] = useState(0.5);
   const [hours, setHours] = useState(12);
+  const [shade, setShade] = useState('none');
+  const [facing, setFacing] = useState('south');
+  const [showHow, setShowHow] = useState(false);
 
   const regions = Object.entries(REGIONS).filter(([, r]) => r.country === country);
 
@@ -28,17 +32,17 @@ function App() {
     if (check.errors.length) return null;
     try {
       const overrides = Number(rate) > 0 ? { ratePerKwh: Number(rate) } : {};
-      return estimate({ regionId, monthlyKwh: Number(monthlyKwh), overrides, backup: { essentialKw, hours } });
+      return estimate({ regionId, monthlyKwh: Number(monthlyKwh), overrides, backup: { essentialKw, hours }, shade, facing });
     } catch {
       return null;
     }
-  }, [regionId, monthlyKwh, rate, essentialKw, hours, check]);
+  }, [regionId, monthlyKwh, rate, essentialKw, hours, shade, facing, check]);
   const battery = result?.battery ?? batteryFor({ essentialKw, hours });
 
   return (
     <SafeAreaProvider>
       <SafeAreaView style={s.root}>
-        <ScrollView contentContainerStyle={{ padding: 20 }}>
+        <ScrollView contentContainerStyle={s.content}>
           <View style={s.stripe} accessible={false}>
             <View style={{ flex: 1, backgroundColor: C.ink }} /><View style={{ flex: 1, backgroundColor: C.green }} /><View style={{ flex: 1, backgroundColor: C.sun }} />
           </View>
@@ -70,6 +74,25 @@ function App() {
           <TextInput style={s.input} keyboardType="decimal-pad" value={rate} onChangeText={setRate}
             placeholder={`default ${REGIONS[regionId].ratePerKwh}`} />
 
+          <Text style={s.label}>Shade on the roof</Text>
+          <View style={s.row}>
+            {[['none', 'No shade'], ['some', 'Some'], ['heavy', 'Heavy']].map(([id, label]) => (
+              <SpringPressable key={id} style={[s.chip, shade === id && s.chipOn]} onPress={() => setShade(id)}
+                accessibilityRole="button" accessibilityState={{ selected: shade === id }} accessibilityHint={SHADE[id].label}>
+                <Text style={[s.chipText, shade === id && { color: 'white' }]}>{label}</Text>
+              </SpringPressable>
+            ))}
+          </View>
+          <Text style={s.label}>Roof faces</Text>
+          <View style={s.row}>
+            {Object.entries(FACING).map(([id, f]) => (
+              <SpringPressable key={id} style={[s.chip, facing === id && s.chipOn]} onPress={() => setFacing(id)}
+                accessibilityRole="button" accessibilityState={{ selected: facing === id }}>
+                <Text style={[s.chipText, facing === id && { color: 'white' }]}>{f.label}</Text>
+              </SpringPressable>
+            ))}
+          </View>
+
           {check.errors.map((m) => <Text key={m} style={s.error} accessibilityRole="alert">{m}</Text>)}
           {check.warnings.map((m) => <Text key={m} style={s.warn} accessibilityLiveRegion="polite">⚠️ {m}</Text>)}
 
@@ -84,8 +107,23 @@ function App() {
               <Line dark k="CO₂ avoided" v={`${result.co2AvoidedKgPerYear.toLocaleString()} kg/yr`} />
               <Line dark k="Average power per day" v={`${result.dailyProductionKwh} kWh`} />
               <Line dark k="Roof space needed" v={`about ${result.roofAreaSqFt} sq ft (${result.roofAreaM2} m²)`} />
-              <Line dark k="Panel tilt" v={`${result.tiltDegrees}°, facing ${result.facing}`} />
+              <Line dark k="Panel tilt" v={`${result.tiltDegrees}°, roof facing ${FACING[result.facing].label.toLowerCase()}`} />
               <Line dark k="Inverter size" v={`${result.inverterKw} kW`} />
+              <Text style={{ color: '#FFFFFF', fontWeight: '700', marginTop: 12 }}>
+                Realistic range: {fmt(result.range.savingsLow, result.currency)} to {fmt(result.range.savingsHigh, result.currency)} a year,
+                paying back in {result.range.paybackLow} to {result.range.paybackHigh} years, depending on the weather and your quotes.
+              </Text>
+              <SpringPressable onPress={() => setShowHow((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: showHow }}>
+                <Text style={{ color: C.sun, fontWeight: '700', marginTop: 12 }}>{showHow ? '▾' : '▸'} How we worked this out</Text>
+              </SpringPressable>
+              {showHow && [
+                `${result.assumptions.peakSunHours} peak sun hours a day, the yearly average for ${result.region}`,
+                `${Math.round(result.assumptions.performanceRatio * 100)}% reaches your outlets after heat, wiring and inverter losses`,
+                result.siteFactor < 1 ? `${Math.round(result.siteFactor * 100)}% after your shade and roof direction` : 'No loss for shade or roof direction',
+                `${result.assumptions.panelWatts} W panels make about ${result.annualProductionKwh.toLocaleString()} kWh a year`,
+                `Each kWh you use saves ${result.currency} ${result.assumptions.ratePerKwh}; each one sent to the grid earns ${result.currency} ${result.assumptions.exportRatePerKwh}`,
+                `Installed cost about ${result.currency} ${result.assumptions.costPerWatt} per watt`,
+              ].map((t) => <Text key={t} style={{ color: C.onDeep, marginTop: 4 }}>• {t}</Text>)}
               <Text style={{ color: C.onDeep, marginTop: 8 }}>
                 Estimates only. Get a quote from a certified installer before buying.
               </Text>
@@ -127,6 +165,13 @@ function App() {
             title="Why solar, why now"
             colors={{ text: C.ink, muted: C.muted, accent: C.green, onAccent: '#FFFFFF', card: C.card }}
           />
+          <View style={s.footer}>
+            {[['Help and support', 'support.html'], ['Privacy notice', 'privacy.html']].map(([label, page]) => (
+              <Pressable key={page} onPress={() => Linking.openURL(SITE + page)} accessibilityRole="link" hitSlop={8}>
+                <Text style={s.footLink}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
         </ScrollView>
       </SafeAreaView>
     </SafeAreaProvider>
@@ -142,6 +187,9 @@ const Line = ({ k, v, dark }) => (
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
+  content: { padding: 20, width: '100%', maxWidth: 680, alignSelf: 'center' },
+  footer: { flexDirection: 'row', gap: 24, justifyContent: 'center', paddingVertical: 24 },
+  footLink: { color: C.green, fontWeight: '600', textDecorationLine: 'underline', paddingVertical: 8 },
   stripe: { flexDirection: 'row', height: 4, borderRadius: 2, overflow: 'hidden', marginBottom: 16 },
   brand: { fontSize: 32, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
   deepCard: { backgroundColor: C.deep, borderTopColor: C.sun },

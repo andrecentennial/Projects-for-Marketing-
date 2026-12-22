@@ -73,3 +73,32 @@ test('Input checks catch common mistakes in plain words', () => {
   assert.match(checkInput({ regionId: 'CA-Toronto', monthlyKwh: 700, rate: 16 }).warnings[0], /cents/);
   assert.deepEqual(checkInput({ regionId: 'CA-Toronto', monthlyKwh: 700, rate: 0.17 }), { errors: [], warnings: [] });
 });
+
+test('Shade and a poor roof direction mean more panels for the same bill', () => {
+  const sunny = estimate({ regionId: 'CA-Sudbury', monthlyKwh: 700 });
+  const shaded = estimate({ regionId: 'CA-Sudbury', monthlyKwh: 700, shade: 'some', facing: 'north' });
+  assert.ok(shaded.panels > sunny.panels);
+  assert.equal(shaded.siteFactor, Math.round(0.85 * 0.6 * 100) / 100);
+  assert.equal(sunny.facing, 'south');
+  assert.equal(shaded.facing, 'north');
+});
+
+test('North-facing costs far less output in Jamaica than in Canada', () => {
+  const ja = estimate({ regionId: 'JM-Kingston', monthlyKwh: 300, facing: 'north' }).siteFactor;
+  const ca = estimate({ regionId: 'CA-Sudbury', monthlyKwh: 300, facing: 'north' }).siteFactor;
+  assert.ok(ja > ca);
+});
+
+test('Savings and payback come as an honest range around the middle estimate', () => {
+  const e = estimate({ regionId: 'JM-Kingston', monthlyKwh: 300 });
+  const { range } = e;
+  assert.ok(range.savingsLow < e.annualSavings && e.annualSavings < range.savingsHigh);
+  assert.ok(range.costLow < e.systemCost && e.systemCost < range.costHigh);
+  assert.ok(range.paybackLow < e.paybackYears && e.paybackYears < range.paybackHigh);
+  assert.equal(e.assumptions.panelWatts, 430);
+});
+
+test('Unknown shade or facing is rejected', () => {
+  assert.throws(() => estimate({ regionId: 'JM-Kingston', monthlyKwh: 300, shade: 'cloudy' }));
+  assert.throws(() => estimate({ regionId: 'JM-Kingston', monthlyKwh: 300, facing: 'up' }));
+});
