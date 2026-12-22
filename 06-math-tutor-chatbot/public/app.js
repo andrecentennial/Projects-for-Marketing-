@@ -1,9 +1,13 @@
 import { answer, MathError } from '../engine/router.js';
+import { checkAnswer } from '../engine/check.js';
 
 const chat = document.getElementById('chat');
 const form = document.getElementById('ask');
 const input = document.getElementById('input');
 const practice = document.getElementById('practice');
+// Try it first is on unless the student switched it off before.
+try { practice.checked = localStorage.getItem('mb-try-first') !== 'off'; } catch { practice.checked = true; }
+practice.addEventListener('change', () => { try { localStorage.setItem('mb-try-first', practice.checked ? 'on' : 'off'); } catch {} });
 
 const ENCOURAGE = ['Nice one!', 'You got this 💪', 'Great question!', "Let's break it down."];
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -49,26 +53,63 @@ function showSolution(r) {
     bubble('bot', intro + r.steps.map(stepHtml).join('') + answerHtml(r));
     return;
   }
-  // Practice mode: student predicts each step before revealing it
-  const el = bubble('bot', `${intro}<div class="steps"></div>`);
-  const list = el.querySelector('.steps');
-  let i = 0;
-  const btn = document.createElement('button');
-  btn.className = 'next';
-  const label = () => (btn.textContent = `Think about step ${i + 1}, then tap to check`);
-  label();
-  btn.onclick = () => {
-    list.insertAdjacentHTML('beforeend', stepHtml(r.steps[i], i));
-    i += 1;
-    if (i === r.steps.length) {
-      btn.remove();
-      list.insertAdjacentHTML('beforeend', answerHtml(r));
-      // Finishing every step in practice mode earns a small celebration.
-      window.SC?.confetti(list.lastElementChild);
-    } else label();
+  tryItFirst(r);
+}
+
+// Try it first: the student answers before seeing any working. Hints come as a ladder
+// (first what to do, then the working for that step), and the full solution is one tap
+// away only after a real attempt, so Mathbuddy teaches instead of handing out answers.
+function tryItFirst(r) {
+  const el = bubble('bot', `Your turn: what's <b>${esc(r.problem)}</b>? Have a go first.
+    <form class="try"><input aria-label="Your answer to ${esc(r.problem)}" autocomplete="off" inputmode="text" placeholder="Your answer">
+    <button>Check</button></form>
+    <div class="try-feedback" aria-live="polite"></div><div class="steps"></div>
+    <div class="try-actions"><button type="button" class="ghost hint">Hint</button><button type="button" class="ghost show" hidden>Show me the full working</button></div>`);
+  const form = el.querySelector('.try'), box = form.querySelector('input'), feedback = el.querySelector('.try-feedback');
+  const list = el.querySelector('.steps'), hintBtn = el.querySelector('.hint'), showBtn = el.querySelector('.show');
+  let rung = 0, attempts = 0, done = false; // rung 2k = rule of step k shown, 2k+1 = its working shown
+
+  const finish = (celebrate) => {
+    done = true;
+    list.innerHTML = r.steps.map(stepHtml).join('') + answerHtml(r);
+    form.querySelector('button').disabled = box.disabled = true;
+    hintBtn.hidden = showBtn.hidden = true;
+    if (celebrate) window.SC?.confetti(list.lastElementChild);
     el.scrollIntoView({ behavior: 'smooth', block: 'end' });
   };
-  el.appendChild(btn);
+
+  hintBtn.onclick = () => {
+    const k = Math.floor(rung / 2);
+    if (rung % 2 === 0) list.insertAdjacentHTML('beforeend', `<div class="step"><div class="rule">Hint ${k + 1}: ${esc(r.steps[k].rule)}</div></div>`);
+    else list.lastElementChild.outerHTML = stepHtml(r.steps[k], k);
+    rung += 1;
+    showBtn.hidden = false;
+    if (rung >= r.steps.length * 2) { hintBtn.hidden = true; feedback.textContent = 'That was the last hint. What do you get?'; }
+    else hintBtn.textContent = rung % 2 ? 'Show this step' : 'Next hint';
+    box.focus();
+  };
+  showBtn.onclick = () => finish(false);
+
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (done) return;
+    const verdict = checkAnswer(box.value, r);
+    if (verdict === 'unreadable') { feedback.innerHTML = 'Type just your answer, like <code>4</code>, <code>1/2</code> or <code>x = 3</code>.'; return; }
+    attempts += 1;
+    if (verdict === 'right') {
+      feedback.innerHTML = `<span class="ok">✓ ${pick(['That’s it!', 'Spot on!', 'Correct, nice work!'])}</span> Here's the full working to check your method:`;
+      recordProgress(`${r.kind}-solo`);
+      finish(rung === 0); // confetti only when solved without hints
+    } else if (verdict === 'close') {
+      feedback.innerHTML = 'Very close! That’s a rounded decimal. Can you give the exact answer (a fraction works)?';
+      showBtn.hidden = false;
+    } else {
+      feedback.innerHTML = attempts === 1 ? 'Not yet. Check your working, or take a hint.' : 'Still not it. A hint might help, or see the full working.';
+      showBtn.hidden = false;
+      box.select();
+    }
+  };
+  box.focus();
 }
 
 async function askAi(question) {
@@ -116,4 +157,4 @@ document.querySelectorAll('[data-k]').forEach((b) =>
   }),
 );
 
-bubble('bot', "Hi! I'm Mathbuddy 👋 Send me arithmetic, an equation like 2x + 3 = 11, or a percentage like 15% of 80, and I'll show every step. Turn on <b>Practice mode</b> to try each step yourself first.");
+bubble('bot', "Hi! I'm Mathbuddy 👋 Send me arithmetic, an equation like 2x + 3 = 11, or a percentage like 15% of 80, and I'll show every step. With <b>Try it first</b> on, you answer before I show the working, and hints come one at a time.");

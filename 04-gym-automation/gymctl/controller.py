@@ -14,6 +14,10 @@ class SafetyStop(Exception):
     """Raised whenever a move is refused or aborted. Everything is stopped first."""
 
 
+class FireAlarm(SafetyStop):
+    """The building's fire alarm is sounding. The preset is abandoned and dividers go up."""
+
+
 @dataclass(frozen=True)
 class Move:
     device_id: str
@@ -56,18 +60,23 @@ def _kind(devices, move):
 class Controller:
     def __init__(self, layout: dict, driver, confirm_clear: Callable[[Move], bool],
                  on_event: Callable[[str], None] = print, poll_seconds: float = 0.01,
-                 timeout_factor: float = 1.5):
+                 timeout_factor: float = 1.5, hold: Callable[[], bool] | None = None):
         self.layout = layout
         self.driver = driver
         self.confirm_clear = confirm_clear  # operator confirms the zone is empty and in view
         self.on_event = on_event
         self.poll = poll_seconds
         self.timeout_factor = timeout_factor
+        # Hold-to-run ("dead man's switch"): when given, equipment only moves while this
+        # returns True, i.e. while the operator keeps the button pressed. Let go and it stops.
+        self.hold = hold
 
     def current_positions(self) -> dict[str, str]:
         return {d["id"]: self.driver.position(d["id"]) for d in self.layout["devices"]}
 
     def run_preset(self, preset: dict) -> list[Move]:
+        if self._fire_alarm():
+            raise FireAlarm("Fire alarm is sounding: presets are locked until it is reset.")
         current = self.current_positions()
         busy = [d for d, p in current.items() if p in ("moving", "fault")]
         if busy:
@@ -84,11 +93,39 @@ class Controller:
         self.on_event("✅ Gym is set")
         return moves
 
-    def _move_and_wait(self, move: Move):
+    def raise_dividers_for_fire_alarm(self) -> list[Move]:
+        """Fire alarm: stop everything, then raise every divider one at a time so exit
+        routes across the gym are open. Raising moves equipment away from people, so no
+        zone check or hold is needed; the emergency stop still works."""
+        self.driver.stop_all()
+        self.on_event("🔥 Fire alarm: stopping and raising dividers to clear exit routes")
+        devices = [d for d in self.layout["devices"] if d["kind"] == "divider"]
+        moves = [Move(d["id"], d["label"], d["zone"], "up", d["travel_seconds"])
+                 for d in devices if self.driver.position(d["id"]) != "up"]
+        for move in moves:
+            self._check_estop()
+            self.on_event(f"{move.label} → up")
+            self._move_and_wait(move, emergency=True)
+        self.on_event("✅ Dividers are up. Leave the building.")
+        return moves
+
+    def _fire_alarm(self) -> bool:
+        check = getattr(self.driver, "fire_alarm_active", None)
+        return bool(check and check())
+
+    def _move_and_wait(self, move: Move, emergency: bool = False):
+        if not emergency and self.hold and not self.hold():
+            self._abort(f"Hold the move button to run {move.label}")
         self.driver.start_move(move.device_id, move.target, move.travel_seconds)
         deadline = time.monotonic() + move.travel_seconds * self.timeout_factor / getattr(self.driver, "speedup", 1)
         while True:
             self._check_estop()
+            if not emergency and self._fire_alarm():
+                self.driver.stop_all()
+                self.on_event("🔥 Fire alarm during a move")
+                raise FireAlarm("Fire alarm sounded during a move")
+            if not emergency and self.hold and not self.hold():
+                self._abort(f"Operator let go: {move.label} stopped where it was")
             pos = self.driver.position(move.device_id)
             if pos == move.target:
                 return

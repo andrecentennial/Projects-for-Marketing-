@@ -47,6 +47,11 @@ local Config = {
 		RewardCosmetic = "ChiefsBandana", -- cosmetic only, never stats
 		RespawnDelay = 60,
 	},
+	Rested = {
+		PerHour = 0.05, -- share of the current level's XP banked per hour away
+		MaxLevels = 1.5, -- the bank never holds more than this many levels' worth
+		Multiplier = 2, -- XP from kills while the bank lasts
+	},
 	SaveVersion = 1,
 }
 

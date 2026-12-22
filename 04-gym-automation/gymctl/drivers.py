@@ -19,6 +19,7 @@ class Driver(Protocol):
     def start_move(self, device_id: str, target: str) -> None: ...
     def stop_all(self) -> None: ...
     def estop_active(self) -> bool: ...
+    def fire_alarm_active(self) -> bool: ...                # from the fire panel's dry contact
 
 
 class SimulatedDriver:
@@ -29,6 +30,7 @@ class SimulatedDriver:
         self.speedup = speedup
         self.fail = fail or set()
         self.estop = False
+        self.fire_alarm = False
         self.log: list[str] = []
         self._moving: dict[str, tuple[str, float]] = {}
 
@@ -54,6 +56,9 @@ class SimulatedDriver:
 
     def estop_active(self):
         return self.estop
+
+    def fire_alarm_active(self):
+        return self.fire_alarm
 
 
 class ManufacturerDriver:

@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-18",
+  "lastUpdated": "2026-12-22",
   "theme": {
     "accent": "#f07b2a",
     "onAccent": "#16130f",
@@ -8,10 +8,10 @@
     "panel": "var(--panel)"
   },
   "banner": {
-    "id": "2026-12-demo",
-    "text": "Try the demo: set up the gym and watch each device move one at a time.",
-    "linkText": "Open demo",
-    "linkUrl": "#"
+    "id": "2026-12-v2",
+    "text": "New: hold-to-run mode, a fire-alarm response that clears exits, and staff PINs with a run log.",
+    "linkText": "Try the simulator",
+    "linkUrl": "#presets"
   },
   "plansTitle": "Pricing",
   "plansIntro": "CourtCommand runs on top of controllers a gym already has. Prices are planning figures in Canadian dollars.",
@@ -49,6 +49,14 @@
     {
       "q": "Does it replace our key switches?",
       "a": "No. Existing key switches and the building's safety systems stay in charge. Hardware control is off until the facility approves it."
+    },
+    {
+      "q": "What happens if the fire alarm goes off?",
+      "a": "Everything stops, then the dividers rise one at a time so no curtain blocks a way out. Presets stay locked until the alarm is reset. Try it in the simulator with the Fire alarm test button."
+    },
+    {
+      "q": "Can anyone press the buttons?",
+      "a": "No. Each trained operator has their own PIN; three wrong tries lock it for five minutes, and every run is logged with who ran it. An optional hold-to-run mode moves equipment only while the button is held."
     }
   ],
   "statsIntro": "Why every move needs a person watching and a log. Every figure links to its source.",

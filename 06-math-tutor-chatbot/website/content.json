@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-19",
+  "lastUpdated": "2026-12-22",
   "theme": {
     "accent": "#5b5bd6",
     "ink": "var(--ink)",
@@ -7,8 +7,8 @@
     "panel": "var(--card)"
   },
   "banner": {
-    "id": "2026-12-algebra",
-    "text": "Mathbuddy now solves equations like 2x + 3 = 11 and percentage questions, step by step.",
+    "id": "2026-12-v2",
+    "text": "New: Try it first. Students answer before seeing the working, with hints one step at a time.",
     "linkText": "Try it",
     "linkUrl": "../public/"
   },
@@ -48,6 +48,10 @@
     {
       "q": "What math does it cover?",
       "a": "Arithmetic and order of operations, linear equations (one-step, two-step, brackets, x on both sides, fractions) and percentages (percent of, what percent, increase and decrease, percent change). Every answer is checked by putting it back into the problem."
+    },
+    {
+      "q": "Doesn't it just give students the answer?",
+      "a": "Not by default. With Try it first on, students answer before seeing any working. Wrong answers get a hint ladder, first what to do and then the working for that step, and the full solution comes only after a real attempt."
     }
   ],
   "statsIntro": "Ontario students need more help with math. Every figure links to its source.",

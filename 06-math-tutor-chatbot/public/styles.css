@@ -50,3 +50,13 @@ button:active { transform: scale(.97); }
 
 /* Label on AI-written hints */
 .ai-tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--ink); border: 1.5px solid var(--brand); border-radius: 99px; padding: 2px 10px; margin-bottom: 8px; }
+
+/* Try it first */
+.try { display: flex; gap: 8px; margin-top: 10px; }
+.try input { flex: 1; min-width: 0; font-size: 1.05rem; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--brand-soft); background: var(--bg); color: var(--ink); }
+.try input:focus-visible { outline: 3px solid var(--brand); }
+.try button { background: var(--brand); color: white; font-weight: 600; }
+.try-feedback { margin-top: 8px; min-height: 1.2em; }
+.try-feedback .ok { color: var(--ok); font-weight: 700; }
+.try-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.ghost { background: transparent; color: var(--brand); border: 2px solid var(--brand); font-weight: 600; }

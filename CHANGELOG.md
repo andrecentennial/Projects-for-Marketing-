@@ -2,6 +2,17 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## v2.0 — 2026-12-22
+
+Every project was rebuilt around what reviews say rival apps and sites get wrong. Earlier V2 entries below cover RideEasy, Drecoszns, BreakBoard and the App Store check; this entry covers the rest.
+
+- **CourtCommand:** optional hold-to-run mode (equipment moves only while the button is held); a fire-alarm response that stops everything and raises the dividers to clear exit routes, with presets locked until the alarm is reset; trained-operator PINs (hashed, three wrong tries lock for five minutes) and a run log of who ran what. All three are in the Python controller and the website simulator.
+- **Bandit Breaker:** rested XP, so players returning after a break earn double XP until they've caught up; the no-pay-to-win rule is now code: every shop item must be cosmetic and earnable by playing, the server won't start otherwise, and CI runs Luau tests for it.
+- **Mathbuddy:** "Try it first" is on by default: students answer before seeing any working, get a hint ladder when they're wrong, and see the full solution after a real attempt. Answers like `x = 4`, `8/2` and `.5` are marked correctly, and rounded decimals count as "close".
+- **Portfolio:** each project card has a case study (problem, what I built, proof), and the contact section says what I'm looking for, with a button to start a conversation.
+- **Creator Toolkit link page:** one pinned "Featured" link, a cap on the list with the rest under "More", and links that can be scheduled to appear and disappear on set dates.
+- **All sites:** fixed a decorative glow that made six pages scroll sideways a little on phones and laptops.
+
 ## RideEasy in French — 2026-12-22
 
 - The app follows the phone's language: English or Canadian French. Riders can also choose French for RideEasy alone in the phone's settings.

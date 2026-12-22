@@ -7,10 +7,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Progression = require(ReplicatedStorage.Shared.Progression)
+local Shop = require(ReplicatedStorage.Shared.Shop)
+
+-- The pledge is checked before anyone can join: a stat-boosting or Robux-only item stops the server.
+local pledgeOk, pledgeProblem = Shop.validate(Shop.Items)
+assert(pledgeOk, `No-pay-to-win check failed: {pledgeProblem}`)
 
 local store = DataStoreService:GetDataStore("BanditBreaker_v" .. Config.SaveVersion)
 
-export type Data = { level: number, xp: number, coins: number, cosmetics: { string }? }
+export type Data = { level: number, xp: number, coins: number, cosmetics: { string }?, rested: number?, lastSeen: number? }
 local PlayerData = {}
 local cache: { [Player]: Data } = {}
 local loadedOk: { [Player]: boolean } = {}
@@ -63,6 +68,9 @@ function PlayerData.reward(player: Player, xp: number, coins: number)
 		return
 	end
 	local levelsGained
+	local R = Config.Rested
+	xp, data.rested = Progression.applyRested(xp, data.rested or 0, R.Multiplier)
+	player:SetAttribute("RestedXp", data.rested)
 	data.level, data.xp, levelsGained = Progression.addXp(data.level, data.xp, xp)
 	data.coins += coins
 	local stats = player:FindFirstChild("leaderstats")
@@ -79,6 +87,7 @@ end
 local function save(player: Player)
 	local data = cache[player]
 	if data and loadedOk[player] then
+		data.lastSeen = os.time()
 		retry(function()
 			store:SetAsync(tostring(player.UserId), data)
 		end)
@@ -92,6 +101,12 @@ Players.PlayerAdded:Connect(function(player)
 	loadedOk[player] = ok
 	local data: Data = (ok and saved) or { level = 1, xp = 0, coins = 0 }
 	data.cosmetics = data.cosmetics or {} -- older saves don't have this yet
+	-- Welcome back: time away becomes rested XP (double XP from kills until it runs out).
+	local R = Config.Rested
+	if data.lastSeen then
+		data.rested = Progression.restedEarned(data.level, os.time() - data.lastSeen, data.rested or 0, R.PerHour, R.MaxLevels)
+	end
+	player:SetAttribute("RestedXp", data.rested or 0)
 	if not ok then
 		warn(`Could not load {player.Name}'s data; progress this session won't be saved`)
 	end

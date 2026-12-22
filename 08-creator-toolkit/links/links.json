@@ -3,14 +3,34 @@
   "tagline": "Student developer at Centennial College. I build apps for transit, solar, gyms, games and math, and share how I build them.",
   "initials": "AB",
   "socials": [
-    { "label": "YouTube", "url": "" },
-    { "label": "TikTok", "url": "" },
-    { "label": "Instagram", "url": "" },
-    { "label": "LinkedIn", "url": "" },
-    { "label": "GitHub", "url": "https://github.com/andrecentennial" }
+    {
+      "label": "YouTube",
+      "url": ""
+    },
+    {
+      "label": "TikTok",
+      "url": ""
+    },
+    {
+      "label": "Instagram",
+      "url": ""
+    },
+    {
+      "label": "LinkedIn",
+      "url": ""
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/andrecentennial"
+    }
   ],
   "featured": [
-    { "label": "See all my projects", "url": "https://andrecentennial.github.io/Projects-for-Marketing-/07-portfolio-website/", "note": "Portfolio" }
+    {
+      "label": "See all my projects",
+      "url": "https://andrecentennial.github.io/Projects-for-Marketing-/07-portfolio-website/",
+      "note": "Portfolio",
+      "pinned": true
+    }
   ],
   "projectsFromContent": true,
   "newsletter": {
@@ -20,5 +40,9 @@
     "fieldName": "email",
     "fallbackEmail": ""
   },
-  "analytics": { "goatcounter": "" }
+  "analytics": {
+    "goatcounter": ""
+  },
+  "maxLinks": 5,
+  "_help": "Featured links: add \"pinned\": true to one link to put it at the top; \"start\"/\"end\" (YYYY-MM-DD) show a link only between those dates. maxLinks caps the list; the rest fold under More."
 }

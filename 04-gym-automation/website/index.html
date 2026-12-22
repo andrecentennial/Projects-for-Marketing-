@@ -50,7 +50,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
   "name": "Andre Blake",
   "url": "https://github.com/andrecentennial"
  },
- "dateModified": "2026-12-18",
+ "dateModified": "2026-12-22",
  "applicationCategory": "BusinessApplication",
  "operatingSystem": "Web",
  "offers": {
@@ -100,6 +100,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
 .presets button[aria-pressed=true]{border-color:var(--orange);background:#3a2617}
 .presets button:disabled{opacity:.5;cursor:not-allowed}
 .stop{min-height:64px;border:0;border-radius:14px;background:var(--stop);color:#fff;font-family:"Barlow Condensed";font-size:28px;font-weight:800}
+.holdmode{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--muted)}
+.holdmode input{width:22px;height:22px;margin-top:1px;accent-color:#f07b2a;flex:none}
+.hold{min-height:64px;border:3px solid #f07b2a;border-radius:14px;background:transparent;color:var(--ink);font-family:"Barlow Condensed";font-size:26px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold.on{background:#f07b2a;color:#1b120a}
+.fire{min-height:48px;border:2px solid var(--stop);border-radius:14px;background:transparent;color:var(--ink);font-weight:700}
 .log{background:var(--panel);border-radius:16px;padding:14px 16px;min-height:220px;font-size:15px;display:grid;gap:6px;align-content:start}
 .log div{display:flex;gap:8px}
 .log .ok{color:var(--ok)}.log .bad{color:#ff8a8c;font-weight:600}.log .now{color:var(--orange);font-weight:600}
@@ -127,7 +132,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
     </svg></div>
     <div class="side">
       <div class="presets" id="presets"></div>
+      <label class="holdmode"><input type="checkbox" id="holdmode"> Hold-to-run, like real gym key switches: equipment moves only while you hold the button</label>
+      <button class="hold" id="hold" hidden aria-describedby="holdhelp">Hold to move</button>
+      <p class="sample" id="holdhelp" hidden>Press and hold (mouse, finger, or Space while it's focused). Let go and the move stops.</p>
       <button class="stop" id="stop">STOP</button>
+      <button class="fire" id="fire">Fire alarm test</button>
       <div class="log" id="log" aria-live="polite"><div>Pick an event to set up the gym.</div></div>
       <p class="sample">Simulation, sped up about 10×. Real moves take 25 to 45 seconds each.</p>
     </div>
@@ -153,6 +162,9 @@ footer{padding:30px 0;color:var(--muted);font-size:14px;border-top:1px solid #3a
     <div><h3>Eyes on every move</h3><p>An operator confirms each area is clear and in view before anything moves.</p></div>
     <div><h3>Clear the air first</h3><p>Everything going up moves first. Then baskets come down before dividers.</p></div>
     <div><h3>Stops on anything odd</h3><p>E-stop, a fault, or a move that takes too long stops everything at once.</p></div>
+    <div><h3>Hold to run</h3><p>Optional dead-man mode: equipment moves only while the operator holds the button. Let go and it stops.</p></div>
+    <div><h3>Fire alarm clears exits</h3><p>When the alarm sounds, everything stops and the dividers go up, so no curtain blocks a way out.</p></div>
+    <div><h3>Trained staff only</h3><p>Each operator has their own PIN. Three wrong tries lock it, and every run is logged with who ran it.</p></div>
   </div>
 </div></section>
 <section class="how"><div class="wrap">
@@ -186,9 +198,11 @@ footer{padding:30px 0;color:var(--muted);font-size:14px;border-top:1px solid #3a
 <div class="sc-q"><h3>What does the STOP button do?</h3><p>It halts every motor immediately and locks out new moves until a staff member resets it.</p></div>
 <div class="sc-q"><h3>Can it move equipment while people are on the court?</h3><p>Not without a staff member confirming the area is clear first. Every move is logged with who started it.</p></div>
 <div class="sc-q"><h3>Does it replace our key switches?</h3><p>No. Existing key switches and the building&#x27;s safety systems stay in charge. Hardware control is off until the facility approves it.</p></div>
+<div class="sc-q"><h3>What happens if the fire alarm goes off?</h3><p>Everything stops, then the dividers rise one at a time so no curtain blocks a way out. Presets stay locked until the alarm is reset. Try it in the simulator with the Fire alarm test button.</p></div>
+<div class="sc-q"><h3>Can anyone press the buttons?</h3><p>No. Each trained operator has their own PIN; three wrong tries lock it for five minutes, and every run is logged with who ran it. An optional hold-to-run mode moves equipment only while the button is held.</p></div>
 </section>
 <!-- content:end -->
-<footer><div class="wrap">CourtCommand · a concept by <a href="https://github.com/andrecentennial">Andre Blake</a><span class="sc-updated">Last updated December 18, 2026</span></div></footer>
+<footer><div class="wrap">CourtCommand · a concept by <a href="https://github.com/andrecentennial">Andre Blake</a><span class="sc-updated">Last updated December 22, 2026</span></div></footer>
 
 <script>
 {
@@ -237,12 +251,13 @@ footer{padding:30px 0;color:var(--muted);font-size:14px;border-top:1px solid #3a
     return [...ups, ...downs];
   };
 
-  let running = false, stopped = false;
+  let running = false, stopped = false, pressing = false, fire = false;
+  const holdMode = () => $('holdmode').checked;
   const log = (html, cls = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; $('log').appendChild(d); return d; };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   async function run(name) {
-    if (running) return;
+    if (running || fire) return;
     running = true; stopped = false;
     document.querySelectorAll('#presets button').forEach((b) => { b.disabled = true; b.setAttribute('aria-pressed', b.dataset.p === name); });
     $('log').innerHTML = '';
@@ -250,9 +265,19 @@ footer{padding:30px 0;color:var(--muted);font-size:14px;border-top:1px solid #3a
     log(`<b>${name}</b>: ${moves.length} move${moves.length === 1 ? '' : 's'} needed`);
     for (const [i, m] of moves.entries()) {
       log(`✓ Operator confirms ${m.zone === 'Stage' ? 'the stage' : m.zone.includes('/') ? 'the ' + m.zone + ' line' : 'Court ' + m.zone} is clear`, 'ok');
+      if (holdMode() && !pressing) {
+        const ask = log(`✋ Hold the button to move ${m.label}`, 'now');
+        while (!pressing && !stopped) await wait(50);
+        ask.className = '';
+      }
       const line = log(`[${i + 1}/${moves.length}] ${m.label} → ${m.target}…`, 'now');
-      for (let t = 0; t < 10 && !stopped; t++) await wait(m.kind === 'divider' ? 110 : 80);
-      if (stopped) { line.className = 'bad'; line.textContent = `🛑 Stopped during ${m.label}. Everything halted.`; break; }
+      let letGo = false;
+      for (let t = 0; t < 10 && !stopped; t++) {
+        await wait(m.kind === 'divider' ? 110 : 80);
+        if (holdMode() && !pressing) { letGo = true; break; }
+      }
+      if (letGo) { line.className = 'bad'; line.textContent = `✋ You let go: ${m.label} stopped where it was. Pick the event again to carry on.`; stopped = true; break; }
+      if (stopped) { line.className = 'bad'; line.textContent = fire ? `🔥 Fire alarm: ${m.label} stopped.` : `🛑 Stopped during ${m.label}. Everything halted.`; break; }
       state[m.id] = m.target; draw();
       line.className = ''; line.textContent = `[${i + 1}/${moves.length}] ${m.label} → ${m.target} ✓`;
     }
@@ -267,6 +292,36 @@ footer{padding:30px 0;color:var(--muted);font-size:14px;border-top:1px solid #3a
   $('presets').innerHTML = Object.keys(PRESETS).map((p) => `<button data-p="${p}" aria-pressed="false">${p}</button>`).join('');
   $('presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) run(b.dataset.p); });
   $('stop').addEventListener('click', () => { if (running) stopped = true; else log('Nothing is moving.'); });
+
+  // Hold-to-run: pointer or keyboard, and anything that ends the press (leaving, losing focus) stops it.
+  const hold = $('hold');
+  const press = (on) => { pressing = on; hold.classList.toggle('on', on); hold.setAttribute('aria-pressed', on); };
+  hold.addEventListener('pointerdown', (e) => { hold.setPointerCapture?.(e.pointerId); press(true); });
+  ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach((ev) => hold.addEventListener(ev, () => press(false)));
+  hold.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(true); } });
+  hold.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') press(false); });
+  hold.addEventListener('contextmenu', (e) => e.preventDefault());
+  $('holdmode').addEventListener('change', () => { hold.hidden = $('holdhelp').hidden = !holdMode(); if (!holdMode()) press(false); });
+
+  // Fire alarm: stop whatever is moving, then raise every divider one at a time to open exit routes.
+  $('fire').addEventListener('click', async () => {
+    if (fire) return;
+    fire = true; stopped = true;
+    while (running) await wait(30);
+    running = true;
+    document.querySelectorAll('#presets button').forEach((b) => (b.disabled = true));
+    log('🔥 Fire alarm: everything stopped. Raising dividers to clear exit routes. No hold needed: they move away from people.', 'bad');
+    for (const d of DEVICES.filter((x) => x.kind === 'divider' && state[x.id] !== 'up')) {
+      const line = log(`${d.label} → up…`, 'now');
+      await wait(900);
+      state[d.id] = 'up'; draw(); line.className = ''; line.textContent = `${d.label} → up ✓`;
+    }
+    log('✅ Dividers are up. In a real alarm: leave the building. Presets are locked until the alarm is reset.', 'ok');
+    const reset = document.createElement('button');
+    reset.textContent = 'Reset alarm'; reset.className = 'fire';
+    reset.addEventListener('click', () => { fire = false; running = false; reset.remove(); document.querySelectorAll('#presets button').forEach((b) => (b.disabled = false)); log('Alarm reset. Presets unlocked.'); });
+    $('log').appendChild(reset); reset.focus();
+  });
   draw();
 }
 </script>

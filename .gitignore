@@ -10,3 +10,6 @@ __pycache__/
 !.env.example
 .DS_Store
 *.rbxl.lock
+# Gym operator PINs and run logs stay on the gym computer
+*.local.json
+*.local.jsonl

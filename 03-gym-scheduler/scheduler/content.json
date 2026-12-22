@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-19",
+  "lastUpdated": "2026-12-22",
   "theme": {
     "accent": "#c8371e",
     "ink": "var(--ink)",
@@ -7,8 +7,8 @@
     "panel": "var(--panel)"
   },
   "banner": {
-    "id": "2026-12-web",
-    "text": "Upload a Dayforce schedule and get a break plan in your browser. Staff data never leaves your computer.",
+    "id": "2026-12-v2",
+    "text": "New: Ontario's 5-hour meal-break rule is checked on every plan, and you can re-plan mid-day.",
     "linkText": "Try it",
     "linkUrl": "../web/"
   },
@@ -52,6 +52,14 @@
     {
       "q": "Can I try it without installing anything?",
       "a": "Yes. Open the BreakBoard planner page, upload a schedule export (or try the sample) and download the plan as a spreadsheet. The file is read in your browser and never uploaded."
+    },
+    {
+      "q": "Does it follow Ontario's break law?",
+      "a": "Yes. Ontario's Employment Standards Act says no one works more than five hours in a row without a 30-minute eating period. BreakBoard times meal breaks so the stretch before and after is five hours or less, and flags any shift too long for one meal break so you can add a second."
+    },
+    {
+      "q": "Someone called in sick. Do I start over?",
+      "a": "No. Re-plan from now keeps every break people have already taken and only moves breaks still to come."
     }
   ],
   "statsIntro": "The rule BreakBoard enforces, and the market it serves. Every figure links to its source.",

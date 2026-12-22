@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-19",
+  "lastUpdated": "2026-12-22",
   "theme": {
     "accent": "#ffca3a",
     "onAccent": "#120d16",
@@ -8,10 +8,10 @@
     "panel": "var(--panel)"
   },
   "banner": {
-    "id": "2026-12-island1",
-    "text": "Devlog: Island 1 and the first boss, Chief Razorfang, are playable in Roblox Studio.",
-    "linkText": "See the code",
-    "linkUrl": "https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/05-roblox-games"
+    "id": "2026-12-v2",
+    "text": "New: rested XP for players coming back, and the no-pay-to-win rule is now enforced in the game code.",
+    "linkText": "Read the FAQ",
+    "linkUrl": "#faq"
   },
   "plansTitle": "Free to play. Never pay to win.",
   "plansIntro": "Everything that makes you stronger is earned by playing.",
@@ -40,7 +40,7 @@
     },
     {
       "q": "Is it pay to win?",
-      "a": "No. Purchases are cosmetic only. Stats come from playing."
+      "a": "No, and it's enforced in the code: every shop item is cosmetic only, and every one can be earned with coins from playing. Robux is only a shortcut. The server won't start if an item breaks this."
     },
     {
       "q": "When can I play?",
@@ -49,6 +49,10 @@
     {
       "q": "Is this an official Roblox game?",
       "a": "It is an independent game built on Roblox. Roblox is a trademark of Roblox Corporation."
+    },
+    {
+      "q": "I took a break. Am I behind?",
+      "a": "Time away banks rested XP: about a twentieth of a level per hour, up to a level and a half. Kills give double XP until it runs out, so you catch up fast."
     }
   ],
   "statsIntro": "Why Roblox, and why now. Every figure links to its source.",

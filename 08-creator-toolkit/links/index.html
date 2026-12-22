@@ -25,6 +25,13 @@
     .link:hover { border-color: var(--accent); }
     .link b { display: block; }
     .link span { color: var(--muted); font-size: 14px; }
+    .link.pinned { border: 2px solid var(--accent); padding: 18px 16px; }
+    .link.pinned b { font-size: 1.15em; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); margin-bottom: 4px; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .badge { color: #9db4ff; } }
+    :root[data-theme=dark] .badge { color: #9db4ff; }
+    .more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--muted); }
+    .more .links { margin-top: 8px; }
     .news { margin-top: 28px; text-align: left; }
     .news form { display: flex; gap: 8px; flex-wrap: wrap; }
     .news input { flex: 1 1 200px; }

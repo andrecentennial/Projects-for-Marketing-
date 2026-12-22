@@ -124,3 +124,5 @@ jobs:
             /tmp/luau/luau-compile --null "$f" > /dev/null || { echo "::error file=$f::does not compile"; fail=1; }
           done
           exit $fail
+      - name: Progression and no-pay-to-win tests
+        run: /tmp/luau/luau 05-roblox-games/bandit-beater/tests/run.luau

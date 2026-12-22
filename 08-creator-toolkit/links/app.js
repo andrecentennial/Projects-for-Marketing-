@@ -3,6 +3,7 @@
 import { PROJECTS, SITE_BASE } from '../lib/projects.js';
 import { carryUtm } from '../lib/utm.js';
 import { registerSW, el } from '../shared/store.js';
+import { arrangeLinks } from '../lib/links.js';
 
 const $ = (id) => document.getElementById(id);
 const safe = (u) => (typeof u === 'string' && /^https:\/\//.test(u) ? u : null);
@@ -12,17 +13,22 @@ function linkCard(label, url, note) {
   return el('a', { class: 'link', href: out(url), rel: 'noopener' }, el('b', {}, label), note ? el('span', {}, note) : null);
 }
 
-function projectCards() {
-  // Cards show straight away with each project's pitch, then switch to its own
-  // "What's new" banner as it arrives, so the page never waits on the network.
-  return PROJECTS.map((p) => {
-    const card = linkCard(p.name, `${SITE_BASE}/${p.folder}/website/`, p.pitch);
-    fetch(`../../${p.folder}/website/content.json`, { cache: 'no-cache' })
+function projectLinks() {
+  return PROJECTS.map((p) => ({ label: p.name, url: `${SITE_BASE}/${p.folder}/website/`, note: p.pitch, folder: p.folder }));
+}
+
+// Cards show straight away with each project's pitch, then switch to its own
+// "What's new" banner as it arrives, so the page never waits on the network.
+function card(link, extraClass = '') {
+  const a = linkCard(link.label, link.url, link.note);
+  if (extraClass) a.classList.add(extraClass);
+  if (link.folder) {
+    fetch(`../../${link.folder}/website/content.json`, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((c) => { if (c?.banner?.text) card.querySelector('span').textContent = `New: ${c.banner.text}`; })
+      .then((c) => { const span = a.querySelector('span'); if (c?.banner?.text && span) span.textContent = `New: ${c.banner.text}`; })
       .catch(() => { /* keep the pitch */ });
-    return card;
-  });
+  }
+  return a;
 }
 
 async function main() {
@@ -36,9 +42,19 @@ async function main() {
   $('socials').replaceChildren(...(cfg.socials || []).filter((s) => safe(s.url))
     .map((s) => el('a', { class: 'btn ghost', href: s.url, rel: 'me noopener' }, s.label)));
 
-  const links = (cfg.featured || []).filter((f) => safe(f.url)).map((f) => linkCard(f.label, f.url, f.note));
-  if (cfg.projectsFromContent !== false) links.push(...projectCards());
-  $('links').replaceChildren(...links);
+  const all = [...(cfg.featured || []), ...(cfg.projectsFromContent !== false ? projectLinks() : [])];
+  const { pinned, visible, more } = arrangeLinks(all, { maxLinks: cfg.maxLinks });
+  const nodes = [];
+  if (pinned) {
+    const p = card(pinned, 'pinned');
+    p.prepend(el('small', { class: 'badge' }, 'Featured'));
+    nodes.push(p);
+  }
+  nodes.push(...visible.map((l) => card(l)));
+  if (more.length) {
+    nodes.push(el('details', { class: 'more' }, el('summary', {}, `More (${more.length})`), el('div', { class: 'links' }, ...more.map((l) => card(l)))));
+  }
+  $('links').replaceChildren(...nodes);
 
   const n = cfg.newsletter || {};
   if (safe(n.formAction) || n.fallbackEmail) {

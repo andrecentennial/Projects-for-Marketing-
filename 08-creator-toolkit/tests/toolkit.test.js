@@ -100,3 +100,25 @@ test('captions lead with the search phrase; AI use adds a disclosure', () => {
   assert.match(buildPost({ project: p, content: contentOf(p), platform: 'shorts' }).title, /Sudbury bus pass app/);
   for (const proj of PROJECTS) assert.ok(proj.search, `${proj.id} needs a search phrase`);
 });
+
+test('link hub: one pinned link, a short list, the rest under More', async () => {
+  const { arrangeLinks } = await import('../lib/links.js');
+  const L = (n, extra = {}) => ({ label: `L${n}`, url: `https://example.com/${n}`, ...extra });
+  const r = arrangeLinks([L(1), L(2, { pinned: true }), L(3, { pinned: true }), L(4), L(5), L(6)], { maxLinks: 3 });
+  assert.equal(r.pinned.label, 'L2');
+  assert.deepEqual(r.visible.map((l) => l.label), ['L1', 'L3', 'L4']);
+  assert.deepEqual(r.more.map((l) => l.label), ['L5', 'L6']);
+});
+
+test('link hub: scheduled links appear and disappear on time; unsafe links are dropped', async () => {
+  const { arrangeLinks } = await import('../lib/links.js');
+  const now = Date.parse('2027-01-10T12:00:00Z');
+  const links = [
+    { label: 'early', url: 'https://a.example', start: '2027-01-11' },
+    { label: 'live', url: 'https://b.example', start: '2027-01-01', end: '2027-01-31' },
+    { label: 'over', url: 'https://c.example', end: '2027-01-10T11:00:00Z' },
+    { label: 'http', url: 'http://d.example' },
+    { label: 'js', url: 'javascript:alert(1)' },
+  ];
+  assert.deepEqual(arrangeLinks(links, { now }).visible.map((l) => l.label), ['live']);
+});

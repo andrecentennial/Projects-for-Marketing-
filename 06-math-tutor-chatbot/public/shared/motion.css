@@ -7,7 +7,8 @@
 /* Ambient glow behind the hero, in the site's own colours. */
 .sc-hero { position: relative; isolation: isolate; }
 .sc-hero::before {
-  content: ""; position: absolute; inset: -10% -5% 0; z-index: -1; pointer-events: none;
+  /* Kept inside the page edges: wider than the page made it scroll sideways. */
+  content: ""; position: absolute; inset: -10% 0 0; z-index: -1; pointer-events: none;
   background:
     radial-gradient(40% 55% at var(--gx, 75%) var(--gy, 30%), var(--glow, transparent), transparent 70%),
     radial-gradient(30% 45% at 15% 85%, var(--glow-2, transparent), transparent 70%);

@@ -14,7 +14,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 
 // Optional practice tally in MongoDB (set MONGODB_URI). Stores only an anonymous
 // device id, the kind of problem and the time. No names, no problem text.
-const KINDS = new Set(['arithmetic', 'equation', 'percent']);
+// "-solo": solved in Try it first before seeing any working.
+const KINDS = new Set(['arithmetic', 'equation', 'percent', 'arithmetic-solo', 'equation-solo', 'percent-solo']);
 let progress = null;
 if (process.env.MONGODB_URI) {
   const { MongoClient } = await import('mongodb');
