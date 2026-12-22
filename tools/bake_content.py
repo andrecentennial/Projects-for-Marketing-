@@ -80,6 +80,8 @@ def head_block(folder: str, c: dict, title: str) -> str:
         f'<meta property="og:image:alt" content="{e(seo["name"])}: {e(seo["description"])}">',
         '<meta name="twitter:card" content="summary_large_image">',
         f'<link rel="stylesheet" href="../../shared/site-content.css">',
+        '<link rel="stylesheet" href="../../shared/motion.css">',
+        '<script src="../../shared/motion.js" defer></script>',
         f"<style>{css_vars}</style>",
         f'<script type="application/ld+json">\n{ld}\n</script>',
         "<!-- seo:end -->",

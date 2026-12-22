@@ -2,6 +2,12 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## 2026-12-22: interactive design layer
+
+- New shared `shared/motion.css` and `shared/motion.js` on all seven sites: floating glyphs in each hero that drift away from the pointer, a hero glow that follows the pointer, cards that lift and tilt with floating icons on hover, buttons with a shine and a slight pull toward the pointer, and sections that ease in on scroll.
+- Each site has its own colours and signature: RideEasy a moving route line, Drecoszns a pulsing sun, BreakBoard clock glyphs, CourtCommand a curtain sweep across cards, Bandit Breaker a gold slash across cards, Mathbuddy floating math symbols, the portfolio the project icons.
+- All motion turns off for people who ask their device for reduced motion, and on touch screens. Accessibility check still passes (WCAG 2.2 AA).
+
 ## 2026-12-22: Drecoszns sizing and input checks
 
 - The calculator now also gives roof space, panel tilt (about the site's latitude, facing south), inverter size, average daily power, and battery backup for chosen essential loads and outage length. Rules adapted from an installer's selection chart and corrected for Jamaica and Canada (that chart assumed India's 4 sun hours and 28° tilt).
