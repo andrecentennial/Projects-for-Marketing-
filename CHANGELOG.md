@@ -2,6 +2,14 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## App icons for every phone — 2026-12-22
+
+- New icon set for all eight projects, each in its own colours (`brand/icons/`, drawn by `tools/make_icons.py`; re-run it to change a colour).
+- iPhone/iPad: solid square icon (the App Store rejects transparent icons), plus dark and tinted versions for iOS 18+ Home Screens.
+- Android: separate background and foreground layers so every phone maker can cut its own shape (circle, rounded square, teardrop), plus a one-colour layer for Android 13+ themed icons.
+- Websites: favicon, iPhone home-screen icon and an install manifest (Android "Add to Home screen") on every site.
+- Checked with Expo prebuild for both platforms; same app code and features on both.
+
 ## 2026-12-22: app-quality motion (ideas from 60fps.design)
 
 - Spring physics on card lifts, buttons and toggles: they overshoot slightly and settle, like iOS.
