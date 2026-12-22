@@ -1,17 +1,18 @@
 # Andre Blake — Projects for Marketing
 
 Real-world problems I've noticed, and the software I'm building to fix them.
-Each folder is a standalone project with its own README, feature plan and starter code.
+Each folder is a standalone project with its own README, code, tests and website. Everything is tested automatically on every change.
 
-| # | Project | What it solves | Stack | Status | Website |
-|---|---------|----------------|-------|--------|---------|
-| 01 | [Sudbury Bus Pass](01-sudbury-bus-pass/) | A faster, cleaner way to buy and show a transit pass: Face ID, Apple Pay / Google Pay, enter your card once | React Native + Expo, Node, Stripe, MongoDB | Starter | [Visit](https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/) |
-| 02 | [Drecoszns Solar](02-drecoszns-solar/) | Solar sizing and savings estimates for homes in Jamaica and Canada | React Native + Expo | Starter + tested calculator | [Visit](https://andrecentennial.github.io/Projects-for-Marketing-/02-drecoszns-solar/website/) |
-| 03 | [Gym Staff Scheduler](03-gym-scheduler/) | Weekly staff schedule from a Dayforce export, with breaks staggered so the floor is never left uncovered | Python | Starter + tests | [Visit](https://andrecentennial.github.io/Projects-for-Marketing-/03-gym-scheduler/website/) |
-| 04 | [Smart Gym Setup](04-gym-automation/) | One-tap gym setup (varsity game, rentals, Courts A/B/C) that moves dividers, nets and curtains one at a time, safely | Python | Simulator + tests | [Visit](https://andrecentennial.github.io/Projects-for-Marketing-/04-gym-automation/website/) |
-| 05 | [Roblox Games](05-roblox-games/) | "Bandit Beater" anime RPG with combat that's actually fun, plus indie game concepts | Luau, Rojo | Starter | [Visit](https://andrecentennial.github.io/Projects-for-Marketing-/05-roblox-games/website/) |
-| 06 | [Math Tutor Chatbot](06-math-tutor-chatbot/) | A friendly chat tutor that shows high-schoolers every step of an arithmetic problem | HTML/JS, Node | Working engine + tests | [Visit](https://andrecentennial.github.io/Projects-for-Marketing-/06-math-tutor-chatbot/website/) |
-| 07 | [Portfolio Website](07-portfolio-website/) | My personal site that showcases all of the above | HTML/CSS | Ready to deploy | [Visit](https://andrecentennial.github.io/Projects-for-Marketing-/07-portfolio-website/) |
+| # | Project | What it solves | Stack | Status | Try it |
+|---|---------|----------------|-------|--------|--------|
+| 01 | [RideEasy Sudbury](01-sudbury-bus-pass/) | Buy and show a transit pass in two taps: Face ID, Apple Pay / Google Pay, card entered once | React Native + Expo, Node, Stripe, MongoDB | v1.0, server live (demo payments) | [Website](https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/) · [API health](https://rideeasy-api.onrender.com/api/health) |
+| 02 | [Drecoszns](02-drecoszns-solar/) | Solar panels, cost, payback, battery backup, roof space and tilt for homes in Jamaica and Canada | React Native + Expo | v1.0, store-ready | [Calculator](https://andrecentennial.github.io/Projects-for-Marketing-/02-drecoszns-solar/website/#calc) |
+| 03 | [BreakBoard](03-gym-scheduler/) | Places every staff break from a Dayforce export so no area goes uncovered | Python + JavaScript | v1.0, live | [Web planner](https://andrecentennial.github.io/Projects-for-Marketing-/03-gym-scheduler/web/) |
+| 04 | [CourtCommand](04-gym-automation/) | One-tap gym setup that moves dividers, nets and curtains one at a time, safely | Python + JavaScript | v1.0 simulator | [Demo](https://andrecentennial.github.io/Projects-for-Marketing-/04-gym-automation/website/) |
+| 05 | [Bandit Breaker](05-roblox-games/) | An anime Roblox RPG with skill-based combat instead of click-spam | Luau, Rojo | v1.0, Island 1 + first boss built | [Website](https://andrecentennial.github.io/Projects-for-Marketing-/05-roblox-games/website/) |
+| 06 | [Mathbuddy](06-math-tutor-chatbot/) | Step-by-step math help for high-schoolers: arithmetic, equations, percentages | JavaScript, Node | v1.0, live | [Tutor](https://mathbuddy-uscx.onrender.com) |
+| 07 | [Portfolio](07-portfolio-website/) | Andre's site showcasing all of the above | HTML/CSS | Live | [Visit](https://andrecentennial.github.io/Projects-for-Marketing-/07-portfolio-website/) |
+| 08 | [Creator Toolkit](08-creator-toolkit/) | Content Studio, Growth Tracker and a links page for promoting the projects | JavaScript (installable web apps) | Live | [Open](https://andrecentennial.github.io/Projects-for-Marketing-/08-creator-toolkit/) |
 
 More in this repo:
 
@@ -21,7 +22,7 @@ More in this repo:
 
 ## Websites
 
-Every project has a marketing site in its `website/` folder. They go live once GitHub Pages is on (Settings → Pages → Deploy from branch `main`, folder `/ (root)`). The home page is https://andrecentennial.github.io/Projects-for-Marketing-/ and it opens the portfolio.
+Every project has a marketing site in its `website/` folder. They are live on GitHub Pages, registered with Google Search Console and Bing, and share one interactive design layer (`shared/motion.*`).Projects-for-Marketing-/ and it opens the portfolio.
 
 ## Quick start
 

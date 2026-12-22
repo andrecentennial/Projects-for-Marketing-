@@ -1,0 +1,37 @@
+name: Uptime
+
+# Checks every live site and server once a day. If anything is down, this run fails
+# and GitHub emails the repository owner.
+on:
+  schedule:
+    - cron: "17 13 * * *"   # 8:17 am Toronto time
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Servers answer their health checks
+        run: |
+          set -e
+          # Free Render servers sleep when idle and take up to a minute to wake.
+          for url in https://rideeasy-api.onrender.com/api/health https://mathbuddy-uscx.onrender.com/api/health; do
+            ok=""
+            for i in 1 2 3 4 5 6; do
+              if body=$(curl -fsS --max-time 60 "$url"); then echo "$url -> $body"; ok=1; break; fi
+              sleep 15
+            done
+            [ -n "$ok" ] || { echo "::error::$url is down"; exit 1; }
+          done
+      - name: Websites load
+        run: |
+          set -e
+          base=https://andrecentennial.github.io/Projects-for-Marketing-
+          for path in 07-portfolio-website/ 01-sudbury-bus-pass/website/ 02-drecoszns-solar/website/ \
+                      03-gym-scheduler/website/ 03-gym-scheduler/web/ 04-gym-automation/website/ \
+                      05-roblox-games/website/ 06-math-tutor-chatbot/website/ 06-math-tutor-chatbot/public/ \
+                      08-creator-toolkit/ sitemap.xml; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$base/$path")
+            echo "$code $path"
+            [ "$code" = "200" ] || { echo "::error::$path returned $code"; exit 1; }
+          done
