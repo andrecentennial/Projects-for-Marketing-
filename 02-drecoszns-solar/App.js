@@ -5,7 +5,8 @@ import { REGIONS } from './src/lib/regions.js';
 import { estimate, checkInput, batteryFor } from './src/lib/solar.js';
 import WhyThisMatters from './src/components/WhyThisMatters';
 
-const C = { bg: '#FFF8E7', sun: '#FFB703', green: '#009B3A', ink: '#1B1B1B', card: '#FFFFFF', muted: '#6B6B6B' };
+// Jamaican black, green and gold, in deep tones: emerald, warm gold and charcoal on ivory.
+const C = { bg: '#FAF6EE', sun: '#E2A52B', green: '#12704A', deep: '#0B3B2E', ink: '#13201A', card: '#FFFFFF', muted: '#555C56', line: '#E7DFCC', onDeep: '#D5E6DC' };
 const fmt = (n, cur) => `${cur} ${Math.round(n).toLocaleString()}`;
 
 export default function App() {
@@ -34,7 +35,10 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={s.root}>
         <ScrollView contentContainerStyle={{ padding: 20 }}>
-          <Text style={s.brand}>☀️ Drecoszns</Text>
+          <View style={s.stripe} accessible={false}>
+            <View style={{ flex: 1, backgroundColor: C.ink }} /><View style={{ flex: 1, backgroundColor: C.green }} /><View style={{ flex: 1, backgroundColor: C.sun }} />
+          </View>
+          <Text style={s.brand}><Text style={{ color: C.sun }}>☀</Text> Drecoszns</Text>
           <Text style={s.muted}>Solar for every season — Jamaica & Canada</Text>
 
           <View style={s.row}>
@@ -66,19 +70,19 @@ export default function App() {
           {check.warnings.map((m) => <Text key={m} style={s.warn} accessibilityLiveRegion="polite">⚠️ {m}</Text>)}
 
           {result && (
-            <View style={s.card}>
-              <Text style={s.big}>{result.panels} panels · {result.systemKw} kW</Text>
-              <Line k="Covers your bill" v={`${result.billCoveredPercent}%`} />
-              <Line k="Yearly production" v={`${result.annualProductionKwh.toLocaleString()} kWh`} />
-              <Line k="Yearly savings" v={fmt(result.annualSavings, result.currency)} />
-              <Line k="Estimated cost" v={fmt(result.systemCost, result.currency)} />
-              <Line k="Pays for itself in" v={`${result.paybackYears} years`} />
-              <Line k="CO₂ avoided" v={`${result.co2AvoidedKgPerYear.toLocaleString()} kg/yr`} />
-              <Line k="Average power per day" v={`${result.dailyProductionKwh} kWh`} />
-              <Line k="Roof space needed" v={`about ${result.roofAreaSqFt} sq ft (${result.roofAreaM2} m²)`} />
-              <Line k="Panel tilt" v={`${result.tiltDegrees}°, facing ${result.facing}`} />
-              <Line k="Inverter size" v={`${result.inverterKw} kW`} />
-              <Text style={[s.muted, { marginTop: 8 }]}>
+            <View style={[s.card, s.deepCard]}>
+              <Text style={[s.big, { color: C.sun }]}>{result.panels} panels · {result.systemKw} kW</Text>
+              <Line dark k="Covers your bill" v={`${result.billCoveredPercent}%`} />
+              <Line dark k="Yearly production" v={`${result.annualProductionKwh.toLocaleString()} kWh`} />
+              <Line dark k="Yearly savings" v={fmt(result.annualSavings, result.currency)} />
+              <Line dark k="Estimated cost" v={fmt(result.systemCost, result.currency)} />
+              <Line dark k="Pays for itself in" v={`${result.paybackYears} years`} />
+              <Line dark k="CO₂ avoided" v={`${result.co2AvoidedKgPerYear.toLocaleString()} kg/yr`} />
+              <Line dark k="Average power per day" v={`${result.dailyProductionKwh} kWh`} />
+              <Line dark k="Roof space needed" v={`about ${result.roofAreaSqFt} sq ft (${result.roofAreaM2} m²)`} />
+              <Line dark k="Panel tilt" v={`${result.tiltDegrees}°, facing ${result.facing}`} />
+              <Line dark k="Inverter size" v={`${result.inverterKw} kW`} />
+              <Text style={{ color: C.onDeep, marginTop: 8 }}>
                 Estimates only. Get a quote from a certified installer before buying.
               </Text>
             </View>
@@ -125,23 +129,27 @@ export default function App() {
   );
 }
 
-const Line = ({ k, v }) => (
-  <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 }}>
-    <Text style={{ color: C.muted }}>{k}</Text><Text style={{ fontWeight: '700', color: C.ink }}>{v}</Text>
+const Line = ({ k, v, dark }) => (
+  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: dark ? '#FFFFFF1A' : C.line }}>
+    <Text style={{ color: dark ? C.onDeep : C.muted, flexShrink: 1 }}>{k}</Text>
+    <Text style={{ fontWeight: '700', color: dark ? '#FFFFFF' : C.ink, flexShrink: 1, textAlign: 'right' }}>{v}</Text>
   </View>
 );
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
-  brand: { fontSize: 32, fontWeight: '800', color: C.ink },
+  stripe: { flexDirection: 'row', height: 4, borderRadius: 2, overflow: 'hidden', marginBottom: 16 },
+  brand: { fontSize: 32, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
+  deepCard: { backgroundColor: C.deep, borderTopColor: C.sun },
   muted: { color: C.muted },
   label: { marginTop: 16, marginBottom: 6, fontWeight: '600', color: C.ink },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 2, borderColor: C.green },
+  chip: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5, borderColor: C.green, backgroundColor: C.card },
   chipOn: { backgroundColor: C.green },
   chipText: { color: C.green, fontWeight: '600' },
-  input: { backgroundColor: C.card, borderRadius: 12, padding: 14, fontSize: 18 },
-  card: { backgroundColor: C.card, borderRadius: 16, padding: 18, marginTop: 24, borderTopWidth: 6, borderTopColor: C.sun },
+  input: { backgroundColor: C.card, borderRadius: 12, padding: 14, fontSize: 18, borderWidth: 1.5, borderColor: C.line, color: C.ink },
+  card: { backgroundColor: C.card, borderRadius: 20, padding: 18, marginTop: 24, borderTopWidth: 4, borderTopColor: C.sun, borderWidth: 1, borderColor: C.line,
+    shadowColor: C.deep, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 10 }, elevation: 3 },
   error: { marginTop: 12, color: '#B00020', fontWeight: '600' },
   warn: { marginTop: 12, color: '#7A4B00' },
   big: { fontSize: 24, fontWeight: '800', marginBottom: 8, color: C.ink },

@@ -18,7 +18,7 @@
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#005A28"
+        "backgroundColor": "#0B3B2E"
       },
       "permissions": []
     },
@@ -29,7 +29,7 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#005A28"
+      "backgroundColor": "#0B3B2E"
     },
     "assetBundlePatterns": [
       "**/*"

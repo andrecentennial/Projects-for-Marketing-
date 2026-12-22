@@ -1,11 +1,11 @@
 {
   "lastUpdated": "2026-12-18",
   "theme": {
-    "accent": "#00732a",
+    "accent": "#12704a",
     "ink": "var(--ink)",
     "muted": "var(--muted)",
     "panel": "var(--card)",
-    "accentText": "light-dark(#00732a,#3fbf6a)"
+    "accentText": "light-dark(#12704a,#6fd3a0)"
   },
   "banner": {
     "id": "2026-12-launch",
