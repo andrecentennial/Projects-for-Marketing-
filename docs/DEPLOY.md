@@ -1,5 +1,17 @@
 # Putting the servers online
 
+**Live now (Render free tier, deployed 2026-12-21):**
+
+| Server | Address | Health check |
+|---|---|---|
+| RideEasy API | https://rideeasy-api.onrender.com | [/api/health](https://rideeasy-api.onrender.com/api/health) |
+| RideEasy admin panel | https://rideeasy-api.onrender.com/admin/ | Sign in with `ADMIN_TOKEN` from Render > rideeasy-api > Environment |
+| Mathbuddy | https://mathbuddy-uscx.onrender.com | [/api/health](https://mathbuddy-uscx.onrender.com/api/health) |
+
+RideEasy uses the Atlas database user `projects-app` (read/write on `rideeasy` and `mathbuddy` only). The RideEasy app's `eas.json` already points at the live API.
+
+> Canadian hosting: Atlas's free tier isn't offered in Montréal or Calgary, and Azure for Students only allows five US/EU regions. Options when a pilot starts: an ordinary Azure free account (Cosmos DB free tier in Canada Central), or the $50 MongoDB student credit for an Atlas Flex cluster in Montréal.
+
 The websites are already live on GitHub Pages. Two projects also have a server:
 
 | Server | What it does | Needs |

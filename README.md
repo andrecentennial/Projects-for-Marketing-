@@ -59,4 +59,4 @@ The loader is `shared/site-content.js`. After editing, run `python3 tools/sync_c
 
 See `docs/INDUSTRY-READINESS.md` for what each project needs before launch, `SECURITY.md` for security rules and `CHANGELOG.md` for what changed. To preview locally, run `python3 -m http.server` in the repo root and open `http://localhost:8000/<folder>/website/`.
 
-**Putting the servers online:** see [docs/DEPLOY.md](docs/DEPLOY.md). `render.yaml` hosts the RideEasy API and Mathbuddy on Render's free tier from this repo.
+**Live servers:** RideEasy API at https://rideeasy-api.onrender.com and Mathbuddy at https://mathbuddy-uscx.onrender.com. **Putting the servers online:** see [docs/DEPLOY.md](docs/DEPLOY.md). `render.yaml` hosts the RideEasy API and Mathbuddy on Render's free tier from this repo.
