@@ -2,6 +2,16 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## 2026-12-22: app-quality motion (ideas from 60fps.design)
+
+- Spring physics on card lifts, buttons and toggles: they overshoot slightly and settle, like iOS.
+- Numbers tick to their new value: Drecoszns results when you change city or usage, and every site's stat cards count up when they scroll into view.
+- Drecoszns country switch is a segmented control with a sliding pill.
+- Success states: a checkmark draws itself and confetti falls when CourtCommand finishes a setup, when BreakBoard covers every area, and when a student finishes all steps in Mathbuddy's practice mode.
+- Staggered card entrances, and a gentle idle pulse on each hero's main button.
+- Drecoszns app: spring presses with light haptic taps, results that count up, and a results card that springs into view (new `src/components/Motion.js`, adds `expo-haptics`).
+- Everything respects reduced-motion settings on the web and the phone's Reduce Motion setting.
+
 ## 2026-12-22: interactive design layer
 
 - New shared `shared/motion.css` and `shared/motion.js` on all seven sites: floating glyphs in each hero that drift away from the pointer, a hero glow that follows the pointer, cards that lift and tilt with floating icons on hover, buttons with a shine and a slight pull toward the pointer, and sections that ease in on scroll.

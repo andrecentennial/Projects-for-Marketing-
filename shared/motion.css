@@ -95,3 +95,60 @@
 @media (hover: none) {
   .sc-lift { transform: none; }
 }
+
+/* ---- Patterns from top iOS apps (springs, tickers, sliding pills, success states) ---- */
+:root {
+  /* Spring easing: overshoots a little, then settles, like a physical spring. */
+  --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1);
+}
+.sc-lift { transition: transform .6s var(--spring), box-shadow .35s var(--ease-out); }
+.sc-magnet { transition: transform .5s var(--spring), box-shadow .25s; }
+
+/* Frosted-glass top bar once the page scrolls. */
+.sc-glass { position: sticky; top: 0; z-index: 20; transition: background .3s, box-shadow .3s, backdrop-filter .3s; }
+.sc-glass.scrolled {
+  background: color-mix(in srgb, var(--glass, #ffffff) 72%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 10px 30px -20px rgba(0, 0, 0, .35);
+}
+
+/* Staggered entrance for items in a grid. */
+.motion-ready .sc-reveal .sc-lift { opacity: 0; transform: translateY(16px) scale(.98); }
+.motion-ready .sc-reveal.in .sc-lift { opacity: 1; transform: none; transition: opacity .5s var(--ease-out) calc(var(--i, 0) * 70ms), transform .7s var(--spring) calc(var(--i, 0) * 70ms); }
+
+/* Sliding pill behind the selected option of a segmented control. */
+.sc-seg { position: relative; isolation: isolate; }
+.sc-seg .sc-pill {
+  position: absolute; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--pill, currentColor); transition: left .55s var(--spring), width .55s var(--spring), top .55s var(--spring), height .55s var(--spring);
+}
+
+/* Idle pulse on the main call to action, so the eye finds it. */
+.sc-idle { animation: sc-idle 3.6s ease-in-out 2s infinite; }
+@keyframes sc-idle { 0%, 70%, 100% { box-shadow: 0 0 0 0 var(--pulse, rgba(0,0,0,.25)); } 85% { box-shadow: 0 0 0 12px transparent; } }
+
+/* Success: a checkmark draws itself; confetti falls. */
+.sc-check { display: inline-block; width: 1.3em; height: 1.3em; vertical-align: -.25em; margin-right: .3em; }
+.sc-check circle { stroke-dasharray: 64; stroke-dashoffset: 64; animation: sc-draw .5s var(--ease-out) forwards; }
+.sc-check path { stroke-dasharray: 20; stroke-dashoffset: 20; animation: sc-draw .35s var(--ease-out) .4s forwards; }
+@keyframes sc-draw { to { stroke-dashoffset: 0; } }
+.sc-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.sc-confetti i {
+  position: absolute; width: 8px; height: 12px; border-radius: 2px; opacity: 0;
+  animation: sc-fall var(--t, 1.4s) cubic-bezier(.2, .6, .4, 1) var(--d, 0s) forwards;
+}
+@keyframes sc-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+}
+
+/* Numbers that tick to their new value keep their width steady. */
+.sc-ticking { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-idle, .sc-check *, .sc-confetti { animation: none !important; }
+  .sc-check circle, .sc-check path { stroke-dashoffset: 0; }
+  .sc-confetti { display: none; }
+  .sc-seg .sc-pill { transition: none; }
+  .motion-ready .sc-reveal .sc-lift { opacity: 1; transform: none; }
+}

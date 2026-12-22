@@ -46,13 +46,12 @@
   new MutationObserver(() => { cancelAnimationFrame(pending); pending = requestAnimationFrame(enhance); })
     .observe(body, { childList: true, subtree: true });
 
-  if (reduced) return;
-  document.documentElement.classList.add('motion-ready');
+  if (!reduced) document.documentElement.classList.add('motion-ready');
 
   // Floating glyphs in the hero.
   const glyphs = (body.dataset.floaters || '').split(/\s+/).filter(Boolean);
   let floaters = [];
-  if (hero && glyphs.length) {
+  if (!reduced && hero && glyphs.length) {
     const layer = document.createElement('div');
     layer.className = 'sc-floaters';
     layer.setAttribute('aria-hidden', 'true');
@@ -72,7 +71,7 @@
   }
 
   // Pointer effects (desktop only).
-  if (finePointer) {
+  if (!reduced && finePointer) {
     const art = hero && hero.querySelector('svg, img');
     if (art) art.classList.add('sc-parallax');
     hero && hero.addEventListener('pointermove', (e) => {
@@ -98,11 +97,112 @@
   const io = new IntersectionObserver((entries) => {
     for (const en of entries) if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
   }, { threshold: 0.08 });
-  sections.forEach((s) => {
+  if (!reduced) sections.forEach((s) => {
     // Anything already on screen shows at once, so nothing flickers on load.
     const r = s.getBoundingClientRect();
     if (r.top < innerHeight) return;
     s.classList.add('sc-reveal');
     io.observe(s);
   });
+
+  // ---------- Patterns from top iOS apps ----------
+  const SC = (window.SC = window.SC || {});
+
+  // Numbers tick from their old value to the new one (e.g. "JMD 225,363", "3.4 yrs", "$0.29").
+  const NUM = /-?\d[\d,]*(\.\d+)?/;
+  SC.tick = (node, text, ms = 700) => {
+    const m = String(text).match(NUM);
+    const prev = (node.textContent.match(NUM) || [])[0];
+    if (reduced || !m || prev == null || node.textContent === text) { node.textContent = text; return; }
+    const from = parseFloat(prev.replace(/,/g, '')), to = parseFloat(m[0].replace(/,/g, ''));
+    const dec = (m[1] || '').length ? m[1].length - 1 : 0;
+    const comma = m[0].includes(',') || Math.abs(to) >= 10000;
+    const fmt = (v) => comma ? v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec);
+    node.classList.add('sc-ticking');
+    const t0 = performance.now();
+    cancelAnimationFrame(node._tick);
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+      node.textContent = text.replace(m[0], fmt(from + (to - from) * e));
+      if (k < 1) node._tick = requestAnimationFrame(step); else node.textContent = text;
+    };
+    node._tick = requestAnimationFrame(step);
+  };
+
+  // Count stat numbers up from zero the first time they scroll into view.
+  const statIO = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      if (!en.isIntersecting) continue;
+      const n = en.target; statIO.unobserve(n);
+      const text = n.dataset.final || n.textContent;
+      const m = text.match(NUM); if (!m) continue;
+      n.textContent = text.replace(m[0], m[0].replace(/\d/g, '0'));
+      SC.tick(n, text, 1100);
+    }
+  }, { threshold: 0.6 });
+  const watchStats = () => {
+    if (reduced) return;
+    for (const n of document.querySelectorAll('.sc-val')) {
+      if (n.dataset.scTick) continue;
+      n.dataset.scTick = '1'; n.dataset.final = n.textContent; statIO.observe(n);
+    }
+  };
+  watchStats();
+
+  // Confetti burst from an element (or the middle of the screen).
+  SC.confetti = (from) => {
+    if (reduced) return;
+    const colors = (body.dataset.confetti || '#e2a52b #12704a #13201a #ffffff').split(/\s+/);
+    const r = from ? from.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+    const box = document.createElement('div'); box.className = 'sc-confetti'; box.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 36; i++) {
+      const c = document.createElement('i');
+      const ang = Math.random() * Math.PI * 2, dist = 120 + Math.random() * 220;
+      c.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;background:${colors[i % colors.length]};` +
+        `--x:${Math.cos(ang) * dist}px;--y:${Math.sin(ang) * dist * .6 + 260}px;--r:${(Math.random() - .5) * 720}deg;` +
+        `--t:${1.1 + Math.random() * .7}s;--d:${Math.random() * .12}s`;
+      box.appendChild(c);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 2200);
+  };
+
+  // A checkmark that draws itself, for success states.
+  SC.check = (color = 'currentColor') =>
+    `<svg class="sc-check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>`;
+
+  // Segmented controls: a pill slides to the selected option.
+  for (const seg of document.querySelectorAll('.seg, [data-seg]')) {
+    const btns = [...seg.querySelectorAll('button[aria-pressed]')];
+    if (btns.length < 2) continue;
+    seg.classList.add('sc-seg');
+    const pill = document.createElement('span'); pill.className = 'sc-pill'; pill.setAttribute('aria-hidden', 'true');
+    seg.appendChild(pill);
+    const place = () => {
+      const on = btns.find((b) => b.getAttribute('aria-pressed') === 'true'); if (!on) return;
+      pill.style.borderRadius = getComputedStyle(on).borderRadius;
+      Object.assign(pill.style, { left: on.offsetLeft + 'px', top: on.offsetTop + 'px', width: on.offsetWidth + 'px', height: on.offsetHeight + 'px' });
+    };
+    seg.classList.add('sc-seg-on');
+    new MutationObserver(place).observe(seg, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] });
+    addEventListener('resize', place); place();
+  }
+
+  // Gentle idle pulse on the hero's main button.
+  const cta = hero && hero.querySelector('a.btn, .btns a, .cta, a[class*="btn"]');
+  if (cta && !reduced) cta.classList.add('sc-idle');
+
+  // Staggered entrances: number the cards in each grid.
+  const numberCards = () => {
+    const groups = new Map();
+    for (const c of document.querySelectorAll('.sc-lift')) {
+      const p = c.parentElement; groups.set(p, (groups.get(p) || 0) + 1);
+      c.style.setProperty('--i', groups.get(p) - 1);
+    }
+  };
+  numberCards();
+  // Content can be redrawn after load (site-content.js), so re-run these when it is.
+  let later = 0;
+  new MutationObserver(() => { cancelAnimationFrame(later); later = requestAnimationFrame(() => { watchStats(); numberCards(); }); })
+    .observe(body, { childList: true, subtree: true });
 })();

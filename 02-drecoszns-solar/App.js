@@ -4,6 +4,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { REGIONS } from './src/lib/regions.js';
 import { estimate, checkInput, batteryFor } from './src/lib/solar.js';
 import WhyThisMatters from './src/components/WhyThisMatters';
+import { SpringPressable, TickerText, Appear } from './src/components/Motion';
 
 // Jamaican black, green and gold, in deep tones: emerald, warm gold and charcoal on ivory.
 const C = { bg: '#FAF6EE', sun: '#E2A52B', green: '#12704A', deep: '#0B3B2E', ink: '#13201A', card: '#FFFFFF', muted: '#555C56', line: '#E7DFCC', onDeep: '#D5E6DC' };
@@ -43,19 +44,19 @@ export default function App() {
 
           <View style={s.row}>
             {[['JM', '🇯🇲 Jamaica'], ['CA', '🇨🇦 Canada']].map(([id, label]) => (
-              <Pressable key={id} style={[s.chip, country === id && s.chipOn]}
+              <SpringPressable key={id} style={[s.chip, country === id && s.chipOn]}
                 onPress={() => { setCountry(id); setRegionId(Object.keys(REGIONS).find((k) => REGIONS[k].country === id)); setRate(''); }}>
                 <Text style={[s.chipText, country === id && { color: 'white' }]}>{label}</Text>
-              </Pressable>
+              </SpringPressable>
             ))}
           </View>
 
           <Text style={s.label}>Where's the home?</Text>
           <View style={s.row}>
             {regions.map(([id, r]) => (
-              <Pressable key={id} style={[s.chip, regionId === id && s.chipOn]} onPress={() => setRegionId(id)}>
+              <SpringPressable key={id} style={[s.chip, regionId === id && s.chipOn]} onPress={() => setRegionId(id)}>
                 <Text style={[s.chipText, regionId === id && { color: 'white' }]}>{r.label.split(',')[0]}</Text>
-              </Pressable>
+              </SpringPressable>
             ))}
           </View>
 
@@ -70,8 +71,8 @@ export default function App() {
           {check.warnings.map((m) => <Text key={m} style={s.warn} accessibilityLiveRegion="polite">⚠️ {m}</Text>)}
 
           {result && (
-            <View style={[s.card, s.deepCard]}>
-              <Text style={[s.big, { color: C.sun }]}>{result.panels} panels · {result.systemKw} kW</Text>
+            <Appear><View style={[s.card, s.deepCard]}>
+              <TickerText style={[s.big, { color: C.sun }]}>{`${result.panels} panels · ${result.systemKw} kW`}</TickerText>
               <Line dark k="Covers your bill" v={`${result.billCoveredPercent}%`} />
               <Line dark k="Yearly production" v={`${result.annualProductionKwh.toLocaleString()} kWh`} />
               <Line dark k="Yearly savings" v={fmt(result.annualSavings, result.currency)} />
@@ -85,31 +86,31 @@ export default function App() {
               <Text style={{ color: C.onDeep, marginTop: 8 }}>
                 Estimates only. Get a quote from a certified installer before buying.
               </Text>
-            </View>
+            </View></Appear>
           )}
 
           <Text style={s.label}>Battery backup for outages</Text>
           <Text style={s.muted}>What should keep running?</Text>
           <View style={s.row}>
             {[[0.5, 'Fridge, lights, fans, Wi-Fi'], [1, '+ TV and a few outlets'], [2, '+ well pump or one AC']].map(([kw, label]) => (
-              <Pressable key={kw} style={[s.chip, essentialKw === kw && s.chipOn]} onPress={() => setEssentialKw(kw)}
+              <SpringPressable key={kw} style={[s.chip, essentialKw === kw && s.chipOn]} onPress={() => setEssentialKw(kw)}
                 accessibilityRole="button" accessibilityState={{ selected: essentialKw === kw }}>
                 <Text style={[s.chipText, essentialKw === kw && { color: 'white' }]}>{label}</Text>
-              </Pressable>
+              </SpringPressable>
             ))}
           </View>
           <Text style={[s.muted, { marginTop: 10 }]}>For how long?</Text>
           <View style={s.row}>
             {[4, 8, 12, 24].map((h) => (
-              <Pressable key={h} style={[s.chip, hours === h && s.chipOn]} onPress={() => setHours(h)}
+              <SpringPressable key={h} style={[s.chip, hours === h && s.chipOn]} onPress={() => setHours(h)}
                 accessibilityRole="button" accessibilityState={{ selected: hours === h }}>
                 <Text style={[s.chipText, hours === h && { color: 'white' }]}>{h} hours</Text>
-              </Pressable>
+              </SpringPressable>
             ))}
           </View>
           {battery && (
             <View style={s.card}>
-              <Text style={s.big}>{battery.modules} × {battery.moduleKwh} kWh battery</Text>
+              <TickerText style={s.big}>{`${battery.modules} × ${battery.moduleKwh} kWh battery`}</TickerText>
               <Line k="Energy needed" v={`${battery.neededKwh} kWh`} />
               <Line k="Runs" v={`${battery.essentialKw} kW for ${battery.hours} hours`} />
               <Text style={[s.muted, { marginTop: 8 }]}>
@@ -132,7 +133,7 @@ export default function App() {
 const Line = ({ k, v, dark }) => (
   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: dark ? '#FFFFFF1A' : C.line }}>
     <Text style={{ color: dark ? C.onDeep : C.muted, flexShrink: 1 }}>{k}</Text>
-    <Text style={{ fontWeight: '700', color: dark ? '#FFFFFF' : C.ink, flexShrink: 1, textAlign: 'right' }}>{v}</Text>
+    <TickerText style={{ fontWeight: '700', color: dark ? '#FFFFFF' : C.ink, flexShrink: 1, textAlign: 'right' }}>{v}</TickerText>
   </View>
 );
 

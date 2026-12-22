@@ -63,6 +63,8 @@ function showSolution(r) {
     if (i === r.steps.length) {
       btn.remove();
       list.insertAdjacentHTML('beforeend', answerHtml(r));
+      // Finishing every step in practice mode earns a small celebration.
+      window.SC?.confetti(list.lastElementChild);
     } else label();
     el.scrollIntoView({ behavior: 'smooth', block: 'end' });
   };

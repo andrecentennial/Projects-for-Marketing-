@@ -60,7 +60,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 </script>
 <!-- seo:end -->
 </head>
-<body data-motif="sun" data-floaters="✦ ✧ ☀ ✦" style="--glow:rgba(226,165,43,.40);--glow-2:rgba(18,112,74,.16);--floater:#c98a12">
+<body data-confetti="#e2a52b #12704a #13201a #f4d58a" data-motif="sun" data-floaters="✦ ✧ ☀ ✦" style="--glow:rgba(226,165,43,.40);--glow-2:rgba(18,112,74,.16);--floater:#c98a12">
 
 <style>
 .hero{background:radial-gradient(60% 80% at 78% 30%,light-dark(#f6dfa0,#3a3214) 0%,transparent 70%),linear-gradient(180deg,light-dark(#faf6ee,#0d1411),light-dark(#f3ead4,#101a15));color:var(--ink);position:relative}
@@ -119,6 +119,8 @@ select,input{font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-r
 .seg{display:flex;gap:8px}
 .seg button{flex:1;min-height:50px;font:inherit;font-weight:800;border-radius:12px;border:2px solid var(--green-text);background:none;color:var(--green-text);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--green);color:#fff}
+.seg{--pill:var(--green);border-radius:12px}.sc-seg-on button[aria-pressed=true]{background:transparent;transition:color .3s}
+.seg button{position:relative;z-index:1}
 .out{background:linear-gradient(160deg,var(--deep),var(--deeper));box-shadow:0 30px 60px -40px #082b21;color:#fff;border-radius:24px;padding:28px;display:grid;gap:18px;align-content:start}
 .big{font-size:clamp(40px,6vw,60px);font-weight:800;color:var(--sun);line-height:1}
 .out .sub{color:#d5e6dc}
@@ -225,6 +227,8 @@ import { estimate, checkInput } from '../src/lib/solar.js';
     $('region').innerHTML = Object.entries(REGIONS).filter(([, r]) => r.country === country)
       .map(([id, r]) => `<option value="${id}">${r.label}</option>`).join('');
   };
+  // Numbers tick to their new value (window.SC comes from shared/motion.js).
+  const put = (id, text) => (window.SC?.tick ? window.SC.tick($(id), String(text)) : ($(id).textContent = text));
   const render = () => {
     const r0 = REGIONS[$('region').value];
     $('ratehint').textContent = `optional, default ${r0.currency} ${r0.ratePerKwh}`;
@@ -235,16 +239,16 @@ import { estimate, checkInput } from '../src/lib/solar.js';
       const rate = Number($('rate').value);
       const r = estimate({ regionId: $('region').value, monthlyKwh: Number($('kwh').value), overrides: rate > 0 ? { ratePerKwh: rate } : {},
         backup: { essentialKw: Number($('ess').value), hours: Number($('hrs').value) } });
-      $('panels').textContent = `${r.panels} panels`;
+      put('panels', `${r.panels} panels`);
       $('kw').textContent = `${r.systemKw} kW system · covers ${r.billCoveredPercent}% of your use`;
-      $('save').textContent = fmt(r.annualSavings, r.currency);
-      $('pay').textContent = r.paybackYears ? `${r.paybackYears} yrs` : '–';
-      $('cost').textContent = fmt(r.systemCost, r.currency);
-      $('co2').textContent = `${r.co2AvoidedKgPerYear.toLocaleString()} kg`;
-      $('roof').textContent = `${r.roofAreaSqFt} sq ft`;
-      $('tilt').textContent = `${r.tiltDegrees}°`;
-      $('inv').textContent = `${r.inverterKw} kW`;
-      $('bat').textContent = r.battery ? `${r.battery.totalKwh} kWh` : '–';
+      put('save', fmt(r.annualSavings, r.currency));
+      put('pay', r.paybackYears ? `${r.paybackYears} yrs` : '–');
+      put('cost', fmt(r.systemCost, r.currency));
+      put('co2', `${r.co2AvoidedKgPerYear.toLocaleString()} kg`);
+      put('roof', `${r.roofAreaSqFt} sq ft`);
+      put('tilt', `${r.tiltDegrees}°`);
+      put('inv', `${r.inverterKw} kW`);
+      put('bat', r.battery ? `${r.battery.totalKwh} kWh` : '–');
       $('batsub').textContent = r.battery ? `battery: ${r.battery.modules} × ${r.battery.moduleKwh} kWh for ${r.battery.hours} h` : 'battery backup';
     } catch {
       $('panels').textContent = 'Enter your kWh';

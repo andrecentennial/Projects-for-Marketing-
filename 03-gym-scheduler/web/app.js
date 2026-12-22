@@ -31,6 +31,9 @@ function render() {
   const people = new Set(shifts.map((s) => s.employeeId)).size;
   $('summary').replaceChildren(`${plan.breaks.length} breaks for ${people} people across ${new Set(shifts.map((s) => dayKey(s.start))).size} day(s). `,
     plan.problems.length ? el('span', { className: 'bad', textContent: `${plan.problems.length} need attention:` }) : el('span', { className: 'ok', textContent: 'Every area stays covered.' }));
+  // Success state: a checkmark draws itself and a little confetti falls.
+  const ok = $('summary').querySelector('.ok');
+  if (ok && window.SC) { ok.insertAdjacentHTML('afterbegin', window.SC.check()); window.SC.confetti(ok); }
   $('problems').replaceChildren(...plan.problems.map((p) => el('li', { textContent: p })));
 
   const byDay = new Map();
