@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BackHandler } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StripeProvider } from '@stripe/stripe-react-native';
 import { getSession } from './src/services/session';
@@ -30,6 +31,15 @@ function App() {
       if (ok) setScreen('wallet');
     });
   }, []);
+
+  // Android back button / gesture: from Buy, Why or Account go back to the wallet, not out of the app.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (['buy', 'why', 'account'].includes(screen)) { setScreen('wallet'); return true; }
+      return false;
+    });
+    return () => sub.remove();
+  }, [screen]);
 
   const unlock = async () => {
     if (await unlockWithBiometrics()) setScreen('wallet');

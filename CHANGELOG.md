@@ -2,6 +2,13 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Phone compatibility fixes — 2026-12-22
+
+- **Android back button** in RideEasy goes back to the wallet from Buy, Why and Account instead of closing the app.
+- **Keyboard and large text:** RideEasy's sign-up and restore screens scroll and lift above the keyboard; Drecoszns' inputs stay visible while typing.
+- **Dark mode:** each app now tells the phone which scheme it's designed in (RideEasy dark, Drecoszns light), so the keyboard, alerts and status bar match instead of clashing.
+- **Concession fare** is now accepted by the server (it was being saved as Adult), and the sign-up screen no longer promises a proof upload that didn't exist.
+
 ## V2, part 1: RideEasy, Drecoszns, BreakBoard, App Store check — 2026-12-22
 
 - **RideEasy:** a recovery code at sign-up moves your passes to a new phone (the old one is signed out); passes open with no signal and time passes show a moving ticket offline; the screen goes to full brightness while a pass is showing.

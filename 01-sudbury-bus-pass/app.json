@@ -4,7 +4,7 @@
     "slug": "rideeasy-sudbury",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "com.andreblake.rideeasy",
       "supportsTablet": false,

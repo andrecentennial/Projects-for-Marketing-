@@ -4,7 +4,7 @@
     "slug": "drecoszns",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "com.andreblake.drecoszns",
       "buildNumber": "1",

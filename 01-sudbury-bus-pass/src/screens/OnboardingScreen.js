@@ -1,10 +1,21 @@
 import { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Alert, Share, Pressable } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Alert, Share, Pressable, KeyboardAvoidingView, ScrollView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BigButton from '../components/BigButton';
 import { api } from '../services/api';
 import { saveSession } from '../services/session';
 import { colors, space, type } from '../theme';
+
+// Scrolls when text is set very large, and lifts above the keyboard on small phones.
+function Shell({ children }) {
+  return (
+    <SafeAreaView style={styles.root}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
 
 const FARE_TYPES = ['Adult', 'Student', 'Senior', 'Concession'];
 
@@ -49,7 +60,7 @@ export default function OnboardingScreen({ onDone }) {
 
   if (mode === 'code' && pending) {
     return (
-      <SafeAreaView style={styles.root}>
+      <Shell>
         <Text style={type.title}>Save your recovery code</Text>
         <Text style={[type.small, { marginBottom: space.lg }]}>
           If your phone is lost, broken or out of battery for good, this code and your email bring your passes back on a new phone. We can't show it again.
@@ -61,13 +72,13 @@ export default function OnboardingScreen({ onDone }) {
           onPress={() => Share.share({ message: `RideEasy recovery code for ${email}: ${pending.recoveryCode}` }).catch(() => {})} />
         <View style={{ flex: 1 }} />
         <BigButton label="I've saved it" onPress={() => onDone(pending.session)} />
-      </SafeAreaView>
+      </Shell>
     );
   }
 
   if (mode === 'restore') {
     return (
-      <SafeAreaView style={styles.root}>
+      <Shell>
         <Text style={type.title}>Restore my passes</Text>
         <Text style={[type.small, { marginBottom: space.lg }]}>
           Use the email you signed up with and the recovery code you saved. Your old phone will be signed out.
@@ -82,12 +93,12 @@ export default function OnboardingScreen({ onDone }) {
         </Pressable>
         <View style={{ flex: 1 }} />
         <BigButton label={busy ? 'Restoring…' : 'Restore'} onPress={restore} disabled={busy || !email || code.replace(/[^A-Za-z0-9]/g, '').length < 12} />
-      </SafeAreaView>
+      </Shell>
     );
   }
 
   return (
-    <SafeAreaView style={styles.root}>
+    <Shell>
       <Text style={type.title}>Welcome 👋</Text>
       <Text style={[type.small, { marginBottom: space.lg }]}>
         Set up once. After this, Face ID opens your pass.
@@ -109,7 +120,7 @@ export default function OnboardingScreen({ onDone }) {
       </View>
       {fareType !== 'Adult' && (
         <Text style={[type.small, { color: colors.warn }]}>
-          Reduced fares need proof of eligibility — you'll upload it next.
+          Reduced fares need proof of eligibility. Your fare shows as pending until the transit agency checks it.
         </Text>
       )}
 
@@ -118,12 +129,13 @@ export default function OnboardingScreen({ onDone }) {
       </Pressable>
       <View style={{ flex: 1 }} />
       <BigButton label={busy ? 'Creating…' : 'Continue'} onPress={submit} disabled={busy || !name || !email} />
-    </SafeAreaView>
+    </Shell>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg, padding: space.lg },
+  root: { flex: 1, backgroundColor: colors.bg },
+  scroll: { flexGrow: 1, padding: space.lg },
   input: {
     backgroundColor: colors.card, color: colors.text, fontSize: 17,
     padding: space.md, borderRadius: 12, marginBottom: space.sm,

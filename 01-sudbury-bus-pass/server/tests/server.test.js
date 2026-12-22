@@ -173,3 +173,8 @@ test('delete account: removes the rider and their passes, old token stops workin
   assert.ok(log && !JSON.stringify(log).includes('leave@example.com') && !JSON.stringify(log).includes('Leaving'));
   assert.equal((await call('/api/register', { method: 'POST', body: { name: 'Back Again', email: 'leave@example.com' } })).status, 200);
 });
+
+test('every fare type the app offers is accepted', async () => {
+  const r = await call('/api/register', { method: 'POST', body: { name: 'C Rider', email: 'concession@example.com', fareType: 'Concession' } });
+  assert.equal(r.body.fareType, 'Concession (pending verification)');
+});

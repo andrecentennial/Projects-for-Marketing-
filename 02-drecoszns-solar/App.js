@@ -42,7 +42,7 @@ function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={s.root}>
-        <ScrollView contentContainerStyle={s.content}>
+        <ScrollView contentContainerStyle={s.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
           <View style={s.stripe} accessible={false}>
             <View style={{ flex: 1, backgroundColor: C.ink }} /><View style={{ flex: 1, backgroundColor: C.green }} /><View style={{ flex: 1, backgroundColor: C.sun }} />
           </View>

@@ -170,22 +170,23 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   app.post('/api/register', limiter({ windowMs: 60_000, max: 10 }), async (req, res) => {
     const name = str(req.body?.name, 80);
     const email = str(req.body?.email, 200).toLowerCase();
-    const fareType = ['Adult', 'Student', 'Senior'].includes(req.body?.fareType) ? req.body.fareType : 'Adult';
+    const fareType = ['Adult', 'Student', 'Senior', 'Concession'].includes(req.body?.fareType) ? req.body.fareType : 'Adult';
     if (!name || !EMAIL.test(email)) return res.status(400).json({ error: 'Name and a valid email are required' });
     if (await riders.findOne({ email })) return res.status(409).json({ error: 'Email already registered' });
 
     const customer = stripe ? await stripe.customers.create({ name, email }) : null;
     const token = crypto.randomBytes(32).toString('base64url');
     const recoveryCode = newRecoveryCode();
+    const storedFare = fareType === 'Adult' ? 'Adult' : `${fareType} (pending verification)`;
     await riders.insertOne({
       name, email,
-      fareType: fareType === 'Adult' ? 'Adult' : `${fareType} (pending verification)`,
+      fareType: storedFare,
       stripeCustomerId: customer?.id ?? null,
       tokenHash: sha256(token), // only the hash is stored
       recoveryHash: sha256(normalizeCode(recoveryCode)),
       createdAt: new Date(now()),
     });
-    res.json({ token, name, fareType, recoveryCode });
+    res.json({ token, name, fareType: storedFare, recoveryCode });
   });
 
   // Lost or dead phone: email + recovery code moves the account to this phone.
