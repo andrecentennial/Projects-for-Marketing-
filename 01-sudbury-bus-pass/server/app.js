@@ -16,6 +16,12 @@ export const DEFAULT_PRODUCTS = [
   { _id: 'month', name: '31-day pass', priceCents: 8800, rides: null, days: 31, active: true, sort: 4, demo: true },
 ];
 
+// Shown on a brand-new database so the app and admin panel have something to display.
+export const DEMO_NOTICES = [
+  { title: 'Welcome to RideEasy (demo)', body: 'This is a test server. Passes bought here are not valid on buses.', level: 'info' },
+  { title: 'Holiday schedule (demo)', body: 'Example notice: buses run a Sunday schedule on statutory holidays. Edit or end notices in the admin panel.', level: 'warning' },
+];
+
 export const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const toId = (s) => (ObjectId.isValid(s) && String(new ObjectId(s)) === s ? new ObjectId(s) : null);
@@ -44,6 +50,10 @@ export async function ensureIndexes(db) {
   }
   if ((await db.collection('products').countDocuments({})) === 0) {
     await db.collection('products').insertMany(DEFAULT_PRODUCTS.map((p) => ({ ...p })));
+  }
+  if ((await db.collection('notices').countDocuments({})) === 0) {
+    const startsAt = new Date();
+    await db.collection('notices').insertMany(DEMO_NOTICES.map((n) => ({ ...n, active: true, startsAt, endsAt: null, demo: true })));
   }
 }
 
