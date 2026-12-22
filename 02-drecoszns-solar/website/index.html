@@ -62,6 +62,18 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 </script>
 <!-- seo:end -->
+<style>/* drecoszns-sun: scroll scene, native CSS scroll-driven animation (no library). Browsers without it, or with Reduce Motion on, show the page unchanged. */
+@supports (animation-timeline: view()) {
+@media (prefers-reduced-motion: no-preference) {
+.sd-sun{transform-box:view-box;transform-origin:260px 120px;animation:sd-rise linear both;animation-timeline:scroll(root);animation-range:0 70vh}
+.sd-glow{transform-box:fill-box;transform-origin:center;animation:sd-glow linear both;animation-timeline:scroll(root);animation-range:0 70vh}
+.sd-cells{animation:sd-charge linear both;animation-timeline:scroll(root);animation-range:10vh 70vh}
+@keyframes sd-rise{from{transform:translateY(34px)}to{transform:translateY(-14px)}}
+@keyframes sd-glow{from{transform:scale(.85);opacity:.35}to{transform:scale(1.25);opacity:.7}}
+@keyframes sd-charge{from{stroke:#2a5d80}to{stroke:#f4d58a}}
+}
+}
+</style>
 </head>
 <body data-confetti="#e2a52b #12704a #13201a #f4d58a" data-motif="sun" data-floaters="✦ ✧ ☀ ✦" style="--glow:rgba(226,165,43,.40);--glow-2:rgba(18,112,74,.16);--floater:#c98a12">
 
@@ -91,11 +103,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
         <a class="btn" href="#calc">Calculate my savings</a>
       </div>
       <svg viewBox="0 0 520 360" role="img" aria-label="Illustration: a house with solar panels, a palm tree on one side and a snowy pine on the other, under a large sun">
-        <circle cx="260" cy="120" r="90" fill="#f4d58a" opacity=".55"/><circle cx="260" cy="120" r="64" fill="#e2a52b"/>
+        <g class="sd-sun"><circle class="sd-glow" cx="260" cy="120" r="90" fill="#f4d58a" opacity=".55"/><circle cx="260" cy="120" r="64" fill="#e2a52b"/></g>
         <path d="M0 300 Q130 250 260 280 T520 270 V360 H0Z" fill="#1c8a57"/>
         <path d="M260 280 T520 270 V360 H260Z" fill="#e8f1f7"/>
         <path d="M160 300V210l100-70 100 70v90z" fill="#fff8e7"/><path d="M145 222l115-84 115 84" fill="none" stroke="#1b1b1b" stroke-width="10" stroke-linejoin="round"/>
-        <g transform="translate(178 196) rotate(-36)"><rect width="110" height="46" rx="4" fill="#0d3b22"/><g stroke="#4fb3ff" stroke-width="2"><line x1="0" y1="15" x2="110" y2="15"/><line x1="0" y1="31" x2="110" y2="31"/><line x1="27" y1="0" x2="27" y2="46"/><line x1="55" y1="0" x2="55" y2="46"/><line x1="82" y1="0" x2="82" y2="46"/></g></g>
+        <g transform="translate(178 196) rotate(-36)"><rect width="110" height="46" rx="4" fill="#0d3b22"/><g class="sd-cells" stroke="#4fb3ff" stroke-width="2"><line x1="0" y1="15" x2="110" y2="15"/><line x1="0" y1="31" x2="110" y2="31"/><line x1="27" y1="0" x2="27" y2="46"/><line x1="55" y1="0" x2="55" y2="46"/><line x1="82" y1="0" x2="82" y2="46"/></g></g>
         <rect x="238" y="240" width="44" height="60" fill="#12704a"/><rect x="300" y="232" width="34" height="30" fill="#4fb3ff"/>
         <path d="M70 300c4-50 0-90-10-120" stroke="#6b4423" stroke-width="10" fill="none"/>
         <g fill="#0d3b22"><path d="M60 180c-30-5-50 10-55 25 20-12 40-14 55-25z"/><path d="M60 180c25-20 50-15 62-2-22-4-40-2-62 2z"/><path d="M60 180c-10-25-5-45 5-55-2 22 0 38-5 55z"/><path d="M60 180c20 0 40 15 45 35-15-15-30-25-45-35z"/></g>

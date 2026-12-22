@@ -2,6 +2,12 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Scroll scenes (native CSS) — 2026-12-22
+
+- One scroll-linked scene each on Drecoszns (the sun climbs and the panel charges), CourtCommand (safety cards lower one at a time, like curtains) and RideEasy (each "How it works" stop lights up).
+- Built with the browser's own scroll-driven animations (Baseline in every major browser since Firefox 159), not GSAP, Lenis or React Bits: no library, no licence terms, runs off the main thread.
+- Inside `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference`, so other browsers and Reduce Motion users see the page unchanged. Checked on desktop and phone widths that every element ends fully visible.
+
 ## Crash and error reports (Sentry) — 2026-12-22
 
 - Sentry projects for RideEasy (app and server), Drecoszns (app) and Mathbuddy (server), on the free plan.
