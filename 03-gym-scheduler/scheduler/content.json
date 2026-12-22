@@ -85,5 +85,13 @@
       "asOf": "2026-11-09"
     }
   ],
-  "reviewEveryDays": 180
+  "reviewEveryDays": 180,
+  "seo": {
+    "name": "BreakBoard",
+    "description": "Plan staff breaks from a Dayforce schedule so every gym area stays covered. Follows Ontario's 30-minute eating period rule and runs in your browser.",
+    "type": "WebApplication",
+    "category": "BusinessApplication",
+    "os": "Web",
+    "keywords": "staff break scheduler, Dayforce break planner, gym staff scheduling, Ontario break rules"
+  }
 }

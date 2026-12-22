@@ -1,4 +1,4 @@
-"""Copy each website's content.json into its app, so the app and the site say the same thing.
+"""Copy each website's content.json into its app and bake it into its web page, so the app and the site say the same thing.
 
     python3 tools/sync_content.py          # update the app copies
     python3 tools/sync_content.py --check  # fail if any app copy is out of date (used by CI)
@@ -73,7 +73,12 @@ def main() -> int:
         print("Out of date (run python3 tools/sync_content.py):\n  " + "\n  ".join(stale))
         return 1
     print("All app copies match their website content.json.")
-    return 0
+    # Also write the content into the web pages themselves (search, AI, previews).
+    import bake_content
+    if check:
+        return bake_content.main()
+    sys.argv = [sys.argv[0]]
+    return bake_content.main()
 
 
 if __name__ == "__main__":

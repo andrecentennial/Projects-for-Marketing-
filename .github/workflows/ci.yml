@@ -22,8 +22,35 @@ jobs:
           python-version: "3.12"
       - name: Check content.json files (sources, links, dates)
         run: python3 tools/check_content.py
-      - name: App copies match their website content
+      - name: App copies and pages match their website content
         run: python3 tools/sync_content.py --check
+
+  accessibility:
+    name: Accessibility (WCAG 2.2 AA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save axe-core@4
+        working-directory: /tmp
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python3 tools/a11y_check.py /tmp/node_modules/axe-core/axe.min.js
+
+  links:
+    name: Source links still work (monthly)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 tools/check_links.py
 
   javascript:
     name: JavaScript tests

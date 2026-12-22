@@ -78,5 +78,13 @@
       "evergreen": true
     }
   ],
-  "reviewEveryDays": 180
+  "reviewEveryDays": 180,
+  "seo": {
+    "name": "CourtCommand",
+    "description": "One-tap school gym setup: dividers, nets and curtains move one at a time, with staff confirmation, an emergency stop and a safety log.",
+    "type": "WebApplication",
+    "category": "BusinessApplication",
+    "os": "Web",
+    "keywords": "gym divider curtain control, school gym automation, basketball backstop control, gym safety"
+  }
 }

@@ -1,10 +1,11 @@
 {
   "lastUpdated": "2026-12-18",
   "theme": {
-    "accent": "#009b3a",
+    "accent": "#00732a",
     "ink": "var(--ink)",
     "muted": "var(--muted)",
-    "panel": "var(--card)"
+    "panel": "var(--card)",
+    "accentText": "light-dark(#00732a,#3fbf6a)"
   },
   "banner": {
     "id": "2026-12-launch",
@@ -85,5 +86,13 @@
       "asOf": "2025-10-01"
     }
   ],
-  "reviewEveryDays": 180
+  "reviewEveryDays": 180,
+  "seo": {
+    "name": "Drecoszns",
+    "description": "Free solar calculator for Jamaica and Canada: how many panels you need, what they cost and how fast they pay back, with sourced electricity rates and rebates.",
+    "type": "MobileApplication",
+    "category": "UtilitiesApplication",
+    "os": "iOS, Android, Web",
+    "keywords": "solar calculator Jamaica, solar panels cost Canada, solar payback calculator, JPS solar"
+  }
 }

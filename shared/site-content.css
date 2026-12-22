@@ -1,0 +1,23 @@
+/* Styles for the content baked from content.json (banner, facts, plans, FAQ).
+   Colours come from --sc-* variables that tools/bake_content.py sets per site. */
+.sc-banner{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 48px 10px 16px;background:var(--sc-accent);color:var(--sc-on-accent);font:600 15px/1.4 system-ui,sans-serif;position:relative;text-align:center}
+.sc-banner a{color:inherit;text-decoration:underline}
+.sc-banner .sc-new{border:1.5px solid currentColor;border-radius:99px;padding:2px 10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.sc-banner button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:inherit;font-size:22px;line-height:1;cursor:pointer;min-width:44px;min-height:44px;border-radius:8px}
+.sc-banner button:focus-visible{outline:2px solid currentColor}
+.sc-sec{max-width:1100px;margin:0 auto;padding:72px 24px;color:var(--sc-ink)}
+.sc-sec h2{font-size:clamp(28px,4vw,40px);margin:0 0 8px}
+.sc-sec .sc-sub{color:var(--sc-muted);margin:0 0 28px;max-width:640px}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;padding:0;margin:0;list-style:none}
+.sc-card{background:var(--sc-panel);border-radius:18px;padding:24px;border:2px solid transparent;min-width:0;display:flex;flex-direction:column;gap:8px}
+.sc-card p{margin:0}
+.sc-card.sc-hi{border-color:var(--sc-accent)}
+.sc-card h3{margin:0;font-size:20px}
+.sc-val,.sc-price{font-size:30px;font-weight:800;line-height:1.15;color:var(--sc-accent-text)}
+.sc-muted,.sc-src{color:var(--sc-muted)}
+.sc-src{margin-top:auto !important;font-size:14px}
+.sc-src a{color:inherit}
+.sc-faq .sc-q{background:var(--sc-panel);border-radius:14px;padding:18px 20px;margin:0 0 12px}
+.sc-faq h3{margin:0 0 6px;font-size:18px}
+.sc-faq p{margin:0;color:var(--sc-muted)}
+.sc-updated{display:block;margin-top:6px;font-size:.9em}

@@ -2,6 +2,19 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## 2026-12-21: future-proofing
+
+### Added
+- **Content in the page:** `tools/bake_content.py` writes each site's facts, plans and FAQ into its HTML, so AI search crawlers and link previews that don't run JavaScript still see them. It also writes search descriptions, canonical links, Open Graph and Twitter cards, schema.org data and a 1200×630 share image (`og.png`) per site. `sitemap.xml` added.
+- **Accessibility:** `tools/a11y_check.py` runs axe-core (WCAG 2.2 A and AA) on 15 pages in light and dark mode at two sizes on every push. 38 problems fixed (contrast and keyboard access); now zero.
+- **Monthly link check:** `tools/check_links.py`.
+- **Content Studio:** search phrases for social search (on screen, first in captions, in YouTube titles); AI-use switch with caption disclosure and per-platform label steps; updated video lengths (Shorts up to 3 min; Reels under 3 min to reach new viewers).
+- **Mathbuddy:** AI-written hints are labelled, with a notice explaining which answers come from the solver and which from AI.
+- Docs: `docs/FUTURE-PROOFING.md` (sourced, with a yearly calendar), `docs/ACCESSIBILITY.md`, Apple's new age-rating questions in `docs/STORE-SUBMISSION.md`.
+
+### Changed
+- Darker accent colours where text didn't reach 4.5:1 contrast: Drecoszns green, Bandit Breaker red, the Studio and Growth buttons, and the portfolio status labels.
+
 ## 2026-12-19: version 1.0
 
 ### Added

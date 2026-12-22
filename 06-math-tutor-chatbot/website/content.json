@@ -81,5 +81,13 @@
       "asOf": "2026-12-18"
     }
   ],
-  "reviewEveryDays": 180
+  "reviewEveryDays": 180,
+  "seo": {
+    "name": "Mathbuddy",
+    "description": "Free math help for high-school students that shows every step and the rule behind it: arithmetic, equations and percentages, with exact fractions.",
+    "type": "WebApplication",
+    "category": "EducationalApplication",
+    "os": "Web",
+    "keywords": "step by step math solver, solve equations step by step, percentage calculator with steps, grade 9 math help Ontario"
+  }
 }

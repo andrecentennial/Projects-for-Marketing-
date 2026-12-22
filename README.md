@@ -55,4 +55,6 @@ The loader is `shared/site-content.js`. After editing, run `python3 tools/sync_c
 
 `08-creator-toolkit/` has three installable apps: **Content Studio** (scripts, captions, posting plan), **Growth Tracker** (what's working) and a **Links page** for your bios. See its README, and `docs/APP-SUSTAINABILITY.md` for how to keep apps thriving for 5–10 years.
 
+**Future-proofing:** `docs/FUTURE-PROOFING.md` covers AI search, social search, AI labels, accessibility rules and store changes, with a yearly calendar. Pages carry their content in the HTML (`tools/bake_content.py`), and every push runs a WCAG 2.2 AA check (`tools/a11y_check.py`).
+
 See `docs/INDUSTRY-READINESS.md` for what each project needs before launch, `SECURITY.md` for security rules and `CHANGELOG.md` for what changed. To preview locally, run `python3 -m http.server` in the repo root and open `http://localhost:8000/<folder>/website/`.

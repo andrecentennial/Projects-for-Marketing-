@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Content Studio: ready-to-film scripts, captions and a posting plan built from sourced project facts." />
   <title>Content Studio</title>
-  <meta name="theme-color" content="#ff3b5c" />
+  <meta name="theme-color" content="#c8173f" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
@@ -30,6 +31,11 @@
         <div class="chips" id="projects" role="group" aria-label="Project"></div>
         <label>Platform</label>
         <div class="chips" id="platforms" role="group" aria-label="Platform"></div>
+        <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin-top:14px">
+          <input type="checkbox" id="uses-ai" style="width:22px;min-height:22px" />
+          This video uses AI-made voices, people or scenes
+        </label>
+        <p class="muted" id="ai-how" hidden></p>
         <div class="row" style="margin-top:12px">
           <button class="ghost" id="another" type="button">Try another hook</button>
           <span class="muted" id="facts-status"></span>
@@ -38,6 +44,7 @@
 
       <section class="panel" aria-labelledby="out-h" aria-live="polite">
         <h2 id="out-h">2. Film it</h2>
+        <p class="muted" id="search-tip"></p>
         <label for="title">Title</label>
         <input id="title" />
         <div class="count" id="title-count"></div>

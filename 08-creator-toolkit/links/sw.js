@@ -1,6 +1,6 @@
 // Offline support: keep the app's own files cached so it opens without a connection.
 // Bump VERSION when you change any file below.
-const VERSION = 'links-v1';
+const VERSION = 'links-v2';
 const FILES = ['./', 'index.html', 'app.js', 'links.json', 'manifest.webmanifest', 'icon.svg', '../shared/toolkit.css', '../shared/store.js', '../lib/projects.js', '../lib/platforms.js', '../lib/utm.js', '../lib/scripts.js', '../lib/calendar.js', '../lib/metrics.js'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));

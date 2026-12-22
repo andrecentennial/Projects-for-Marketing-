@@ -95,5 +95,13 @@
       "asOf": "2025-09-30"
     }
   ],
-  "reviewEveryDays": 180
+  "reviewEveryDays": 180,
+  "seo": {
+    "name": "RideEasy Sudbury",
+    "description": "A rider app concept for Sudbury transit: your bus pass in two taps, with Face ID, Apple Pay or Google Pay, a code countdown and live service notices.",
+    "type": "MobileApplication",
+    "category": "TravelApplication",
+    "os": "iOS, Android",
+    "keywords": "Sudbury bus pass app, GOVA bus pass, transit app, bus ticket app Ontario"
+  }
 }

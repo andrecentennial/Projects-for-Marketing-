@@ -1,12 +1,12 @@
 import { PROJECTS, SITE_BASE, projectById } from '../lib/projects.js';
-import { PLATFORMS, PLATFORM_IDS, label } from '../lib/platforms.js';
+import { PLATFORMS, PLATFORM_IDS, AI_LABEL_HOW, label } from '../lib/platforms.js';
 import { buildPost, scriptAsText } from '../lib/scripts.js';
 import { suggestPlan, toIcs } from '../lib/calendar.js';
 import { connectorFor, STATUS_TEXT } from '../connectors/registry.js';
 import { load, save, download, pickFile, copy, toast, registerSW, el } from '../shared/store.js';
 
 const KEY = 'creator-studio-v1';
-const state = load(KEY, { projectId: 'rideeasy', platform: 'tiktok', angle: 0, plan: [] });
+const state = load(KEY, { projectId: 'rideeasy', platform: 'tiktok', angle: 0, usesAi: false, plan: [] });
 const contentCache = new Map();
 let post = null;
 
@@ -45,9 +45,15 @@ async function render() {
   const project = projectById(state.projectId);
   const content = await contentFor(project);
   $('facts-status').textContent = content ? `Using ${content.stats?.length || 0} sourced facts, updated ${content.lastUpdated}` : 'Facts unavailable offline; using the project pitch';
-  post = buildPost({ project, content, platform: state.platform, angle: state.angle });
+  post = buildPost({ project, content, platform: state.platform, angle: state.angle, usesAi: !!state.usesAi });
 
   const p = PLATFORMS[state.platform];
+  $('uses-ai').checked = !!state.usesAi;
+  $('ai-how').hidden = !state.usesAi;
+  $('ai-how').textContent = state.usesAi ? `Before posting: ${AI_LABEL_HOW[state.platform] || 'turn on the platform’s AI label.'}` : '';
+  $('search-tip').textContent = p.kind === 'post'
+    ? `Search phrase: "${post.searchPhrase}" (it starts the caption).`
+    : `Search phrase: "${post.searchPhrase}". Show it on screen and say it early. Length: ${p.seconds}.`;
   $('title').value = post.title;
   counter($('title-count'), post.title.length, p.titleMax);
   $('script').replaceChildren(...post.script.map((s) => el('li', {}, el('b', {}, s.time || s.part), ' ', s.time ? `${s.part}: ` : '', s.say)));
@@ -92,6 +98,7 @@ function logPrompt() {
 $('title').addEventListener('input', (e) => counter($('title-count'), e.target.value.length, PLATFORMS[state.platform].titleMax));
 $('caption').addEventListener('input', (e) => counter($('caption-count'), e.target.value.length, PLATFORMS[state.platform].captionMax));
 $('another').addEventListener('click', () => { state.angle++; persist(); render(); });
+$('uses-ai').addEventListener('change', (e) => { state.usesAi = e.target.checked; persist(); render(); });
 $('copy-script').addEventListener('click', async () => toast((await copy(scriptAsText({ ...post, title: $('title').value }))) ? 'Script copied' : 'Copy blocked: select the text instead'));
 $('copy-caption').addEventListener('click', async () => toast((await copy($('caption').value)) ? 'Caption copied' : 'Copy blocked: select the text instead'));
 $('copy-link').addEventListener('click', async () => toast((await copy(post.link)) ? 'Tracked link copied' : post.link));

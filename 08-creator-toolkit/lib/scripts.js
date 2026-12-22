@@ -14,7 +14,7 @@ const HOOKS = [
   (st) => `Here's a number nobody talks about: ${st.value}.`,
 ];
 
-export function buildPost({ project, content, platform, angle = 0 }) {
+export function buildPost({ project, content, platform, angle = 0, usesAi = false }) {
   const p = PLATFORMS[platform];
   if (!p) throw new Error(`Unknown platform: ${platform}`);
   const stat = first(content?.stats, angle);
@@ -37,7 +37,7 @@ export function buildPost({ project, content, platform, angle = 0 }) {
       { time: '10–30 s', part: 'Show it', say: `So I built ${project.name}, ${project.pitch}. Watch.` },
       { time: '30–40 s', part: 'Call to action', say: plan ? `${plan.name}: ${plan.price}. Link in my bio to try it.` : 'Link in my bio to try it.' },
     ];
-    shots = ['Face to camera for the hook, number on screen in big text', 'Screen recording of the app or site doing its main job', `Caption on screen: "${source}"`, 'End card: your handle and "link in bio"'];
+    shots = [`On-screen text in the first 3 seconds: "${project.search}" (people search these words)`, 'Face to camera for the hook, number on screen in big text', 'Screen recording of the app or site doing its main job', `Caption on screen: "${source}"`, 'Burn in captions for the whole video (many people watch muted)', 'End card: your handle and "link in bio"'];
   } else if (p.kind === 'long') {
     script = [
       { time: '0:00', part: 'Hook', say: hook },
@@ -46,7 +46,7 @@ export function buildPost({ project, content, platform, angle = 0 }) {
       { time: '4:00', part: 'Demo', say: 'Use it start to finish, on a phone and a laptop' },
       { time: '6:00', part: 'What is next + ask', say: plan ? `Plans start at ${plan.price}. Tell me in the comments what to build next.` : 'Tell me in the comments what to build next.' },
     ];
-    shots = ['Talking head intro', 'Screen recording of code and the running app', 'B-roll of the real place it helps (bus stop, gym, rooftop, classroom)', 'Chapters added in the description'];
+    shots = [`Say "${project.search}" in the first 15 seconds and put it in the title`, 'Talking head intro', 'Screen recording of code and the running app', 'B-roll of the real place it helps (bus stop, gym, rooftop, classroom)', 'Chapters added in the description', 'Upload or check the captions file'];
   } else {
     script = [
       { part: 'Opening line', say: hook },
@@ -56,14 +56,21 @@ export function buildPost({ project, content, platform, angle = 0 }) {
     shots = ['One screenshot or a 10-second screen recording'];
   }
 
+  // Captions lead with the search phrase so social search and AI search can match it.
+  const lead = project.search ? `${project.search.charAt(0).toUpperCase()}${project.search.slice(1)}: ` : '';
+  const aiNote = usesAi ? 'Made with help from AI.' : '';
   const captionParts = p.kind === 'post'
-    ? [hook, `I'm building ${project.name}: ${project.pitch}.`, source, link]
-    : [hook, `${project.name}: ${project.pitch}.`, source, p.kind === 'long' ? `Try it: ${link}` : 'Link in bio.'];
+    ? [`${lead}${hook}`, `I'm building ${project.name}: ${project.pitch}.`, source, aiNote, link]
+    : [`${lead}${hook}`, `${project.name}: ${project.pitch}.`, source, aiNote, p.kind === 'long' ? `Try it: ${link}` : 'Link in bio.'];
   let caption = captionParts.filter(Boolean).join('\n\n');
   const tagLine = tags.join(' ');
   caption = fitCaption(caption, tagLine, p.captionMax);
 
-  return { platform, projectId: project.id, title, script, shots, caption, link, hashtags: tags, source };
+  if (p.kind !== 'post' && project.search && !title.toLowerCase().includes(project.search.toLowerCase())) {
+    const t = `${project.name}: ${project.search}`;
+    title = p.titleMax && t.length > p.titleMax ? title : t;
+  }
+  return { platform, projectId: project.id, title, script, shots, caption, link, hashtags: tags, source, searchPhrase: project.search || '', usesAi };
 }
 
 // Keep caption + hashtags inside the platform limit, trimming the body first.

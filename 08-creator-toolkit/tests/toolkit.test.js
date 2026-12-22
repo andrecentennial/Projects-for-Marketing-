@@ -88,3 +88,15 @@ test('UTM tagging and carry-over', () => {
   assert.match(carryUtm('?utm_source=tiktok&other=1', 'https://example.com/'), /utm_source=tiktok/);
   assert.doesNotMatch(carryUtm('?other=1', 'https://example.com/'), /other/);
 });
+
+test('captions lead with the search phrase; AI use adds a disclosure', () => {
+  const p = PROJECTS.find((x) => x.id === 'rideeasy');
+  const post = buildPost({ project: p, content: contentOf(p), platform: 'tiktok' });
+  assert.match(post.caption, /^Sudbury bus pass app: /);
+  assert.ok(post.shots[0].includes('Sudbury bus pass app'));
+  assert.doesNotMatch(post.caption, /Made with help from AI/);
+  const ai = buildPost({ project: p, content: contentOf(p), platform: 'tiktok', usesAi: true });
+  assert.match(ai.caption, /Made with help from AI/);
+  assert.match(buildPost({ project: p, content: contentOf(p), platform: 'shorts' }).title, /Sudbury bus pass app/);
+  for (const proj of PROJECTS) assert.ok(proj.search, `${proj.id} needs a search phrase`);
+});

@@ -78,7 +78,10 @@ async function askAi(question) {
       body: JSON.stringify({ question }),
     });
     const data = await res.json();
-    thinking.innerHTML = esc(data.reply || data.error || 'Sorry, I could not answer that.').replace(/\n/g, '<br>');
+    // AI answers are labelled as AI (EU AI Act Article 50; also just honest).
+    // Step-by-step solutions above come from the tested solver, not from AI.
+    const label = data.reply ? '<div class="ai-tag">AI hint · can make mistakes, so check it against the steps</div>' : '';
+    thinking.innerHTML = label + esc(data.reply || data.error || 'Sorry, I could not answer that.').replace(/\n/g, '<br>');
   } catch {
     thinking.innerHTML = "I can solve arithmetic like <code>12 ÷ (2 + 4)</code>, equations like <code>2x + 3 = 11</code> and percentages like <code>15% of 80</code>. For word problems, AI help needs the Mathbuddy server.";
   }

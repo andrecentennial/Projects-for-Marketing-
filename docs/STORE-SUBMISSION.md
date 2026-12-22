@@ -30,6 +30,9 @@ From each app folder (`01-sudbury-bus-pass` or `02-drecoszns-solar`):
 - Apple Pay needs a **Merchant ID** (`merchant.com.andreblake.rideeasy`) set up in your Apple Developer account and connected in Stripe.
 - Keep RideEasy on **TestFlight and closed testing** until a transit agency agrees to a pilot. It is independent of GOVA Transit, and selling real fares needs the agency's agreement.
 
+## Apple's age rating questions
+Apple's ratings are now 4+, 9+, 13+, 16+ and 18+, and App Store Connect asks new required questions about in-app controls, capabilities, medical or wellness topics and violent themes. Answer them under **App Information** for each app before the first upload. Both apps should rate **4+**: no user-generated content, no chat with strangers, no AI chatbot in either app.
+
 ## Before you press "Submit for review"
 
 - [ ] Privacy policy reviewed and its contact email filled in (`PRIVACY.md` and `website/privacy.html`)

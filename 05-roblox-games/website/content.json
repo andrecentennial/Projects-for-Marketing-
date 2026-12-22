@@ -82,5 +82,13 @@
       "asOf": "2025-09-05"
     }
   ],
-  "reviewEveryDays": 180
+  "reviewEveryDays": 180,
+  "seo": {
+    "name": "Bandit Breaker",
+    "description": "An anime Roblox RPG where combat takes skill, not grinding: read enemy tells, dodge, parry and beat Chief Razorfang. Free to play, never pay to win.",
+    "type": "VideoGame",
+    "category": "GameApplication",
+    "os": "Roblox",
+    "keywords": "Roblox anime RPG, bandit beater game, Roblox combat game, free Roblox RPG"
+  }
 }
