@@ -2,6 +2,11 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Bandit Breaker fix and Luau check — 2026-12-22
+
+- Fixed a syntax error in `Enemies.luau` (a line starting with `(` read as a call on the previous line), which would have stopped enemies loading in Roblox.
+- CI now compiles every Bandit Breaker script with the official Luau compiler on each push.
+
 ## Scroll scenes (native CSS) — 2026-12-22
 
 - One scroll-linked scene each on Drecoszns (the sun climbs and the panel charges), CourtCommand (safety cards lower one at a time, like curtains) and RideEasy (each "How it works" stop lights up).

@@ -107,3 +107,20 @@ jobs:
           docker run -d -p 3000:3000 --name mb mathbuddy
           for i in $(seq 1 20); do curl -fs localhost:3000/api/health && exit 0; sleep 1; done
           docker logs mb; exit 1
+
+  roblox:
+    name: Bandit Breaker scripts compile (Luau)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the official Luau compiler
+        run: |
+          curl -fsSL -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/latest/download/luau-ubuntu.zip
+          mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau
+      - name: Every script compiles
+        run: |
+          fail=0
+          for f in $(find 05-roblox-games/bandit-beater/src -name '*.luau' -o -name '*.lua'); do
+            /tmp/luau/luau-compile --null "$f" > /dev/null || { echo "::error file=$f::does not compile"; fail=1; }
+          done
+          exit $fail

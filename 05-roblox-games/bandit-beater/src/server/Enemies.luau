@@ -75,7 +75,8 @@ function Enemies.makeChief(): Model
 		return m
 	end
 	local chief = build("Chief", 2.2, Color3.fromRGB(70, 50, 45), Color3.fromRGB(255, 202, 58))
-	(chief:FindFirstChildOfClass("Humanoid") :: Humanoid).WalkSpeed = 11
+	local chiefHumanoid = chief:FindFirstChildOfClass("Humanoid") :: Humanoid
+	chiefHumanoid.WalkSpeed = 11
 	return chief
 end
 
