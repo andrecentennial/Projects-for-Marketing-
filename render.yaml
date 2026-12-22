@@ -5,6 +5,7 @@ services:
   - type: web
     name: rideeasy-api
     runtime: docker
+    autoDeployTrigger: checksPass   # redeploy on push, only after GitHub tests pass
     rootDir: 01-sudbury-bus-pass/server
     plan: free
     healthCheckPath: /api/health
@@ -22,6 +23,7 @@ services:
   - type: web
     name: mathbuddy
     runtime: docker
+    autoDeployTrigger: checksPass   # redeploy on push, only after GitHub tests pass
     rootDir: 06-math-tutor-chatbot
     plan: free
     healthCheckPath: /api/health
