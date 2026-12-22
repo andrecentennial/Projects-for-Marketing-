@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { estimate } from '../src/lib/solar.js';
+import { estimate, batteryFor, layout, checkInput } from '../src/lib/solar.js';
 
 test('Kingston home using 300 kWh/month needs a small system that pays back fast', () => {
   const r = estimate({ regionId: 'JM-Kingston', monthlyKwh: 300 });
@@ -34,4 +34,42 @@ test('Half offset gives roughly half the panels', () => {
 test('Rejects bad input', () => {
   assert.throws(() => estimate({ regionId: 'Mars', monthlyKwh: 100 }), /Unknown region/);
   assert.throws(() => estimate({ regionId: 'CA-Toronto', monthlyKwh: 0 }), /greater than 0/);
+});
+
+test('Panel tilt follows latitude: shallow in Jamaica, steep in Canada', () => {
+  assert.equal(estimate({ regionId: 'JM-Kingston', monthlyKwh: 300 }).tiltDegrees, 18);
+  assert.equal(estimate({ regionId: 'CA-Sudbury', monthlyKwh: 800 }).tiltDegrees, 47);
+});
+
+test('Roof space and inverter size scale with the system', () => {
+  // 6 panels × 2.0 m² × 1.4 = 16.8 m² ≈ 17 m², about 180 sq ft; 2.58 kW → 3 kW inverter
+  const l = layout({ panels: 6, systemKw: 2.58, latitude: 18 });
+  assert.equal(l.roofAreaM2, 17);
+  assert.equal(l.roofAreaSqFt, 180);
+  assert.equal(l.inverterKw, 3);
+  assert.equal(layout({ panels: 1, systemKw: 0.43 }).inverterKw, 1);
+});
+
+test('Battery covers essential loads overnight', () => {
+  // 0.5 kW × 12 h = 6 kWh ÷ (0.9 × 0.92) = 7.25 kWh → two 5 kWh modules
+  const b = batteryFor({ essentialKw: 0.5, hours: 12 });
+  assert.equal(b.neededKwh, 7.2);
+  assert.equal(b.modules, 2);
+  assert.equal(b.totalKwh, 10);
+  assert.equal(batteryFor({ essentialKw: 0, hours: 12 }), null);
+});
+
+test('Same 5 kW system makes much more power in Kingston than in Sudbury', () => {
+  const jm = estimate({ regionId: 'JM-Kingston', monthlyKwh: 600 });
+  const ca = estimate({ regionId: 'CA-Sudbury', monthlyKwh: 600 });
+  assert.ok(jm.dailyProductionKwh / jm.systemKw > 1.4 * (ca.dailyProductionKwh / ca.systemKw));
+});
+
+test('Input checks catch common mistakes in plain words', () => {
+  assert.match(checkInput({ regionId: 'CA-Toronto', monthlyKwh: '' }).errors[0], /monthly usage/);
+  assert.match(checkInput({ regionId: 'CA-Toronto', monthlyKwh: 'abc' }).errors[0], /number above 0/);
+  assert.match(checkInput({ regionId: 'JM-Kingston', monthlyKwh: 10 }).warnings[0], /daily/);
+  assert.match(checkInput({ regionId: 'CA-Toronto', monthlyKwh: 9000 }).warnings[0], /year/);
+  assert.match(checkInput({ regionId: 'CA-Toronto', monthlyKwh: 700, rate: 16 }).warnings[0], /cents/);
+  assert.deepEqual(checkInput({ regionId: 'CA-Toronto', monthlyKwh: 700, rate: 0.17 }), { errors: [], warnings: [] });
 });

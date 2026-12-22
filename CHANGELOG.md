@@ -2,6 +2,11 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## 2026-12-22: Drecoszns sizing and input checks
+
+- The calculator now also gives roof space, panel tilt (about the site's latitude, facing south), inverter size, average daily power, and battery backup for chosen essential loads and outage length. Rules adapted from an installer's selection chart and corrected for Jamaica and Canada (that chart assumed India's 4 sun hours and 28° tilt).
+- Plain-language input checks: empty or non-numeric usage, daily use typed as monthly, yearly use typed as monthly, rates typed in cents, and rates far from typical. Same checks in the app and on the website. 13 tests.
+
 ## 2026-12-21: deploy-ready
 
 - RideEasy API and Mathbuddy have Dockerfiles, `/api/health` checks and a Render blueprint (`render.yaml`). GitHub now builds both images on every push. Guide: `docs/DEPLOY.md`.

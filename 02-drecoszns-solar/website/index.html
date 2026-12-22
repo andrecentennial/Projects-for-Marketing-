@@ -101,6 +101,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 
 <style>
 #calc{padding:70px 0}
+#msgs .err{color:#b00020;font-weight:700;margin:6px 0}
+#msgs .warn{color:#7a4b00;margin:6px 0}
+#calc select{width:100%}
 #calc h2,#sun h2{font-size:clamp(32px,4.5vw,48px);font-weight:800;margin-bottom:10px}
 .lead{color:var(--muted);max-width:60ch;margin:0 0 28px}
 .cgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px}
@@ -133,6 +136,16 @@ select,input{font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-r
       <label>City <select id="region"></select></label>
       <label>Monthly usage (kWh) <input id="kwh" type="number" inputmode="numeric" min="1" value="300"></label>
       <label>Your rate per kWh <small id="ratehint">optional, from your bill</small><input id="rate" type="number" inputmode="decimal" step="0.01" min="0"></label>
+      <label>Battery backup for <select id="ess">
+        <option value="0.5">fridge, lights, fans, Wi-Fi (0.5 kW)</option>
+        <option value="1">+ TV and a few outlets (1 kW)</option>
+        <option value="2">+ well pump or one AC (2 kW)</option>
+      </select></label>
+      <label>during an outage of <select id="hrs">
+        <option value="4">4 hours</option><option value="8">8 hours</option>
+        <option value="12" selected>12 hours</option><option value="24">24 hours</option>
+      </select></label>
+      <div id="msgs" role="status" aria-live="polite"></div>
     </form>
     <div class="out" aria-live="polite">
       <div><div class="big" id="panels">–</div><div class="sub" id="kw"></div></div>
@@ -141,8 +154,12 @@ select,input{font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-r
         <div><b id="pay">–</b><span>to pay for itself</span></div>
         <div><b id="cost">–</b><span>estimated system cost</span></div>
         <div><b id="co2">–</b><span>CO₂ avoided per year</span></div>
+        <div><b id="roof">–</b><span>roof space</span></div>
+        <div><b id="tilt">–</b><span>panel tilt, facing south</span></div>
+        <div><b id="inv">–</b><span>inverter size</span></div>
+        <div><b id="bat">–</b><span id="batsub">battery backup</span></div>
       </div>
-      <p class="fine">Estimates from average sun hours, typical installed cost and default rates. Get quotes from certified installers before buying.</p>
+      <p class="fine">Estimates from average sun hours, typical installed cost and default rates. Batteries are sized for lithium (LFP), are not included in the system cost, and only power a home in an outage with a backup panel. Get quotes from certified installers before buying.</p>
     </div>
   </div>
 </div></section>
@@ -193,7 +210,7 @@ footer{padding:36px 0;color:var(--muted);font-size:14px}
 
 <script type="module">
 import { REGIONS } from '../src/lib/regions.js';
-import { estimate } from '../src/lib/solar.js';
+import { estimate, checkInput } from '../src/lib/solar.js';
 {
   const $ = (id) => document.getElementById(id);
   let country = 'JM';
@@ -206,18 +223,28 @@ import { estimate } from '../src/lib/solar.js';
   const render = () => {
     const r0 = REGIONS[$('region').value];
     $('ratehint').textContent = `optional, default ${r0.currency} ${r0.ratePerKwh}`;
+    const chk = checkInput({ regionId: $('region').value, monthlyKwh: $('kwh').value, rate: $('rate').value });
+    $('msgs').innerHTML = [...chk.errors.map((m) => `<p class="err">${m}</p>`), ...chk.warnings.map((m) => `<p class="warn">⚠ ${m}</p>`)].join('');
     try {
+      if (chk.errors.length) throw new Error(chk.errors[0]);
       const rate = Number($('rate').value);
-      const r = estimate({ regionId: $('region').value, monthlyKwh: Number($('kwh').value), overrides: rate > 0 ? { ratePerKwh: rate } : {} });
+      const r = estimate({ regionId: $('region').value, monthlyKwh: Number($('kwh').value), overrides: rate > 0 ? { ratePerKwh: rate } : {},
+        backup: { essentialKw: Number($('ess').value), hours: Number($('hrs').value) } });
       $('panels').textContent = `${r.panels} panels`;
       $('kw').textContent = `${r.systemKw} kW system · covers ${r.billCoveredPercent}% of your use`;
       $('save').textContent = fmt(r.annualSavings, r.currency);
       $('pay').textContent = r.paybackYears ? `${r.paybackYears} yrs` : '–';
       $('cost').textContent = fmt(r.systemCost, r.currency);
       $('co2').textContent = `${r.co2AvoidedKgPerYear.toLocaleString()} kg`;
+      $('roof').textContent = `${r.roofAreaSqFt} sq ft`;
+      $('tilt').textContent = `${r.tiltDegrees}°`;
+      $('inv').textContent = `${r.inverterKw} kW`;
+      $('bat').textContent = r.battery ? `${r.battery.totalKwh} kWh` : '–';
+      $('batsub').textContent = r.battery ? `battery: ${r.battery.modules} × ${r.battery.moduleKwh} kWh for ${r.battery.hours} h` : 'battery backup';
     } catch {
       $('panels').textContent = 'Enter your kWh';
       $('kw').textContent = '';
+      for (const id of ['save', 'pay', 'cost', 'co2', 'roof', 'tilt', 'inv', 'bat']) $(id).textContent = '–';
     }
   };
   const setCountry = (c) => {
