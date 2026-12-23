@@ -107,7 +107,7 @@ def solar():
                  tr(p=(cx, cy), s=anim([(0, [92, 92]), (45, [108, 108]), (OP, [92, 92])])))
     sun = layer(0, 'sun', [group('sun', [ellipse(0, 0, 112), fill(sun_c)])],
                 tr(p=(cx, cy), s=anim([(0, [100, 100]), (45, [105, 105]), (OP, [100, 100])])))
-    hill = layer(0, 'hill', [group('hill', [ellipse(200, 420, 560, 300), fill(hill_c)])])
+    hill = layer(0, 'hill', [group('hill', [ellipse(200, 335, 380, 120), fill(hill_c)])])
     panels = []
     for i, x in enumerate((112, 200, 288)):
         d = i * 10  # stagger so they ripple
