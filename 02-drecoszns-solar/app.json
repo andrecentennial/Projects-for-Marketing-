@@ -3,7 +3,7 @@
     "name": "Drecoszns",
     "slug": "drecoszns",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "com.andreblake.drecoszns",

@@ -116,6 +116,7 @@ async function askAi(question) {
   const thinking = bubble('bot', '…');
   try {
     const res = await fetch('/api/ask', {
+      signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question }),
@@ -139,7 +140,7 @@ function handle(text) {
     showSolution(r);
   } catch (e) {
     if (e instanceof MathError) bubble('bot', `<span class="error">Hmm — ${esc(e.message)}</span>`);
-    else throw e;
+    else bubble('bot', '<span class="error">Sorry, something went wrong with that one. Try writing it a different way.</span>');
   }
 }
 

@@ -178,3 +178,79 @@ test('every fare type the app offers is accepted', async () => {
   const r = await call('/api/register', { method: 'POST', body: { name: 'C Rider', email: 'concession@example.com', fareType: 'Concession' } });
   assert.equal(r.body.fareType, 'Concession (pending verification)');
 });
+
+
+// The break-case tests below each get a fresh server, so the sign-up rate limit
+// (10 a minute per address) from earlier tests doesn't get in the way.
+async function fresh(opts = {}) {
+  const fdb = fakeDb(); await ensureIndexes(fdb);
+  const srv = createApp({ db: fdb, adminToken: ADMIN, ...opts }).listen(0);
+  const b = `http://127.0.0.1:${srv.address().port}`;
+  const c = async (path, { token, method = 'GET', body } = {}) => {
+    const r = await fetch(b + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    return { status: r.status, body: await r.json().catch(() => null) };
+  };
+  return { db: fdb, call: c, close: () => srv.close() };
+}
+
+test('charged twice: the same purchase key twice (double tap, retry after a dropped connection) gives one pass', async () => {
+  const { call, close } = await fresh();
+  after(close);
+  const r = await call('/api/register', { method: 'POST', body: { name: 'Double Tap', email: 'double@example.com' } });
+  const token = r.body.token;
+  const buy = () => call('/api/demo-purchase', { token, method: 'POST', body: { productId: 'day', purchaseKey: 'tap-1234567890ab' } });
+  const [a, b] = await Promise.all([buy(), buy()]);
+  await buy(); // and a late retry
+  assert.equal(a.status, 200); assert.equal(b.status, 200);
+  assert.equal((await call('/api/passes', { token })).body.length, 1);
+  // a new purchase (new key) is a second pass, as it should be
+  await call('/api/demo-purchase', { token, method: 'POST', body: { productId: 'day', purchaseKey: 'tap-second-purchase' } });
+  assert.equal((await call('/api/passes', { token })).body.length, 2);
+});
+
+test('charged twice: the same key always asks Stripe for the same payment', async () => {
+  const seen = [];
+  const fakeStripe = {
+    customers: { create: async () => ({ id: 'cus_1' }) },
+    ephemeralKeys: { create: async () => ({ secret: 'ek' }) },
+    paymentIntents: { create: async (params, opts) => { seen.push(opts?.idempotencyKey); return { client_secret: `pi_${seen.length}` }; } },
+    webhooks: { constructEvent: () => { throw new Error('x'); } },
+  };
+  const db2 = fakeDb(); await ensureIndexes(db2);
+  const srv = createApp({ db: db2, stripe: fakeStripe, webhookSecret: 'whsec_test', adminToken: ADMIN }).listen(0);
+  const b2 = `http://127.0.0.1:${srv.address().port}`;
+  const c2 = async (path, opts = {}) => { const r = await fetch(b2 + path, { method: opts.method || 'GET', headers: { 'Content-Type': 'application/json', ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined }); return r.json(); };
+  const { token } = await c2('/api/register', { method: 'POST', body: { name: 'Pay Er', email: 'pay@example.com' } });
+  for (let i = 0; i < 2; i++) await c2('/api/payment-sheet', { token, method: 'POST', body: { productId: 'day', purchaseKey: 'same-key-12345678' } });
+  srv.close();
+  assert.equal(seen.length, 2);
+  assert.ok(seen[0] && seen[0] === seen[1], 'both calls carry the same idempotency key');
+});
+
+test('script in name and long names: stored as plain, cleaned text, at most 80 characters', async () => {
+  const { call, db, close } = await fresh();
+  after(close);
+  const evil = '<script>alert(1)</script>Ann\u202Eevil\u0000 ' + 'x'.repeat(300);
+  const r = await call('/api/register', { method: 'POST', body: { name: evil, email: 'evil@example.com' } });
+  assert.equal(r.status, 200);
+  const stored = await db.collection('riders').findOne({ email: 'evil@example.com' });
+  assert.ok(!/[<>\u202E\u0000]/.test(stored.name), stored.name);
+  assert.ok(stored.name.length <= 80);
+  // a "name" with no letters at all is refused
+  assert.equal((await call('/api/register', { method: 'POST', body: { name: '<<<>>>', email: 'none@example.com' } })).status, 400);
+  // accents and non-Latin names are kept
+  const intl = await call('/api/register', { method: 'POST', body: { name: 'Zoë Ñúñez 李', email: 'intl@example.com' } });
+  assert.equal(intl.body.name, 'Zoë Ñúñez 李');
+});
+
+test('save is lost: a signed-in rider can get a new recovery code; the old one stops working', async () => {
+  const { call, close } = await fresh();
+  after(close);
+  const r = await call('/api/register', { method: 'POST', body: { name: 'Lost Code', email: 'lost@example.com' } });
+  const newCode = await call('/api/recovery-code', { token: r.body.token, method: 'POST' });
+  assert.equal(newCode.status, 200);
+  assert.notEqual(newCode.body.recoveryCode, r.body.recoveryCode);
+  assert.equal((await call('/api/restore', { method: 'POST', body: { email: 'lost@example.com', recoveryCode: r.body.recoveryCode } })).status, 401);
+  assert.equal((await call('/api/restore', { method: 'POST', body: { email: 'lost@example.com', recoveryCode: newCode.body.recoveryCode } })).status, 200);
+  assert.equal((await call('/api/recovery-code', { method: 'POST' })).status, 401);
+});

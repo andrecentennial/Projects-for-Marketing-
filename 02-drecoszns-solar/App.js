@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ScrollView, View, Text, TextInput, StyleSheet, Linking } from 'react-native';
 import Tap from './src/components/Tap';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { REGIONS } from './src/lib/regions.js';
-import { estimate, addOnValue, checkInput, batteryFor, SHADE, FACING, USAGE, WIND_TURBINES, WIND_SITES } from './src/lib/solar.js';
+import { restoreSettings, SETTINGS_KEY } from './src/lib/settings.js';
+import { estimate, addOnValue, checkInput, readNumber, batteryFor, SHADE, FACING, USAGE, WIND_TURBINES, WIND_SITES } from './src/lib/solar.js';
 import WhyThisMatters from './src/components/WhyThisMatters';
 import { SpringPressable, TickerText, Appear } from './src/components/Motion';
 import { startMonitoring, withMonitoring } from './src/lib/monitoring';
@@ -39,14 +41,32 @@ function App() {
   const [wind, setWind] = useState('none');
   const [windSite, setWindSite] = useState('open');
 
+  // Save is lost / back wipes it: bring back what was typed last time, then keep saving.
+  const loaded = useRef(false);
+  useEffect(() => {
+    AsyncStorage.getItem(SETTINGS_KEY).then((raw) => {
+      const v = restoreSettings(raw);
+      setCountry(v.country); setRegionId(v.regionId); setMonthlyKwh(v.monthlyKwh); setRate(v.rate);
+      setShade(v.shade); setFacing(v.facing); setUsage(v.usage); setNightBattery(v.nightBattery);
+      setWind(v.wind); setWindSite(v.windSite); setEssentialKw(v.essentialKw); setHours(v.hours);
+    }).catch(() => {}).finally(() => { loaded.current = true; });
+  }, []);
+  useEffect(() => {
+    if (!loaded.current) return;
+    const timer = setTimeout(() => {
+      AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify({ country, regionId, monthlyKwh, rate, shade, facing, usage, nightBattery, wind, windSite, essentialKw, hours })).catch(() => {});
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [country, regionId, monthlyKwh, rate, shade, facing, usage, nightBattery, wind, windSite, essentialKw, hours]);
+
   const regions = Object.entries(REGIONS).filter(([, r]) => r.country === country);
 
   const check = useMemo(() => checkInput({ regionId, monthlyKwh, rate }), [regionId, monthlyKwh, rate]);
   const result = useMemo(() => {
     if (check.errors.length) return null;
     try {
-      const overrides = Number(rate) > 0 ? { ratePerKwh: Number(rate) } : {};
-      const input = { regionId, monthlyKwh: Number(monthlyKwh), overrides, backup: { essentialKw, hours }, shade, facing, usage, windSite };
+      const overrides = readNumber(rate) > 0 ? { ratePerKwh: readNumber(rate) } : {};
+      const input = { regionId, monthlyKwh: readNumber(monthlyKwh), overrides, backup: { essentialKw, hours }, shade, facing, usage, windSite };
       return { ...estimate({ ...input, nightBattery, wind }), addOns: addOnValue({ ...input, wind }) };
     } catch {
       return null;
@@ -83,10 +103,10 @@ function App() {
           </View>
 
           <Text style={s.label}>Monthly usage (kWh — it's on your bill)</Text>
-          <TextInput style={s.input} keyboardType="numeric" value={monthlyKwh} onChangeText={setMonthlyKwh} />
+          <TextInput style={s.input} keyboardType="numeric" value={monthlyKwh} onChangeText={setMonthlyKwh} maxLength={12} accessibilityLabel="Monthly usage in kWh" />
 
           <Text style={s.label}>Your rate per kWh ({REGIONS[regionId].currency}) — optional</Text>
-          <TextInput style={s.input} keyboardType="decimal-pad" value={rate} onChangeText={setRate}
+          <TextInput style={s.input} keyboardType="decimal-pad" value={rate} onChangeText={setRate} maxLength={12} accessibilityLabel="Your rate per kWh"
             placeholder={`default ${REGIONS[regionId].ratePerKwh}`} />
 
           <Text style={s.label}>Shade on the roof</Text>
@@ -155,7 +175,7 @@ function App() {
 
           {result && (
             <Appear><View style={[s.card, s.deepCard]}>
-              <TickerText style={[s.big, { color: C.sun }]}>{`${result.panels} panels · ${result.systemKw} kW`}</TickerText>
+              <TickerText style={[s.big, { color: C.sun }]} maxFontSizeMultiplier={1.6}>{`${result.panels} panels · ${result.systemKw} kW`}</TickerText>
               {result.wind && <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>+ {result.wind.label}, about {result.wind.annualKwh.toLocaleString()} kWh a year</Text>}
               {result.nightBattery && <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>+ {result.nightBattery.totalKwh} kWh battery for nights</Text>}
               <Line dark k="Covers your bill" v={`${result.billCoveredPercent}%`} />
@@ -237,7 +257,7 @@ function App() {
           </View>
           {battery && (
             <View style={s.card}>
-              <TickerText style={s.big}>{`${battery.modules} × ${battery.moduleKwh} kWh battery`}</TickerText>
+              <TickerText style={s.big} maxFontSizeMultiplier={1.6}>{`${battery.modules} × ${battery.moduleKwh} kWh battery`}</TickerText>
               <Line k="Energy needed" v={`${battery.neededKwh} kWh`} />
               <Line k="Runs" v={`${battery.essentialKw} kW for ${battery.hours} hours`} />
               <Text style={[s.muted, { marginTop: 8 }]}>

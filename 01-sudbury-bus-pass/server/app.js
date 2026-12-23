@@ -28,6 +28,17 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const toId = (s) => (ObjectId.isValid(s) && String(new ObjectId(s)) === s ? new ObjectId(s) : null);
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
+// Names are shown on passes and to agency staff. Strip anything that isn't text: control
+// characters, invisible direction overrides (used to disguise text), and < > so a name can
+// never be read as markup anywhere it ends up. Collapse runs of spaces.
+export const cleanName = (v) => str(typeof v === 'string' ? v.normalize('NFC') : v, 200)
+  .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069<>]/g, '')
+  .replace(/\s+/g, ' ').trim().slice(0, 80);
+
+// A purchase key comes from the phone, once per purchase attempt. The same key always means
+// the same purchase, so a double tap or a retry after a dropped connection can't charge twice.
+const purchaseKey = (v) => (typeof v === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(v) ? v : null);
+
 // Recovery code: shown once at sign-up, so a rider with a lost or dead phone can get
 // their passes back on a new one. 12 characters from an alphabet without look-alikes
 // (no 0/O, 1/I/L), grouped for reading aloud: "K7PM-2XQF-9WRT". Only its hash is stored.
@@ -47,6 +58,7 @@ export async function ensureIndexes(db) {
     ['riders', { email: 1 }, { unique: true, name: 'email_unique' }],
     ['passes', { riderId: 1, createdAt: -1 }, { name: 'riderId_createdAt' }],
     ['passes', { paymentIntentId: 1 }, { unique: true, sparse: true, name: 'paymentIntentId_unique' }],
+    ['passes', { purchaseKey: 1 }, { unique: true, sparse: true, name: 'purchaseKey_unique' }],
     ['notices', { active: 1, startsAt: -1 }, { name: 'active_startsAt' }],
   ];
   for (const [coll, keys, opts] of want) {
@@ -113,7 +125,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     next();
   });
 
-  const grantPass = async ({ riderId, product, paymentIntentId }) => {
+  const grantPass = async ({ riderId, product, paymentIntentId, key }) => {
     const doc = {
       riderId,
       productId: product._id,
@@ -125,6 +137,9 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     if (paymentIntentId) {
       // upsert on paymentIntentId, so a retried webhook never creates a second pass
       await passes.updateOne({ paymentIntentId }, { $setOnInsert: { ...doc, paymentIntentId } }, { upsert: true });
+    } else if (key) {
+      // same purchase key = same purchase: a second tap finds the pass already there
+      await passes.updateOne({ purchaseKey: key, riderId }, { $setOnInsert: { ...doc, demo: true, purchaseKey: key } }, { upsert: true });
     } else {
       await passes.insertOne({ ...doc, demo: true });
     }
@@ -168,10 +183,10 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   }
 
   app.post('/api/register', limiter({ windowMs: 60_000, max: 10 }), async (req, res) => {
-    const name = str(req.body?.name, 80);
+    const name = cleanName(req.body?.name);
     const email = str(req.body?.email, 200).toLowerCase();
     const fareType = ['Adult', 'Student', 'Senior', 'Concession'].includes(req.body?.fareType) ? req.body.fareType : 'Adult';
-    if (!name || !EMAIL.test(email)) return res.status(400).json({ error: 'Name and a valid email are required' });
+    if (!name || !/\p{L}/u.test(name) || !EMAIL.test(email)) return res.status(400).json({ error: 'Name and a valid email are required' });
     if (await riders.findOne({ email })) return res.status(409).json({ error: 'Email already registered' });
 
     const customer = stripe ? await stripe.customers.create({ name, email }) : null;
@@ -219,6 +234,14 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     res.json({ deleted: true });
   });
 
+  // Lost the recovery code (app closed before it was saved)? Signed-in riders get a new one;
+  // the old one stops working.
+  app.post('/api/recovery-code', auth, limiter({ windowMs: 60_000, max: 5 }), async (req, res) => {
+    const recoveryCode = newRecoveryCode();
+    await riders.updateOne({ _id: req.rider._id }, { $set: { recoveryHash: sha256(normalizeCode(recoveryCode)) } });
+    res.json({ recoveryCode });
+  });
+
   app.get('/api/products', async (req, res) => {
     const list = await products.find({ active: true }).sort({ sort: 1 }).toArray();
     res.json({ demo: demoMode, products: list.map(({ _id, name, priceCents }) => ({ id: _id, name, priceCents })) });
@@ -243,6 +266,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     if (demoMode) return res.json({ demo: true });
 
     const ephemeralKey = await stripe.ephemeralKeys.create({ customer: req.rider.stripeCustomerId }, { apiVersion: '2024-06-20' });
+    const key = purchaseKey(req.body?.purchaseKey);
     const paymentIntent = await stripe.paymentIntents.create({
       amount: product.priceCents, // price decided by the server, never by the phone
       currency: 'cad',
@@ -250,7 +274,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       setup_future_usage: 'off_session', // saves the card, so the rider enters it only once
       automatic_payment_methods: { enabled: true },
       metadata: { riderId: String(req.rider._id), productId: product._id },
-    });
+    }, key ? { idempotencyKey: `pi-${req.rider._id}-${key}` } : undefined); // a retry returns the same payment, never a second one
     res.json({ paymentIntent: paymentIntent.client_secret, ephemeralKey: ephemeralKey.secret, customer: req.rider.stripeCustomerId });
   });
 
@@ -259,7 +283,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     if (!demoMode) return res.status(404).json({ error: 'Not available' });
     const product = await products.findOne({ _id: str(req.body?.productId, 40), active: true });
     if (!product) return res.status(400).json({ error: 'Unknown product' });
-    await grantPass({ riderId: req.rider._id, product });
+    await grantPass({ riderId: req.rider._id, product, key: purchaseKey(req.body?.purchaseKey) });
     res.json({ paid: true, demo: true });
   });
 

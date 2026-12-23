@@ -69,7 +69,8 @@ async function readJson(req) {
     body += chunk;
     if (body.length > 10_000) throw Object.assign(new Error('too big'), { status: 413 });
   }
-  return JSON.parse(body || '{}');
+  const data = JSON.parse(body || '{}');
+  return data && typeof data === 'object' && !Array.isArray(data) ? data : {}; // "null", "[1]" or "5" count as empty
 }
 
 const TUTOR_PROMPT = `You are Mathbuddy, a patient math tutor for high-school students (grades 9-12, Ontario curriculum).
@@ -81,7 +82,10 @@ const TUTOR_PROMPT = `You are Mathbuddy, a patient math tutor for high-school st
 
 async function askClaude(question) {
   if (!process.env.ANTHROPIC_API_KEY) return { error: 'AI help is off. Add ANTHROPIC_API_KEY to .env to turn it on.' };
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  let res;
+  try {
+  res = await fetch('https://api.anthropic.com/v1/messages', {
+    signal: AbortSignal.timeout(25_000), // a slow AI service can't hang the student's request
     method: 'POST',
     headers: {
       'content-type': 'application/json',
@@ -95,8 +99,12 @@ async function askClaude(question) {
       messages: [{ role: 'user', content: question.slice(0, 1000) }],
     }),
   });
+  } catch {
+    return { error: 'AI help is slow or unreachable right now. Arithmetic, equations and percentages still work; try the hint again in a minute.' };
+  }
   if (!res.ok) return { error: `AI service error (${res.status})` };
-  const data = await res.json();
+  const data = await res.json().catch(() => null);
+  if (!data) return { error: 'AI help sent back something unreadable. Try again in a minute.' };
   return { reply: data.content?.map((c) => c.text ?? '').join('') };
 }
 

@@ -7,10 +7,11 @@ import { api } from './api';
  * - Server sets `setup_future_usage`, so the card is saved to the rider's Stripe customer.
  * - Every purchase after that: saved card is pre-selected → one tap + Face ID.
  */
-export async function buyPass(token, productId) {
-  const sheet = await api.paymentSheet(token, productId);
+// purchaseKey: one per purchase attempt. Sent twice (double tap, retry), it's still one purchase.
+export async function buyPass(token, productId, purchaseKey) {
+  const sheet = await api.paymentSheet(token, productId, purchaseKey);
   // Demo mode (server has no Stripe key yet): the server adds the pass with no payment.
-  if (sheet.demo) return api.demoPurchase(token, productId);
+  if (sheet.demo) return api.demoPurchase(token, productId, purchaseKey);
   const { paymentIntent, ephemeralKey, customer } = sheet;
 
   const init = await initPaymentSheet({

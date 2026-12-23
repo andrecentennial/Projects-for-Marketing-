@@ -112,4 +112,17 @@ export const FR = {
   'No rides left': 'Aucun passage restant',
   'Pass expired': 'Laissez-passer expiré',
   'Network request failed': 'Pas de connexion réseau',
+  // Break-proofing: lost codes, other phones, bad clocks, bad connections
+  'Your new recovery code': 'Votre nouveau code de récupération',
+  'Your old code no longer works. Save this one somewhere safe.': 'Votre ancien code ne fonctionne plus. Conservez celui-ci en lieu sûr.',
+  'Could not make a new code': 'Impossible de créer un nouveau code',
+  'Get a new recovery code': 'Obtenir un nouveau code de récupération',
+  'No connection. You have not been charged twice: try again when you have signal.': "Aucune connexion. Vous n'avez pas été facturé deux fois : réessayez quand vous aurez du réseau.",
+  'Have you saved your recovery code?': 'Avez-vous conservé votre code de récupération?',
+  'You need it to get your passes back if you lose this phone.': 'Il vous servira à récupérer vos laissez-passer si vous perdez ce téléphone.',
+  'Signed out': 'Déconnecté',
+  'Your account was opened on another phone, so this one was signed out. Use your email and recovery code to move it back.': 'Votre compte a été ouvert sur un autre téléphone, alors celui-ci a été déconnecté. Utilisez votre courriel et votre code de récupération pour le ramener.',
+  "Your phone's clock looks wrong": "L'horloge de votre téléphone semble incorrecte",
+  'Set the date and time to automatic, then try again.': "Réglez la date et l'heure en mode automatique, puis réessayez.",
+  'Your saved passes are more than 3 days old. Connect once to refresh them.': 'Vos laissez-passer enregistrés datent de plus de 3 jours. Connectez-vous une fois pour les mettre à jour.',
 };

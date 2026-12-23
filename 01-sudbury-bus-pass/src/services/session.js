@@ -8,9 +8,19 @@ export async function saveSession(session) {
   await SecureStore.setItemAsync(KEY, JSON.stringify(session));
 }
 
+// Corrupt or unreadable saved data counts as "nothing saved", never a crash at launch.
+const readJson = async (key) => {
+  try {
+    const raw = await SecureStore.getItemAsync(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
 export async function getSession() {
-  const raw = await SecureStore.getItemAsync(KEY);
-  return raw ? JSON.parse(raw) : null;
+  const s = await readJson(KEY);
+  return s && typeof s.token === 'string' ? s : null;
 }
 
 export async function clearSession() {
@@ -27,10 +37,23 @@ export async function savePasses(passes) {
 }
 
 export async function getSavedPasses() {
-  const raw = await SecureStore.getItemAsync(PASSES_KEY);
-  return raw ? JSON.parse(raw) : null;
+  const saved = await readJson(PASSES_KEY);
+  return saved && Array.isArray(saved.passes) && Number.isFinite(saved.savedAt) ? saved : null;
 }
 
 export async function clearSavedPasses() {
   await SecureStore.deleteItemAsync(PASSES_KEY);
+}
+
+// Save is lost: the recovery code is shown once. Keep it (in the keychain) until the rider
+// confirms they've saved it, so closing the app, a crash or the back button can't lose it.
+const CODE_KEY = 'rideeasy.pendingCode.v1';
+export async function savePendingCode(code) {
+  await SecureStore.setItemAsync(CODE_KEY, code);
+}
+export async function getPendingCode() {
+  try { return (await SecureStore.getItemAsync(CODE_KEY)) || null; } catch { return null; }
+}
+export async function clearPendingCode() {
+  await SecureStore.deleteItemAsync(CODE_KEY).catch(() => {});
 }

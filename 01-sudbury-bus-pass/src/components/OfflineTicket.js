@@ -38,9 +38,9 @@ export default function OfflineTicket({ pass, riderName }) {
       <View style={[styles.band, { backgroundColor: colour }]}>
         <Animated.View style={[styles.stripe, { transform: [{ translateX: shift }] }]} />
       </View>
-      <Text style={styles.name}>{t(pass.name)}</Text>
-      <Text style={styles.rider}>{riderName}</Text>
-      <Text style={styles.clock}>{clock(now)}</Text>
+      <Text style={styles.name} numberOfLines={2} maxFontSizeMultiplier={1.5}>{t(pass.name)}</Text>
+      <Text style={styles.rider} numberOfLines={2} ellipsizeMode="tail" maxFontSizeMultiplier={1.5}>{riderName}</Text>
+      <Text style={styles.clock} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.4}>{clock(now)}</Text>
       <Text style={[type.small, { color: '#333' }]}>
         {valid ? t('Valid until {date}', { date: day(pass.validUntil) }) : t('This pass has expired')}
       </Text>

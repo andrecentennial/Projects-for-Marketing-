@@ -150,3 +150,30 @@ test('Unknown usage or wind options are rejected', async () => {
   assert.throws(() => estimate({ regionId: 'JM-Kingston', monthlyKwh: 300, usage: 'sometimes' }), /usage/);
   assert.throws(() => estimate({ regionId: 'JM-Kingston', monthlyKwh: 300, wind: 'huge' }), /wind/);
 });
+
+test('numbers are read the way people type them', async () => {
+  const { readNumber } = await import('../src/lib/solar.js');
+  for (const [typed, want] of [['1,200', 1200], ['1 200', 1200], ['300 kWh', 300], ['$0.16', 0.16], ['0,16', 0.16], ['J$60', 60], [' 750 ', 750], ['.5', 0.5]]) {
+    assert.equal(readNumber(typed), want, typed);
+  }
+  for (const bad of ['', 'abc', '1,2,3', '--5', '1e9', 'Infinity', '<script>']) assert.ok(Number.isNaN(readNumber(bad)), bad);
+});
+
+test('absurd numbers get a clear message instead of a broken estimate', async () => {
+  const { checkInput } = await import('../src/lib/solar.js');
+  assert.ok(checkInput({ regionId: 'JM-Kingston', monthlyKwh: '99999999', rate: '' }).errors.length);
+  assert.deepEqual(checkInput({ regionId: 'JM-Kingston', monthlyKwh: '1,200', rate: '' }).errors, []);
+});
+
+test('saved settings come back; corrupt or outdated ones fall back to defaults', async () => {
+  const { restoreSettings, DEFAULTS } = await import('../src/lib/settings.js');
+  const kept = restoreSettings(JSON.stringify({ regionId: 'CA-Sudbury', monthlyKwh: '750', usage: 'night', wind: 'small', nightBattery: true }));
+  assert.equal(kept.regionId, 'CA-Sudbury'); assert.equal(kept.country, 'CA'); assert.equal(kept.usage, 'night');
+  assert.equal(kept.wind, 'small'); assert.equal(kept.nightBattery, true);
+  assert.deepEqual(restoreSettings('{not json'), DEFAULTS);
+  assert.deepEqual(restoreSettings(null), DEFAULTS);
+  assert.deepEqual(restoreSettings('[1,2]'), DEFAULTS);
+  const odd = restoreSettings({ regionId: 'JM-Atlantis', shade: 'total', monthlyKwh: 'x'.repeat(5000), hours: 99, nightBattery: 'yes' });
+  assert.equal(odd.regionId, DEFAULTS.regionId); assert.equal(odd.shade, 'none');
+  assert.equal(odd.monthlyKwh, DEFAULTS.monthlyKwh); assert.equal(odd.hours, 12); assert.equal(odd.nightBattery, false);
+});

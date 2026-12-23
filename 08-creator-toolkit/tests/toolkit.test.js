@@ -122,3 +122,12 @@ test('link hub: scheduled links appear and disappear on time; unsafe links are d
   ];
   assert.deepEqual(arrangeLinks(links, { now }).visible.map((l) => l.label), ['live']);
 });
+
+test('script in name: CSV export defuses spreadsheet formulas but keeps numbers', async () => {
+  const { toCsv, fromCsv } = await import('../lib/metrics.js');
+  const csv = toCsv([{ title: '=HYPERLINK("http://evil","click")', views: 5, note: '-12', other: '@SUM(A1)' }], ['title', 'views', 'note', 'other']);
+  assert.match(csv, /'=HYPERLINK/);
+  assert.match(csv, /'@SUM/);
+  assert.match(csv, /,-12,/); // a negative number is still a number
+  assert.equal(fromCsv(csv)[0].title, `'=HYPERLINK("http://evil","click")`);
+});

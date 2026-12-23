@@ -156,8 +156,8 @@ select,input{font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-r
         <button type="button" id="ca" aria-pressed="false">Canada</button>
       </div>
       <label>City <select id="region"></select></label>
-      <label>Monthly usage (kWh) <input id="kwh" type="number" inputmode="numeric" min="1" value="300"></label>
-      <label>Your rate per kWh <small id="ratehint">optional, from your bill</small><input id="rate" type="number" inputmode="decimal" step="0.01" min="0"></label>
+      <label>Monthly usage (kWh) <input id="kwh" type="text" inputmode="decimal" autocomplete="off" maxlength="12" value="300"></label>
+      <label>Your rate per kWh <small id="ratehint">optional, from your bill</small><input id="rate" type="text" inputmode="decimal" autocomplete="off" maxlength="12"></label>
       <label>Shade on the roof <select id="shade">
         <option value="none">No shade</option>
         <option value="some">Some (a tree or wall part of the day)</option>
@@ -278,7 +278,8 @@ footer{padding:36px 0;color:var(--muted);font-size:14px}
 
 <script type="module">
 import { REGIONS } from '../src/lib/regions.js';
-import { estimate, addOnValue, checkInput } from '../src/lib/solar.js';
+import { estimate, addOnValue, checkInput, readNumber } from '../src/lib/solar.js';
+import { restoreSettings, SETTINGS_KEY } from '../src/lib/settings.js';
 {
   const $ = (id) => document.getElementById(id);
   let country = 'JM';
@@ -297,8 +298,8 @@ import { estimate, addOnValue, checkInput } from '../src/lib/solar.js';
     $('msgs').innerHTML = [...chk.errors.map((m) => `<p class="err">${m}</p>`), ...chk.warnings.map((m) => `<p class="warn">⚠ ${m}</p>`)].join('');
     try {
       if (chk.errors.length) throw new Error(chk.errors[0]);
-      const rate = Number($('rate').value);
-      const r = estimate({ regionId: $('region').value, monthlyKwh: Number($('kwh').value), overrides: rate > 0 ? { ratePerKwh: rate } : {},
+      const rate = readNumber($('rate').value);
+      const r = estimate({ regionId: $('region').value, monthlyKwh: readNumber($('kwh').value), overrides: rate > 0 ? { ratePerKwh: rate } : {},
         backup: { essentialKw: Number($('ess').value), hours: Number($('hrs').value) },
         shade: $('shade').value, facing: $('facing').value, usage: $('usage').value,
         nightBattery: $('nightbat').value === 'yes', wind: $('wind').value, windSite: $('windsite').value });
@@ -320,7 +321,7 @@ import { estimate, addOnValue, checkInput } from '../src/lib/solar.js';
       // Each add-on on its own: what it costs, what it adds, and an honest verdict.
       const extras = [];
       if (r.nightBattery || r.wind) {
-        const v = addOnValue({ regionId: $('region').value, monthlyKwh: Number($('kwh').value), overrides: rate > 0 ? { ratePerKwh: rate } : {},
+        const v = addOnValue({ regionId: $('region').value, monthlyKwh: readNumber($('kwh').value), overrides: rate > 0 ? { ratePerKwh: rate } : {},
           shade: $('shade').value, facing: $('facing').value, usage: $('usage').value, wind: $('wind').value, windSite: $('windsite').value });
         const say = (name, x, what, life) => {
           const verdict = x.paybackYears == null ? (what === 'battery'
@@ -368,13 +369,37 @@ import { estimate, addOnValue, checkInput } from '../src/lib/solar.js';
   $('jm').onclick = () => setCountry('JM');
   $('ca').onclick = () => setCountry('CA');
   $('f').addEventListener('input', render);
+  // Remember what was entered (leaving the page, the back button or a refresh keeps it).
+  const FIELDS = { regionId: 'region', monthlyKwh: 'kwh', rate: 'rate', shade: 'shade', facing: 'facing', usage: 'usage', wind: 'wind', windSite: 'windsite' };
+  const saveForm = () => {
+    const v = Object.fromEntries(Object.entries(FIELDS).map(([k, id]) => [k, $(id).value]));
+    v.nightBattery = $('nightbat').value === 'yes';
+    v.essentialKw = Number($('ess').value); v.hours = Number($('hrs').value);
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(v)); } catch { /* private mode or full: just don't save */ }
+  };
+  $('f').addEventListener('input', saveForm);
+  $('jm').addEventListener('click', saveForm);
+  $('ca').addEventListener('click', saveForm);
   $('f').addEventListener('submit', (e) => e.preventDefault());
 
   const max = Math.max(...Object.values(REGIONS).map((r) => r.peakSunHours));
   $('rows').innerHTML = Object.values(REGIONS).sort((a, b) => b.peakSunHours - a.peakSunHours)
     .map((r) => `<div><span>${r.label.split(',')[0]}</span><i class="${r.country === 'CA' ? 'ca' : ''}" style="width:${(r.peakSunHours / max) * 100}%"></i><em>${r.peakSunHours}</em></div>`).join('');
 
-  fillRegions();
+  let saved = null;
+  try { saved = localStorage.getItem(SETTINGS_KEY); } catch { /* storage blocked */ }
+  if (saved) {
+    const v = restoreSettings(saved);
+    country = v.country;
+    $('jm').setAttribute('aria-pressed', country === 'JM');
+    $('ca').setAttribute('aria-pressed', country === 'CA');
+    fillRegions();
+    for (const [k, id] of Object.entries(FIELDS)) $(id).value = v[k];
+    $('nightbat').value = v.nightBattery ? 'yes' : 'no';
+    $('ess').value = String(v.essentialKw); $('hrs').value = String(v.hours);
+  } else {
+    fillRegions();
+  }
   render();
 }
 </script>

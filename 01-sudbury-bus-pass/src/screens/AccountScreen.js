@@ -4,7 +4,8 @@ import Tap from '../components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BigButton from '../components/BigButton';
 import { api } from '../services/api';
-import { clearSavedPasses, clearSession } from '../services/session';
+import { clearSavedPasses, clearSession, clearPendingCode } from '../services/session';
+import { Share } from 'react-native';
 import { colors, space, type } from '../theme';
 import { t, fare } from '../lib/i18n';
 
@@ -17,6 +18,7 @@ export default function AccountScreen({ session, onClose, onSignedOut }) {
 
   const forget = async () => {
     await clearSavedPasses();
+    await clearPendingCode();
     await clearSession();
     onSignedOut();
   };
@@ -36,6 +38,22 @@ export default function AccountScreen({ session, onClose, onSignedOut }) {
     } catch (e) {
       setBusy(false);
       Alert.alert(t('Could not delete your account'), t('{error}. Check your connection and try again.', { error: t(e.message) }));
+    }
+  };
+
+  // Lost the recovery code? Make a new one (the old one stops working) and offer to save it.
+  const newCode = async () => {
+    setBusy(true);
+    try {
+      const { recoveryCode } = await api.newRecoveryCode(session.token);
+      Alert.alert(t('Your new recovery code'), `${recoveryCode}\n\n${t('Your old code no longer works. Save this one somewhere safe.')}`, [
+        { text: t('Save it somewhere safe'), onPress: () => Share.share({ message: t('RideEasy recovery code for {email}: {code}', { email: session.email || '', code: recoveryCode }) }).catch(() => {}) },
+        { text: t('Done') },
+      ]);
+    } catch (e) {
+      Alert.alert(t('Could not make a new code'), t(e.message));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -60,9 +78,12 @@ export default function AccountScreen({ session, onClose, onSignedOut }) {
       <ScrollView>
         <Text style={type.title} accessibilityRole="header">{t('Account')}</Text>
         <View style={styles.card}>
-          <Text style={type.body}>{session?.name}</Text>
+          <Text style={type.body} numberOfLines={2} ellipsizeMode="tail">{session?.name}</Text>
           <Text style={type.small}>{t('{fare} fare', { fare: fare(session?.fareType) })}</Text>
         </View>
+        <Tap onPress={newCode} accessibilityRole="button" style={styles.row} disabled={busy}>
+          <Text style={type.body}>{t('Get a new recovery code')}</Text>
+        </Tap>
         {link(t('Help and support'), `${SITE}support.html`)}
         {link(t('Privacy notice'), `${SITE}privacy.html`)}
         <Tap onPress={signOut} accessibilityRole="button" style={styles.row} disabled={busy}>

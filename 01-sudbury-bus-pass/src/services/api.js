@@ -1,17 +1,51 @@
 const BASE = process.env.EXPO_PUBLIC_API_URL;
 
-async function request(path, { token, method = 'GET', body } = {}) {
-  const res = await fetch(`${BASE}${path}`, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+// Bad connection: every request gives up after 15 s instead of hanging, and reads are tried
+// once more (a sleeping server or a weak signal often answers the second time). Writes are not
+// retried here; purchases carry their own key so a retry can't charge twice.
+export const config = { timeoutMs: 15_000, retryDelayMs: 1_500 };
+
+export class ApiError extends Error {
+  constructor(message, { status = 0, offline = false } = {}) {
+    super(message);
+    this.status = status;   // HTTP status, 0 when the server never answered
+    this.offline = offline; // true: no connection / timed out
+  }
+}
+
+async function once(path, { token, method, body }) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), config.timeoutMs);
+  let res;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      method,
+      signal: ctrl.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError('Network request failed', { offline: true });
+  } finally {
+    clearTimeout(timer);
+  }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) throw new ApiError(typeof data.error === 'string' ? data.error : `Request failed (${res.status})`, { status: res.status });
   return data;
+}
+
+async function request(path, { token, method = 'GET', body } = {}) {
+  try {
+    return await once(path, { token, method, body });
+  } catch (e) {
+    const retryable = method === 'GET' && (e.offline || e.status >= 500);
+    if (!retryable) throw e;
+    await new Promise((r) => setTimeout(r, config.retryDelayMs));
+    return once(path, { token, method, body });
+  }
 }
 
 export const api = {
@@ -20,10 +54,11 @@ export const api = {
   restore: (email, recoveryCode) => request('/api/restore', { method: 'POST', body: { email, recoveryCode } }),
   passes: (token) => request('/api/passes', { token }),
   deleteAccount: (token) => request('/api/account', { token, method: 'DELETE' }),
-  paymentSheet: (token, productId) =>
-    request('/api/payment-sheet', { token, method: 'POST', body: { productId } }),
+  paymentSheet: (token, productId, purchaseKey) =>
+    request('/api/payment-sheet', { token, method: 'POST', body: { productId, purchaseKey } }),
   activate: (token, passId) => request(`/api/passes/${passId}/activate`, { token, method: 'POST' }),
-  demoPurchase: (token, productId) => request('/api/demo-purchase', { token, method: 'POST', body: { productId } }),
+  demoPurchase: (token, productId, purchaseKey) => request('/api/demo-purchase', { token, method: 'POST', body: { productId, purchaseKey } }),
+  newRecoveryCode: (token) => request('/api/recovery-code', { token, method: 'POST' }),
   // Fares and service notices are set by the agency in the admin panel.
   products: () => request('/api/products'),
   notices: () => request('/api/notices'),

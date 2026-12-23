@@ -246,6 +246,20 @@ export function batteryFor({ essentialKw, hours }) {
 const round = (n, dp) => Math.round(n * 10 ** dp) / 10 ** dp;
 
 /**
+ * Read a number the way people type it: "1,200", "1 200", "$0.16", "300 kWh", "J$60", or
+ * "0,16" (a French decimal comma). Returns NaN for anything that isn't a number.
+ */
+export function readNumber(v) {
+  if (typeof v === 'number') return v;
+  if (typeof v !== 'string') return NaN;
+  let t = v.trim().replace(/^(J\$|C\$|CA\$|\$)/i, '').replace(/\s*(kwh|kw|jmd|cad|\$)$/i, '').replace(/[\s\u00A0\u202F]/g, '');
+  if (/^\d+,\d{1,2}$/.test(t)) t = t.replace(',', '.');      // 0,16 -> 0.16
+  else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, ''); // 1,200 -> 1200
+  if (!/^\d*\.?\d+$/.test(t)) return NaN;
+  return Number(t);
+}
+
+/**
  * Plain-language checks for what a person typed, before estimating.
  * errors stop the estimate; warnings show beside it.
  */
@@ -253,14 +267,15 @@ export function checkInput({ regionId, monthlyKwh, rate }) {
   const errors = [];
   const warnings = [];
   const r = REGIONS[regionId];
-  const kwh = Number(monthlyKwh);
+  const kwh = readNumber(monthlyKwh);
   if (!r) errors.push('Pick a city.');
   if (monthlyKwh === '' || monthlyKwh == null) errors.push('Enter your monthly usage in kWh. It is printed on your electricity bill.');
   else if (!Number.isFinite(kwh) || kwh <= 0) errors.push('Monthly usage must be a number above 0, like 300.');
   else if (kwh > 0 && kwh < 50) warnings.push(`${kwh} kWh is very low for a month. If that is your daily use, multiply it by 30.`);
+  else if (kwh > 100000) errors.push('That is far more than any home uses in a month. Enter the kWh from one monthly bill.');
   else if (kwh > 5000) warnings.push(`${kwh.toLocaleString()} kWh a month is more than most homes use. Check it is one month, not a year (divide a yearly total by 12).`);
   if (r && rate !== '' && rate != null) {
-    const v = Number(rate);
+    const v = readNumber(rate);
     if (!Number.isFinite(v) || v < 0) errors.push('Your rate must be a number above 0, or leave it blank to use the typical rate.');
     else if (r.currency === 'CAD' && v >= 2) warnings.push(`That looks like cents. Enter dollars per kWh, for example ${(v / 100).toFixed(2)} instead of ${v}.`);
     else if (v > 0 && (v < r.ratePerKwh / 4 || v > r.ratePerKwh * 4)) warnings.push(`${v} ${r.currency} per kWh is far from the typical ${r.ratePerKwh}. Check the number on your bill.`);

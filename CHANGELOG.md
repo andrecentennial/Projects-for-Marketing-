@@ -2,6 +2,18 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Break-proofing — 2026-12-22
+
+Tested against common and rare failures: bad connection, big text, lost saves, dark mode, double charges, the back button, long names, rotation and scripts in names, plus clock tampering, corrupt saved data, other-phone sign-ins, huge inputs and full storage.
+
+- **RideEasy:** requests give up after 15 s and reads retry once; every purchase carries a key, so a double tap or a retry after a dropped connection is one purchase (one pass, one Stripe payment via idempotency keys); the recovery code is kept until you confirm you saved it and Account can issue a new one; Back on that screen asks first; signing in on another phone signs this one out cleanly instead of showing stale passes; offline passes are refused if the phone's clock was moved back or the saved list is over 3 days old; names are cleaned on the server (no control characters, invisible direction marks or < >, max 80); long names and very large text can't break the wallet, ticket or Buy screen; corrupt saved data can't crash launch.
+- **Drecoszns:** remembers what you entered (app and website); reads "1,200", "$0.16", "0,16"; absurd numbers get a clear message; rotates on iPad.
+- **Mathbuddy:** problems over 300 characters or 30 brackets deep are refused politely (they crashed the solver); unexpected errors show a friendly message; AI hints time out after 20 s on the page and 25 s on the server; odd request bodies can't cause a server error.
+- **BreakBoard:** about 3× faster on big files; files over 2,500 shifts get a clear message instead of freezing the page.
+- **CSV exports** (BreakBoard, Growth tracker): cells that start like a spreadsheet formula are made harmless (CSV injection).
+- **Growth tracker:** half-typed posts are kept as a draft; a double click saves once and never saves a blank post; damaged saved data can't stop the page drawing; a warning if the device won't save.
+- New tests for each case; every page checked at phone, laptop and phone-landscape sizes.
+
 ## Drecoszns: night use, battery for nights, small wind — 2026-12-22
 
 - Asks when the home uses most power (daytime, even, evenings and nights). Panels make nothing at night; where exports earn less than the bill rate (Jamaica, about a third), night use now lowers savings honestly. Under full-rate net metering (most of Canada) it barely matters, and the calculator says so.

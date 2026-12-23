@@ -12,9 +12,18 @@ export function load(key, fallback) {
   }
 }
 
+// Save is lost: if the device won't store it (storage full, private browsing, blocked),
+// say so once instead of losing work silently. The data stays in memory for this visit.
+let warned = false;
 export function save(key, value) {
   memory.set(key, value);
-  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch {
+    if (!warned && typeof document !== 'undefined') {
+      warned = true;
+      toast("Couldn't save on this device (storage full or private browsing). Use Back up so nothing is lost.");
+    }
+    return false;
+  }
 }
 
 export function download(filename, text, type = 'application/json') {

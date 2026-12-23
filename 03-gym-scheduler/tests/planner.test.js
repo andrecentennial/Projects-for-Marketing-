@@ -56,3 +56,21 @@ test('re-plan from now keeps breaks already taken and never schedules in the pas
   for (const b of taken) assert.ok(again.breaks.some((x) => x.employeeId === b.employeeId && x.kind === b.kind && x.start === b.start), 'kept as taken');
   for (const b of again.breaks.filter((x) => !taken.includes(x))) assert.ok(b.start >= now, 'new breaks start after now');
 });
+
+test('script in name: break plan CSV never exports a live spreadsheet formula', async () => {
+  const csv = 'Name,EmployeeId,Date,Start,End,Role\n"=cmd|\' /C calc\'!A0",1,2026-12-21,09:00,17:00,Desk\n<script>alert(1)</script>,2,2026-12-21,09:00,17:00,Desk\n';
+  const out = breaksCsv(planBreaks(loadCsv(csv), 0));
+  assert.ok(!/\n[^,]*,=|,=/.test(out.replace(/'=/g, '')), out);
+  assert.match(out, /'=cmd/);
+  assert.match(out, /<script>alert\(1\)<\/script>/); // plain text in a CSV is harmless; it's never put into a page as HTML
+});
+
+test('a big week plans quickly, and a too-big file gets a clear message instead of freezing', () => {
+  let csv = 'Name,EmployeeId,Date,Start,End,Role\n';
+  for (let i = 0; i < 1500; i++) csv += `Person ${i},${i},2026-12-${21 + (i % 7)},0${7 + (i % 3)}:00,1${5 + (i % 3)}:00,${['Desk', 'Floor', 'Pool'][i % 3]}\n`;
+  const t0 = Date.now();
+  const plan = planBreaks(loadCsv(csv), 1);
+  assert.ok(Date.now() - t0 < 3000, `took ${Date.now() - t0} ms`);
+  assert.equal(plan.breaks.length, 3000);
+  assert.throws(() => loadCsv('Name,EmployeeId,Date,Start,End,Role\n' + 'A,1,2026-12-21,09:00,17:00,Desk\n'.repeat(2600)), /up to 2,500/);
+});

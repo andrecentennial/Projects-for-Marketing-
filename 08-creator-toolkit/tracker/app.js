@@ -5,7 +5,11 @@ import { load, save, download, pickFile, toast, registerSW, el, today } from '..
 
 const KEY = 'growth-tracker-v1';
 const FIELDS = ['date', 'platform', 'projectId', 'title', 'views', 'likes', 'comments', 'shares', 'follows', 'clicks', 'leads', 'url'];
-const state = load(KEY, { entries: [] });
+// Damaged or old saved data never stops the page from drawing.
+const saved = load(KEY, null);
+const state = saved && typeof saved === 'object' && Array.isArray(saved.entries) ? saved : { entries: [] };
+state.entries = state.entries.filter((e) => e && typeof e === 'object');
+const DRAFT = 'growth-tracker-draft-v1';
 const $ = (id) => document.getElementById(id);
 const persist = () => save(KEY, state);
 const fmt = (v) => Math.round(v).toLocaleString();
@@ -74,12 +78,31 @@ function render() {
       el('td', {}, el('button', { type: 'button', class: 'ghost', 'aria-label': `Delete ${e.title || e.date}`, onclick: () => { if (confirm('Delete this entry?')) { state.entries = state.entries.filter((x) => x !== e); persist(); render(); } } }, '✕'))))));
 }
 
+// Back wipes it: a half-typed post is kept as a draft until it's saved or cleared.
+const form = $('form');
+form.addEventListener('input', () => save(DRAFT, Object.fromEntries(new FormData(form))));
+form.addEventListener('reset', () => { try { localStorage.removeItem(DRAFT); } catch {} });
+const draft = load(DRAFT, null);
+if (draft && typeof draft === 'object') {
+  for (const [k, v] of Object.entries(draft)) { const f = form.elements.namedItem(k); if (f && typeof v === 'string' && v.length <= 2000) f.value = v; }
+}
+
+let lastSaved = { key: '', at: 0 }; // a double click on Save must not add the post twice
 $('form').addEventListener('submit', (ev) => {
   ev.preventDefault();
   const entry = Object.fromEntries(new FormData(ev.target));
+  // Double click: the first click saves and clears the form, so ignore any save within 1.5 s,
+  // and never save a post with nothing in it.
+  if (Date.now() - lastSaved.at < 1500) return;
+  const metrics = ['views', 'likes', 'comments', 'shares', 'follows', 'clicks', 'leads'];
+  if (!String(entry.title || '').trim() && !String(entry.url || '').trim() && metrics.every((m) => !String(entry[m] || '').trim())) {
+    toast('Add a title, a link or some numbers first'); return;
+  }
+  lastSaved = { key: JSON.stringify(entry), at: Date.now() };
   entry.id = `${Date.now()}`;
   state.entries.push(entry); persist(); render();
   ev.target.reset(); $('f-date').value = today();
+  try { localStorage.removeItem(DRAFT); } catch {}
   history.replaceState(null, '', location.pathname);
   toast('Saved');
 });

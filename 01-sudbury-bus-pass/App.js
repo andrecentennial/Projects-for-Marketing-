@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { BackHandler } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StripeProvider } from '@stripe/stripe-react-native';
-import { getSession } from './src/services/session';
+import { getSession, getPendingCode } from './src/services/session';
 import { unlockWithBiometrics } from './src/services/biometrics';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import LockedScreen from './src/screens/LockedScreen';
@@ -21,11 +21,15 @@ startMonitoring();
 function App() {
   const [screen, setScreen] = useState('loading');
   const [session, setSession] = useState(null);
+  const [resume, setResume] = useState(null); // recovery code not yet confirmed as saved
 
   useEffect(() => {
     getSession().then(async (saved) => {
       if (!saved) return setScreen('onboarding');
       setSession(saved);
+      // The app closed on the recovery-code screen: show the code again before anything else.
+      const code = await getPendingCode();
+      if (code) { setResume({ session: saved, recoveryCode: code }); return setScreen('onboarding'); }
       setScreen('locked');
       const ok = await unlockWithBiometrics();
       if (ok) setScreen('wallet');
@@ -50,14 +54,17 @@ function App() {
       <StripeProvider publishableKey={STRIPE_KEY} merchantIdentifier="merchant.com.andreblake.rideeasy">
         {screen === 'onboarding' && (
           <OnboardingScreen
+            resume={resume}
             onDone={(newSession) => {
+              setResume(null);
               setSession(newSession);
               setScreen('wallet');
             }}
           />
         )}
         {screen === 'locked' && <LockedScreen onUnlock={unlock} />}
-        {screen === 'wallet' && <WalletScreen session={session} onBuy={() => setScreen('buy')} onWhy={() => setScreen('why')} onAccount={() => setScreen('account')} />}
+        {screen === 'wallet' && <WalletScreen session={session} onBuy={() => setScreen('buy')} onWhy={() => setScreen('why')} onAccount={() => setScreen('account')}
+          onSignedOut={() => { setSession(null); setScreen('onboarding'); }} />}
         {screen === 'buy' && (
           <BuyPassScreen session={session} onClose={() => setScreen('wallet')} />
         )}

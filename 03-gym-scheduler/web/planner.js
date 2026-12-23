@@ -54,6 +54,7 @@ function parseCsvRows(text) {
 export function loadCsv(text) {
   const rows = parseCsvRows(text.replace(/^\uFEFF/, ''));
   if (!rows.length) throw new Error('The file is empty.');
+  if (rows.length > 2501) throw new Error(`That file has ${(rows.length - 1).toLocaleString()} shifts. BreakBoard plans up to 2,500 at a time: export one week at a time from Dayforce.`);
   const head = rows[0].map((h) => h.trim());
   const col = {};
   for (const [field, names] of Object.entries(ALIASES)) {
@@ -76,6 +77,9 @@ const covers = (s, t) => s.start <= t && t < s.end;
 const overlaps = (b, start, end) => b.start < end && start < b.start + b.minutes;
 
 export function onFloor(role, start, end, shifts, breaks) {
+  // Only shifts and breaks in this area that touch the window can matter (keeps big files fast).
+  shifts = shifts.filter((s) => s.role === role && s.start < end && start < s.end);
+  breaks = breaks.filter((b) => b.role === role && b.start < end && start < b.start + b.minutes);
   let lowest = null;
   for (let t = start; t < end; t += 5) {
     const working = new Set(shifts.filter((s) => s.role === role && covers(s, t)).map((s) => s.employeeId));
@@ -93,6 +97,18 @@ const scoreLess = (a, b) => (a[0] !== b[0] ? a[0] < b[0] : a[1] !== b[1] ? a[1] 
 export function planBreaks(shifts, minCoverage = 1, rules = DEFAULT_RULES, { keep = [], notBefore = -Infinity } = {}) {
   const need = (role) => (typeof minCoverage === 'object' ? minCoverage[role] ?? 1 : minCoverage);
   const breaks = [...keep];
+  // Index by area and by person so each slot only looks at what can affect it.
+  // Shifts never cross midnight, so area + day is a safe bucket.
+  const bucket = (role, m) => `${role}|${dayKey(m)}`;
+  const shiftsByRole = new Map();
+  for (const s of shifts) { const k = bucket(s.role, s.start); (shiftsByRole.get(k) || shiftsByRole.set(k, []).get(k)).push(s); }
+  const breaksByRole = new Map(), breaksByPerson = new Map();
+  const index = (b) => {
+    const k = bucket(b.role, b.start);
+    (breaksByRole.get(k) || breaksByRole.set(k, []).get(k)).push(b);
+    (breaksByPerson.get(b.employeeId) || breaksByPerson.set(b.employeeId, []).get(b.employeeId)).push(b);
+  };
+  keep.forEach(index);
   const problems = [];
   const ordered = [...shifts].sort((a, b) => a.start - b.start || cmp(a.role, b.role) || cmp(a.name, b.name));
   for (const shift of ordered) {
@@ -107,14 +123,16 @@ export function planBreaks(shifts, minCoverage = 1, rules = DEFAULT_RULES, { kee
       for (let slot = shift.start + earliest; slot <= last; slot += STEP) {
         if (slot < notBefore) continue;
         const cand = { employeeId: shift.employeeId, name: shift.name, role: shift.role, kind: rule.kind, start: slot, minutes: rule.minutes };
-        if (breaks.some((b) => b.employeeId === shift.employeeId && overlaps(b, slot, slot + rule.minutes))) continue;
-        const coverage = onFloor(shift.role, slot, slot + rule.minutes, shifts, [...breaks, cand]);
-        const clashes = breaks.filter((b) => b.role === shift.role && overlaps(b, slot, slot + rule.minutes)).length;
+        if ((breaksByPerson.get(shift.employeeId) || []).some((b) => overlaps(b, slot, slot + rule.minutes))) continue;
+        const roleBreaks = breaksByRole.get(bucket(shift.role, slot)) || [];
+        const coverage = onFloor(shift.role, slot, slot + rule.minutes, shiftsByRole.get(bucket(shift.role, slot)) || [], [...roleBreaks, cand]);
+        const clashes = roleBreaks.filter((b) => overlaps(b, slot, slot + rule.minutes)).length;
         const score = [coverage < need(shift.role) ? 1 : 0, clashes, slot];
         if (bestScore === null || scoreLess(score, bestScore)) { best = cand; bestScore = score; }
       }
       if (!best) { problems.push(`${shift.name} ${fmtDay(shift.start)}: no room for a ${rule.kind} break`); continue; }
       breaks.push(best);
+      index(best);
       if (bestScore[0]) {
         problems.push(`${fmtDay(shift.start)} ${fmtTime(best.start)}: ${shift.role} drops below ${need(shift.role)} on floor during ${shift.name}'s ${rule.kind} break — add coverage`);
       }
@@ -123,8 +141,11 @@ export function planBreaks(shifts, minCoverage = 1, rules = DEFAULT_RULES, { kee
   return { breaks, problems };
 }
 
+// A cell starting with = + - @ (or a tab/return) would run as a formula in Excel or Sheets
+// (CSV injection). Prefix it with ' so it shows as text. Plain numbers are left alone.
+const defuse = (v) => (typeof v === 'string' && /^[=+\-@\t\r]/.test(v) && !/^[-+]?\d+(\.\d+)?$/.test(v) ? `'${v}` : v);
 export function breaksCsv(plan) {
-  const q = (v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  const q = (raw) => { const v = defuse(raw); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
   const lines = ['Date,Employee,Role,Break,Start,End'];
   for (const b of [...plan.breaks].sort((a, b) => a.start - b.start || cmp(a.name, b.name))) {
     lines.push([dayKey(b.start), b.name, b.role, b.kind, fmtTime(b.start), fmtTime(b.start + b.minutes)].map(q).join(','));
@@ -146,8 +167,10 @@ export function replan(shifts, previous, now, minCoverage = 1, rules = DEFAULT_R
 export const ESA_MAX_STRETCH = 5 * HOUR;
 export function esaCheck(shifts, breaks) {
   const out = [];
+  const mealsByPerson = new Map();
+  for (const b of breaks) if (b.kind === 'meal' && b.minutes >= 30) (mealsByPerson.get(b.employeeId) || mealsByPerson.set(b.employeeId, []).get(b.employeeId)).push(b);
   for (const s of [...shifts].sort((a, b) => a.start - b.start || cmp(a.name, b.name))) {
-    const meals = breaks.filter((b) => b.employeeId === s.employeeId && b.kind === 'meal' && b.minutes >= 30 && b.start >= s.start && b.start < s.end)
+    const meals = (mealsByPerson.get(s.employeeId) || []).filter((b) => b.start >= s.start && b.start < s.end)
       .sort((a, b) => a.start - b.start);
     let from = s.start;
     for (const m of [...meals, { start: s.end, minutes: 0 }]) {

@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Alert, Share, KeyboardAvoidingView, ScrollView, Platform } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { View, Text, TextInput, StyleSheet, Alert, Share, KeyboardAvoidingView, ScrollView, Platform, BackHandler } from 'react-native';
 import Tap from '../components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BigButton from '../components/BigButton';
 import { api } from '../services/api';
-import { saveSession } from '../services/session';
+import { saveSession, savePendingCode, clearPendingCode } from '../services/session';
 import { colors, space, type } from '../theme';
 import { t } from '../lib/i18n';
 
@@ -22,40 +22,71 @@ function Shell({ children }) {
 const FARE_TYPES = ['Adult', 'Student', 'Senior', 'Concession'];
 
 // One screen, three fields. No card entry here — that happens once, at first purchase.
-export default function OnboardingScreen({ onDone }) {
+// resume: { session, recoveryCode } when the app closed before the rider saved their code.
+export default function OnboardingScreen({ onDone, resume = null }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [fareType, setFareType] = useState('Adult');
   const [busy, setBusy] = useState(false);
-  const [mode, setMode] = useState('signup'); // signup | restore | code
+  const [mode, setMode] = useState(resume ? 'code' : 'signup'); // signup | restore | code
   const [code, setCode] = useState('');
-  const [pending, setPending] = useState(null); // session waiting for "I've saved my code"
+  const [pending, setPending] = useState(resume); // session waiting for "I've saved my code"
+  const sending = useRef(false); // a double tap on Continue must not register twice
+
+  const done = async () => {
+    await clearPendingCode();
+    onDone(pending.session);
+  };
+
+  // Back button: from Restore, go back to sign-up; on the recovery code, check first.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (mode === 'restore') { setMode('signup'); return true; }
+      if (mode === 'code') {
+        Alert.alert(t('Have you saved your recovery code?'), t('You need it to get your passes back if you lose this phone.'), [
+          { text: t('Not yet'), style: 'cancel' },
+          { text: t("I've saved it"), onPress: done },
+        ]);
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  });
 
   // The recovery code is only on the server as a hash, so the rider must keep it now.
-  const finish = async ({ recoveryCode, ...session }) => {
+  const finish = async ({ recoveryCode, ...fromServer }) => {
+    const session = { ...fromServer, email: email.trim().toLowerCase() };
     await saveSession(session);
+    await savePendingCode(recoveryCode).catch(() => {}); // kept until "I've saved it"
     setPending({ session, recoveryCode });
     setMode('code');
   };
 
   const submit = async () => {
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
     try {
       await finish(await api.register({ name, email, fareType }));
     } catch (e) {
       Alert.alert(t('Could not create account'), t(e.message));
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   };
 
   const restore = async () => {
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
     try {
       await finish(await api.restore(email, code));
     } catch (e) {
       Alert.alert(t('Could not restore'), t(e.message));
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   };
@@ -67,13 +98,13 @@ export default function OnboardingScreen({ onDone }) {
         <Text style={[type.small, { marginBottom: space.lg }]}>
           {t("If your phone is lost, broken or out of battery for good, this code and your email bring your passes back on a new phone. We can't show it again.")}
         </Text>
-        <Text selectable accessibilityLabel={t('Recovery code {code}', { code: pending.recoveryCode.split('').join(' ') })} style={styles.code}>
+        <Text selectable accessibilityLabel={t('Recovery code {code}', { code: pending.recoveryCode.split('').join(' ') })} style={styles.code} maxFontSizeMultiplier={1.6} adjustsFontSizeToFit numberOfLines={1}>
           {pending.recoveryCode}
         </Text>
         <BigButton label={t('Save it somewhere safe')} variant="secondary"
           onPress={() => Share.share({ message: t('RideEasy recovery code for {email}: {code}', { email, code: pending.recoveryCode }) }).catch(() => {})} />
         <View style={{ flex: 1 }} />
-        <BigButton label={t("I've saved it")} onPress={() => onDone(pending.session)} />
+        <BigButton label={t("I've saved it")} onPress={done} />
       </Shell>
     );
   }
@@ -85,10 +116,10 @@ export default function OnboardingScreen({ onDone }) {
         <Text style={[type.small, { marginBottom: space.lg }]}>
           {t('Use the email you signed up with and the recovery code you saved. Your old phone will be signed out.')}
         </Text>
-        <TextInput style={styles.input} placeholder={t('Email')} placeholderTextColor={colors.muted}
+        <TextInput style={styles.input} placeholder={t('Email')} placeholderTextColor={colors.muted} maxLength={200}
           value={email} onChangeText={setEmail} autoComplete="email" keyboardType="email-address"
           autoCapitalize="none" textContentType="emailAddress" />
-        <TextInput style={styles.input} placeholder={t('Recovery code, like K7PM-2XQF-9WRT')} placeholderTextColor={colors.muted}
+        <TextInput style={styles.input} placeholder={t('Recovery code, like K7PM-2XQF-9WRT')} placeholderTextColor={colors.muted} maxLength={20}
           value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} />
         <Tap onPress={() => setMode('signup')} accessibilityRole="button" style={{ paddingVertical: space.md }}>
           <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>{t("I'm new: create an account")}</Text>
@@ -106,9 +137,9 @@ export default function OnboardingScreen({ onDone }) {
         {t('Set up once. After this, Face ID opens your pass.')}
       </Text>
 
-      <TextInput style={styles.input} placeholder={t('Full name')} placeholderTextColor={colors.muted}
+      <TextInput style={styles.input} placeholder={t('Full name')} placeholderTextColor={colors.muted} maxLength={80}
         value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
-      <TextInput style={styles.input} placeholder={t('Email')} placeholderTextColor={colors.muted}
+      <TextInput style={styles.input} placeholder={t('Email')} placeholderTextColor={colors.muted} maxLength={200}
         value={email} onChangeText={setEmail} autoComplete="email" keyboardType="email-address"
         autoCapitalize="none" textContentType="emailAddress" />
 

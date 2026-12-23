@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import BigButton from '../components/BigButton';
 import { api } from '../services/api';
-import { savePasses, getSavedPasses } from '../services/session';
+import { savePasses, getSavedPasses, clearSession, clearSavedPasses } from '../services/session';
 import OfflineTicket from '../components/OfflineTicket';
 import { useBrightScreen } from '../lib/useBrightScreen';
 import { colors, space, type } from '../theme';
@@ -14,7 +14,10 @@ import { t, fare, day, when } from '../lib/i18n';
 const QR_LIFETIME_S = 5 * 60;
 
 // The pass IS the home screen. Activate → QR with a live countdown.
-export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
+// Offline passes older than this need a connection again, so a long-stale list can't be used.
+const OFFLINE_MAX_AGE_MS = 3 * 24 * 3600 * 1000;
+
+export default function WalletScreen({ session, onBuy, onWhy, onAccount, onSignedOut }) {
   const [passes, setPasses] = useState([]);
   const [active, setActive] = useState(null); // { qr, expiresAt }
   const [now, setNow] = useState(Date.now());
@@ -32,9 +35,23 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
       setOffline(null);
       savePasses(list).catch(() => {});
     } catch (e) {
+      // Signed in on another phone (restore) or the account was deleted: sign out cleanly.
+      if (e.status === 401) {
+        await clearSavedPasses().catch(() => {});
+        await clearSession().catch(() => {});
+        Alert.alert(t('Signed out'), t('Your account was opened on another phone, so this one was signed out. Use your email and recovery code to move it back.'));
+        onSignedOut?.();
+        return;
+      }
       // No signal at the stop: open with the passes saved last time instead of an error.
-      const saved = await getSavedPasses().catch(() => null);
-      if (saved) {
+      const saved = await getSavedPasses();
+      const age = saved ? Date.now() - saved.savedAt : 0;
+      if (saved && age < -5 * 60 * 1000) {
+        // The phone's clock is earlier than when the passes were saved: someone moved it back.
+        Alert.alert(t("Your phone's clock looks wrong"), t('Set the date and time to automatic, then try again.'));
+      } else if (saved && age > OFFLINE_MAX_AGE_MS) {
+        Alert.alert(t('Could not load passes'), t('Your saved passes are more than 3 days old. Connect once to refresh them.'));
+      } else if (saved) {
         setPasses(saved.passes);
         setOffline({ savedAt: saved.savedAt });
       } else {
@@ -43,7 +60,7 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
     } finally {
       setLoading(false);
     }
-  }, [session.token]);
+  }, [session.token, onSignedOut]);
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -75,7 +92,7 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
   return (
     <SafeAreaView style={styles.root}>
       <ScrollView refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
-        <Text style={type.small}>{session.name} · {t('{fare} fare', { fare: fare(session.fareType) })}</Text>
+        <Text style={type.small} numberOfLines={1} ellipsizeMode="tail">{session.name} · {t('{fare} fare', { fare: fare(session.fareType) })}</Text>
         <Text style={[type.title, { marginBottom: space.md }]}>{t('My pass')}</Text>
 
         {notices.map((n) => (
@@ -113,7 +130,7 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount }) {
         ) : (
           usable.map((p) => (
             <View key={p.id} style={styles.passCard}>
-              <Text style={type.body}>{t(p.name)}</Text>
+              <Text style={type.body} numberOfLines={2}>{t(p.name)}</Text>
               <Text style={type.small}>
                 {p.ridesLeft != null ? t('{n} rides left', { n: p.ridesLeft }) : t('Valid until {date}', { date: day(p.validUntil) })}
               </Text>

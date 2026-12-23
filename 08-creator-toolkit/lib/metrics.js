@@ -56,8 +56,11 @@ export function insights(entries, { minPosts = 3 } = {}) {
   return out;
 }
 
+// A cell starting with = + - @ (or a tab/return) would run as a formula in Excel or Sheets
+// (CSV injection). Prefix it with ' so it shows as text. Plain numbers are left alone.
+const defuse = (v) => (typeof v === 'string' && /^[=+\-@\t\r]/.test(v) && !/^[-+]?\d+(\.\d+)?$/.test(v) ? `'${v}` : v);
 export function toCsv(entries, fields) {
-  const q = (v) => (/[",\n]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? ''));
+  const q = (raw) => { const v = defuse(raw); return /[",\n]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? ''); };
   return [fields.join(','), ...entries.map((e) => fields.map((f) => q(e[f])).join(','))].join('\n') + '\n';
 }
 
