@@ -2,6 +2,11 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Drecoszns: sticky jump bar and "See my results" button — 2026-12-22
+
+- A row of section buttons (Home · Usage · Add-ons · Results · Backup) stays at the top: tap to glide there; the section on screen lights up. Chosen over a side menu, which on a phone squeezes the content and sits under the scrolling thumb.
+- A floating "See my results" button appears while the results card is off screen.
+
 ## Drecoszns: animated load-in, welcome screen and "Hi {name}" — 2026-12-22
 
 - **Load-in:** the sun rises over a green hill, its rays turn, three solar panels slide up and the name fades in (about 1.6 s). Starts on the splash screen's colour so there's no flash; tap to skip; Reduce Motion shows a still version.

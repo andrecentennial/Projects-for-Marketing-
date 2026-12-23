@@ -8,6 +8,7 @@ import { restoreSettings, SETTINGS_KEY } from './src/lib/settings.js';
 import { restoreProfile, firstName, PROFILE_KEY } from './src/lib/profile.js';
 import LoadIn from './src/components/LoadIn';
 import WelcomeScreen from './src/screens/WelcomeScreen';
+import JumpBar, { ResultsPill } from './src/components/JumpBar';
 import { estimate, addOnValue, checkInput, readNumber, batteryFor, SHADE, FACING, USAGE, WIND_TURBINES, WIND_SITES } from './src/lib/solar.js';
 import WhyThisMatters from './src/components/WhyThisMatters';
 import { SpringPressable, TickerText, Appear } from './src/components/Motion';
@@ -97,6 +98,26 @@ function App() {
   };
   const hello = firstName(profile?.name);
 
+  // Jump bar: where each section starts in the page, which one is on screen, and the scroll view.
+  const SECTIONS = [['home', 'Home'], ['usage', 'Usage'], ['addons', 'Add-ons'], ['results', 'Results'], ['backup', 'Backup']];
+  const page = useRef(null);
+  const tops = useRef({});
+  const [active, setActive] = useState('home');
+  const [scrollY, setScrollY] = useState(0);
+  const [viewH, setViewH] = useState(0);
+  const mark = (id) => (e) => { tops.current[id] = e.nativeEvent.layout.y; };
+  const jump = (id) => page.current?.scrollTo({ y: Math.max(0, (tops.current[id] ?? 0) - 8), animated: true });
+  const onScroll = (e) => {
+    const y = e.nativeEvent.contentOffset.y;
+    setScrollY(y);
+    let now = 'home';
+    for (const [id] of SECTIONS) if (tops.current[id] !== undefined && tops.current[id] <= y + 120) now = id;
+    if (now !== active) setActive(now);
+  };
+  // The results card is off screen: below the view, or scrolled past above it.
+  const resultsTop = tops.current.results;
+  const resultsOff = resultsTop !== undefined && viewH > 0 && (resultsTop > scrollY + viewH - 80 || tops.current.backup < scrollY);
+
   if (phase === 'loading') {
     return <SafeAreaProvider><LoadIn onDone={() => setIntroDone(true)} /></SafeAreaProvider>;
   }
@@ -107,7 +128,10 @@ function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={s.root}>
-        <ScrollView contentContainerStyle={s.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+        <JumpBar sections={SECTIONS} active={active} onJump={jump} />
+        <ScrollView ref={page} contentContainerStyle={s.content} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
+          onScroll={onScroll} scrollEventThrottle={64} onLayout={(e) => setViewH(e.nativeEvent.layout.height)}>
+          <View onLayout={mark('home')} />
           <View style={s.stripe} accessible={false}>
             <View style={{ flex: 1, backgroundColor: C.ink }} /><View style={{ flex: 1, backgroundColor: C.green }} /><View style={{ flex: 1, backgroundColor: C.sun }} />
           </View>
@@ -138,6 +162,7 @@ function App() {
             ))}
           </View>
 
+          <View onLayout={mark('usage')} />
           <Text style={s.label}>Monthly usage (kWh — it's on your bill)</Text>
           <TextInput style={s.input} keyboardType="numeric" value={monthlyKwh} onChangeText={setMonthlyKwh} maxLength={12} accessibilityLabel="Monthly usage in kWh" />
 
@@ -177,6 +202,7 @@ function App() {
             ? 'Here, power you send to the grid earns less than power you use yourself, so night use lowers your savings.'
             : 'Here, the grid credits extra daytime solar at the full rate, so night use barely changes your savings.'}</Text>
 
+          <View onLayout={mark('addons')} />
           <Text style={[s.label, { marginTop: 18 }]}>Optional add-ons</Text>
           <Text style={s.muted}>They cost more. Each one shows what it adds and how long it takes to pay for itself, so you can skip it.</Text>
           <View style={s.row}>
@@ -209,6 +235,7 @@ function App() {
           {check.errors.map((m) => <Text key={m} style={s.error} accessibilityRole="alert">{m}</Text>)}
           {check.warnings.map((m) => <Text key={m} style={s.warn} accessibilityLiveRegion="polite">⚠️ {m}</Text>)}
 
+          <View onLayout={mark('results')} />
           {result && (
             <Appear><View style={[s.card, s.deepCard]}>
               <TickerText style={[s.big, { color: C.sun }]} maxFontSizeMultiplier={1.6}>{`${result.panels} panels · ${result.systemKw} kW`}</TickerText>
@@ -272,6 +299,7 @@ function App() {
             </View>
           )}
 
+          <View onLayout={mark('backup')} />
           <Text style={s.label}>Battery backup for outages</Text>
           <Text style={s.muted}>What should keep running?</Text>
           <View style={s.row}>
@@ -315,6 +343,7 @@ function App() {
             ))}
           </View>
         </ScrollView>
+        <ResultsPill visible={!!result && resultsOff && active !== 'results'} onPress={() => jump('results')} />
       </SafeAreaView>
     </SafeAreaProvider>
   );
