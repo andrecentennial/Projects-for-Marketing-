@@ -2,6 +2,16 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## NorthRoute sign-in checked against OWASP — 2026-12-23
+
+Checked against the OWASP Forgot Password and Password Storage cheat sheets, and fixed what fell short:
+- **No automatic sign-in after a reset**: the rider signs in with the new password the usual way, and every phone is signed out.
+- **"Your password was changed" email** after any change (never containing the password).
+- **One reset email per account per minute**, on top of the per-network limit; the answer never reveals whether an account exists.
+- **New password typed twice** on the reset screens.
+- **Stronger hashing**: scrypt N=2^14, r=8, p=5 (an OWASP-listed setting; was p=1). Older hashes upgrade the next time the rider signs in.
+- 34 server tests.
+
 ## NorthRoute: choose your language — 2026-12-23
 
 - **Language picker on first open**, before sign-up: English, Français, 中文（简体）, ਪੰਜਾਬੀ, Español and Tagalog, each written in its own language. The phone's language is pre-selected, the screen switches the moment one is tapped, and the choice is remembered. Change it any time in Account → Language.

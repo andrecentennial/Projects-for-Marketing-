@@ -176,4 +176,8 @@ export const ES = {
   "You can change it any time in Account.": "Puedes cambiarlo cuando quieras en Cuenta.",
   "Language": "Idioma",
   "Translations were made with care but may not be perfect. Tell us if something reads wrong.": "Las traducciones se hicieron con cuidado, pero pueden no ser perfectas. Avísanos si algo no se entiende.",
+  "Password changed. Sign in with your new password.": "Contraseña cambiada. Inicia sesión con tu nueva contraseña.",
+  "Type the new password again": "Escribe de nuevo la nueva contraseña",
+  "The two passwords don't match.": "Las dos contraseñas no coinciden.",
+  "Save new password": "Guardar la nueva contraseña",
 };

@@ -1,7 +1,8 @@
 // Sign in, forgot password and change password: the basics a rider needs to get back in.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp, ensureIndexes, hashPassword, checkPassword, passwordProblem } from '../app.js';
+import crypto from 'node:crypto';
+import { createApp, ensureIndexes, hashPassword, checkPassword, passwordProblem, needsRehash, SCRYPT } from '../app.js';
 import { fakeDb } from './fake-db.js';
 
 let server, base, db, clock = Date.now();
@@ -77,7 +78,10 @@ test('an account made before passwords is told how to set one, and can by email'
   const wrongCode = code === '000000' ? '111111' : '000000';
   assert.equal((await call('/api/password/reset', { body: { email: 'old@example.com', code: wrongCode, newPassword: 'New pass 2027' } })).status, 401);
   const ok = await call('/api/password/reset', { body: { email: 'old@example.com', code, newPassword: 'New pass 2027' } });
-  assert.equal(ok.status, 200); assert.ok(ok.body.token);
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.token, undefined, 'no automatic sign-in after a reset (OWASP)');
+  assert.equal(sent.at(-1).subject, 'Your NorthRoute password was changed');
+  assert.ok(!sent.at(-1).text.includes('New pass 2027'), 'the password is never emailed');
   // a code works once
   assert.equal((await call('/api/password/reset', { body: { email: 'old@example.com', code, newPassword: 'Other pass 2027' } })).status, 401);
   assert.equal((await call('/api/login', { body: { email: 'old@example.com', password: 'New pass 2027' } })).status, 200);
@@ -146,4 +150,42 @@ test('the reset page is served, not cached and not indexed', async () => {
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('cache-control'), 'no-store');
   assert.match(await r.text(), /Choose a new password/);
+});
+
+test('a reset signs out every phone', async () => {
+  const reg = await call('/api/register', { body: { name: 'Out', email: 'out@example.com', password: 'Out pass 111' } });
+  assert.equal((await call('/api/passes', { method: 'GET', token: reg.body.token })).status, 200);
+  clock += 2 * 60_000;
+  await call('/api/password/forgot', { body: { email: 'out@example.com' } });
+  await call('/api/password/reset', { body: { email: 'out@example.com', code: codeFrom(sent.find((m) => m.to === 'out@example.com' && /code/.test(m.subject))), newPassword: 'Out pass 222' } });
+  assert.equal((await call('/api/passes', { method: 'GET', token: reg.body.token })).status, 401);
+});
+
+test('reset emails: at most one a minute per account, same answer either way', async () => {
+  await call('/api/register', { body: { name: 'Flood', email: 'flood@example.com', password: 'Flood pass 1' } });
+  const before = sent.length;
+  const a = await call('/api/password/forgot', { body: { email: 'flood@example.com' } });
+  const b = await call('/api/password/forgot', { body: { email: 'flood@example.com' } });
+  assert.deepEqual(a.body, b.body);
+  assert.equal(sent.length - before, 1);
+  clock += 61_000;
+  await call('/api/password/forgot', { body: { email: 'flood@example.com' } });
+  assert.equal(sent.length - before, 2);
+});
+
+test('passwords use the OWASP scrypt settings, and old weaker hashes upgrade at sign-in', async () => {
+  const h = await hashPassword('Upgrade me 123');
+  assert.equal(h.split('$').slice(1, 4).join(','), `${SCRYPT.N},${SCRYPT.r},${SCRYPT.p}`);
+  assert.equal(needsRehash(h), false);
+  // an older hash made with p=1
+  const salt = crypto.randomBytes(16);
+  const key = crypto.scryptSync('Upgrade me 123', salt, 64, { N: 16384, r: 8, p: 1 });
+  const old = `scrypt$16384$8$1$${salt.toString('base64')}$${key.toString('base64')}`;
+  assert.equal(needsRehash(old), true);
+  assert.equal(await checkPassword('Upgrade me 123', old), true);
+  await db.collection('riders').insertOne({ name: 'Up', email: 'up@example.com', fareType: 'Adult', passHash: old, tokenHash: 't-up', createdAt: new Date() });
+  assert.equal((await call('/api/login', { body: { email: 'up@example.com', password: 'Upgrade me 123' } })).status, 200);
+  const after = (await db.collection('riders').findOne({ email: 'up@example.com' })).passHash;
+  assert.equal(needsRehash(after), false);
+  assert.equal(await checkPassword('Upgrade me 123', after), true);
 });

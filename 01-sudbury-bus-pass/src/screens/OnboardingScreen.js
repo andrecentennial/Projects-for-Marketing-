@@ -48,6 +48,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
   const [email, setEmail] = useState('');
   const [fareType, setFareType] = useState('Adult');
   const [password, setPassword] = useState('');
+  const [password2, setPassword2] = useState(''); // new password typed twice when resetting (OWASP)
   const [busy, setBusy] = useState(false);
   // signup | login | forgot (ask for an emailed code) | reset (code + new password)
   // | restore (recovery code + new password) | code (show the new recovery code)
@@ -59,10 +60,18 @@ export default function OnboardingScreen({ onDone, resume = null }) {
 
   const done = async () => {
     await clearPendingCode();
+    if (pending.thenSignIn) { setPending(null); go('login', t('Password changed. Sign in with your new password.')); return; }
     onDone(pending.session);
   };
 
-  const go = (next, why = '') => { setNote(why); setCode(''); setPassword(''); setMode(next); };
+  // After a reset the rider signs in the usual way (no automatic sign-in, per OWASP). If the
+  // recovery code was used, it was replaced: show the new one first.
+  const afterReset = ({ recoveryCode }) => {
+    if (recoveryCode) { setPending({ session: null, recoveryCode, thenSignIn: true }); setMode('code'); return; }
+    go('login', t('Password changed. Sign in with your new password.'));
+  };
+
+  const go = (next, why = '') => { setNote(why); setCode(''); setPassword(''); setPassword2(''); setMode(next); };
 
   // Back button: each sign-in screen goes back one step; on the recovery code, check first.
   const BACK = { login: 'signup', forgot: 'login', reset: 'forgot', restore: 'login' };
@@ -127,8 +136,8 @@ export default function OnboardingScreen({ onDone, resume = null }) {
     await api.forgotPassword(email);
     go('reset', t('If {email} has an account, a 6-digit code is on its way. Check your junk folder too.', { email: email.trim() }));
   });
-  const reset = () => run('Could not change your password', async () => finish(await api.resetPassword({ email, code, newPassword: password })));
-  const restore = () => run('Could not sign in', async () => finish(await api.resetPassword({ email, recoveryCode: code, newPassword: password })));
+  const reset = () => run('Could not change your password', async () => afterReset(await api.resetPassword({ email, code, newPassword: password })));
+  const restore = () => run('Could not change your password', async () => afterReset(await api.resetPassword({ email, recoveryCode: code, newPassword: password })));
 
   const Note = () => (note ? <Text style={[type.small, { color: colors.text, marginBottom: space.md }]}>{note}</Text> : null);
   const Link = ({ label, onPress }) => (
@@ -146,6 +155,15 @@ export default function OnboardingScreen({ onDone, resume = null }) {
       placeholder={isNew ? t('New password (8+ characters)') : t('Password')} />
   );
   const strongEnough = password.length >= 8;
+  const matches = password === password2;
+  const confirmField = (
+    <>
+      <TextInput style={styles.input} placeholder={t('Type the new password again')} placeholderTextColor={colors.muted}
+        value={password2} onChangeText={setPassword2} secureTextEntry maxLength={200} autoCapitalize="none" autoCorrect={false}
+        textContentType="newPassword" autoComplete="new-password" accessibilityLabel={t('Type the new password again')} />
+      {password2 && !matches ? <Text style={[type.small, { color: colors.warn, marginBottom: space.sm }]}>{t("The two passwords don't match.")}</Text> : null}
+    </>
+  );
 
   if (mode === 'code' && pending) {
     return (
@@ -207,9 +225,10 @@ export default function OnboardingScreen({ onDone, resume = null }) {
           value={code} onChangeText={(v) => setCode(v.replace(/\D/g, ''))} keyboardType="number-pad"
           textContentType="oneTimeCode" autoComplete="one-time-code" accessibilityLabel={t('6-digit code we sent you')} />
         {passwordField(true)}
+        {confirmField}
         <Link label={t('Send a new code')} onPress={sendCode} />
         <View style={{ flex: 1 }} />
-        <BigButton label={busy ? t('Saving…') : t('Save and sign in')} onPress={reset} disabled={busy || code.length !== 6 || !strongEnough} />
+        <BigButton label={busy ? t('Saving…') : t('Save new password')} onPress={reset} disabled={busy || code.length !== 6 || !strongEnough || !matches} />
       </Shell>
     );
   }
@@ -227,10 +246,11 @@ export default function OnboardingScreen({ onDone, resume = null }) {
         <TextInput style={styles.input} placeholder={t('Recovery code, like K7PM-2XQF-9WRT')} placeholderTextColor={colors.muted} maxLength={20}
           value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} accessibilityLabel={t('Recovery code')} />
         {passwordField(true)}
+        {confirmField}
         <Link label={t('Lost your recovery code? Reset by email')} onPress={() => go('forgot')} />
         <View style={{ flex: 1 }} />
-        <BigButton label={busy ? t('Signing in…') : t('Sign in')} onPress={restore}
-          disabled={busy || !email || code.replace(/[^A-Za-z0-9]/g, '').length < 12 || !strongEnough} />
+        <BigButton label={busy ? t('Saving…') : t('Save new password')} onPress={restore}
+          disabled={busy || !email || code.replace(/[^A-Za-z0-9]/g, '').length < 12 || !strongEnough || !matches} />
       </Shell>
     );
   }

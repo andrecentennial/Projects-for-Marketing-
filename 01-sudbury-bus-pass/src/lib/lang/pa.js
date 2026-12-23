@@ -176,4 +176,8 @@ export const PA = {
   "You can change it any time in Account.": "ਤੁਸੀਂ ਇਸਨੂੰ ਕਦੇ ਵੀ ਖਾਤੇ ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ।",
   "Language": "ਭਾਸ਼ਾ",
   "Translations were made with care but may not be perfect. Tell us if something reads wrong.": "ਅਨੁਵਾਦ ਧਿਆਨ ਨਾਲ ਕੀਤੇ ਗਏ ਹਨ, ਪਰ ਹੋ ਸਕਦਾ ਹੈ ਪੂਰੀ ਤਰ੍ਹਾਂ ਸਹੀ ਨਾ ਹੋਣ। ਜੇ ਕੁਝ ਠੀਕ ਨਾ ਲੱਗੇ ਤਾਂ ਸਾਨੂੰ ਦੱਸੋ।",
+  "Password changed. Sign in with your new password.": "ਪਾਸਵਰਡ ਬਦਲ ਗਿਆ। ਆਪਣੇ ਨਵੇਂ ਪਾਸਵਰਡ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ।",
+  "Type the new password again": "ਨਵਾਂ ਪਾਸਵਰਡ ਦੁਬਾਰਾ ਲਿਖੋ",
+  "The two passwords don't match.": "ਦੋਵੇਂ ਪਾਸਵਰਡ ਮੇਲ ਨਹੀਂ ਖਾਂਦੇ।",
+  "Save new password": "ਨਵਾਂ ਪਾਸਵਰਡ ਸੰਭਾਲੋ",
 };

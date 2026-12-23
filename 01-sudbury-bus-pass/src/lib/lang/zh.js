@@ -176,4 +176,8 @@ export const ZH = {
   "You can change it any time in Account.": "你可以随时在“账户”中更改。",
   "Language": "语言",
   "Translations were made with care but may not be perfect. Tell us if something reads wrong.": "翻译经过认真处理，但可能并不完美。如有不通顺的地方，请告诉我们。",
+  "Password changed. Sign in with your new password.": "密码已更改。请用新密码登录。",
+  "Type the new password again": "再次输入新密码",
+  "The two passwords don't match.": "两次输入的密码不一致。",
+  "Save new password": "保存新密码",
 };

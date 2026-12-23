@@ -61,9 +61,16 @@ export function passwordProblem(pw) {
   if (/^(.)\1+$/.test(pw) || /^(password|12345678|123456789|qwertyui)/i.test(pw)) return 'That password is too easy to guess';
   return null;
 }
+// OWASP Password Storage Cheat Sheet: N=2^14, r=8, p=5 is one of its equivalent minimums
+// (16 MiB, which suits a small server). Raise these later; old hashes upgrade at sign-in.
+export const SCRYPT = { N: 16384, r: 8, p: 5 };
+export const needsRehash = (stored) => {
+  const [, N, r, p] = String(stored || '').split('$');
+  return +N < SCRYPT.N || +r < SCRYPT.r || +p < SCRYPT.p;
+};
 export async function hashPassword(pw) {
   const salt = crypto.randomBytes(16);
-  const [N, r, p] = [16384, 8, 1];
+  const { N, r, p } = SCRYPT;
   const key = await scrypt(pw.normalize('NFC'), salt, N, r, p);
   return `scrypt$${N}$${r}$${p}$${salt.toString('base64')}$${key.toString('base64')}`;
 }
@@ -93,6 +100,7 @@ const LOCK_AFTER = 8;            // wrong passwords in a row before a pause
 const LOCK_MS = 15 * 60_000;     // pause length
 const RESET_MS = 15 * 60_000;    // emailed codes last 15 minutes
 const RESET_TRIES = 5;           // wrong codes before the code is cancelled
+const RESET_COOLDOWN_MS = 60_000; // one reset email per account per minute
 
 // Make sure each index exists with the right options. If an older index has the same
 // keys but is missing `unique`, replace it rather than crash on start-up.
@@ -294,18 +302,23 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       await riders.updateOne({ _id: rider._id }, { $set: { failedLogins: fails, lockedUntil: fails >= LOCK_AFTER ? now() + LOCK_MS : 0 } });
       return wrong();
     }
-    res.json(await newSession(rider));
+    // Hashed with older, weaker settings? Upgrade it now, while we know the password.
+    const upgrade = needsRehash(rider.passHash) ? { passHash: await hashPassword(password) } : {};
+    res.json(await newSession(rider, upgrade));
   });
 
   // Forgot password, step 1: email a 6-digit code. The answer is the same whether or not the
   // email has an account, so this can't be used to find out who uses NorthRoute.
-  app.post('/api/password/forgot', limiter({ windowMs: 60_000, max: 5 }), async (req, res) => {
+  app.post('/api/password/forgot', limiter({ windowMs: 60_000, max: 10 }), async (req, res) => {
     const email = str(req.body?.email, 200).toLowerCase();
     if (!EMAIL.test(email)) return res.status(400).json({ error: 'Enter a valid email' });
     if (!mailer) {
       return res.status(503).json({ error: 'Email reset is not switched on yet. Use your recovery code instead.', code: 'NO_EMAIL' });
     }
     const rider = await riders.findOne({ email });
+    // Per account: one email a minute at most, so nobody can flood someone's inbox. The answer
+    // stays the same, so this can't be used to find out who has an account either.
+    if (rider && now() - (rider.resetSentAt || 0) < RESET_COOLDOWN_MS) return res.json({ sent: true });
     if (rider) {
       const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
       // The email carries both: a 6-digit code to type into the app, and a link that opens a
@@ -314,7 +327,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       const linkToken = crypto.randomBytes(32).toString('base64url');
       const base = (publicUrl || '').replace(/\/+$/, '');
       await riders.updateOne({ _id: rider._id }, { $set: {
-        resetHash: sha256(`${rider._id}:${code}`), resetLinkHash: sha256(linkToken), resetUntil: now() + RESET_MS, resetTries: 0,
+        resetHash: sha256(`${rider._id}:${code}`), resetLinkHash: sha256(linkToken), resetUntil: now() + RESET_MS, resetTries: 0, resetSentAt: now(),
       } });
       const link = base ? `\n\nOr tap this link to choose a new password:\n${base}/reset#t=${linkToken}` : '';
       try {
@@ -331,8 +344,20 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     res.json({ sent: true });
   });
 
+  // After any password change, tell the owner by email (OWASP: never include the password).
+  // If it wasn't them, this is how they find out. Failure to send never blocks the change.
+  const tellPasswordChanged = async (to) => {
+    if (!mailer || !to) return;
+    try {
+      await mailer({
+        to,
+        subject: 'Your NorthRoute password was changed',
+        text: "Your NorthRoute password was just changed.\n\nIf this was you, there's nothing else to do.\n\nIf it wasn't you, open NorthRoute, tap Forgot password and choose a new one right away.",
+      });
+    } catch (e) { Sentry.captureException?.(e); }
+  };
+
   // Forgot password, step 2: the emailed code (or the recovery code) + a new password.
-  // Signs this phone in.
   app.post('/api/password/reset', limiter({ windowMs: 60_000, max: 20 }), async (req, res) => {
     const email = str(req.body?.email, 200).toLowerCase();
     const bad = () => res.status(401).json({ error: 'That code is wrong or has expired. Ask for a new one.' });
@@ -349,7 +374,9 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       if (weak) return res.status(400).json({ error: weak });
       await riders.updateOne({ _id: byLink._id }, { $set: {
         passHash: await hashPassword(req.body.newPassword), resetHash: null, resetLinkHash: null, resetUntil: 0, resetTries: 0, failedLogins: 0, lockedUntil: 0,
+        tokenHash: sha256(crypto.randomBytes(32).toString('hex')), // every phone signs in again
       } });
+      await tellPasswordChanged(byLink.email);
       return res.json({ ok: true });
     }
 
@@ -373,8 +400,14 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       return bad();
     }
     if (weak) return res.status(400).json({ error: weak });
-    extra = { ...extra, passHash: await hashPassword(req.body.newPassword), resetHash: null, resetLinkHash: null, resetUntil: 0, resetTries: 0 };
-    res.json({ ...(await newSession(rider, extra)), ...(newRecovery ? { recoveryCode: newRecovery } : {}) });
+    // OWASP: no automatic sign-in after a reset. Every phone is signed out, and the rider signs
+    // in with the new password the usual way, which also proves they know it.
+    await riders.updateOne({ _id: rider._id }, { $set: {
+      ...extra, passHash: await hashPassword(req.body.newPassword), resetHash: null, resetLinkHash: null, resetUntil: 0, resetTries: 0,
+      failedLogins: 0, lockedUntil: 0, tokenHash: sha256(crypto.randomBytes(32).toString('hex')),
+    } });
+    await tellPasswordChanged(rider.email);
+    res.json({ ok: true, ...(newRecovery ? { recoveryCode: newRecovery } : {}) });
   });
 
   // Signed in: set a password (accounts made before passwords) or change it.
@@ -385,6 +418,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       return res.status(401).json({ error: 'Your current password is wrong' });
     }
     await riders.updateOne({ _id: req.rider._id }, { $set: { passHash: await hashPassword(req.body.newPassword), failedLogins: 0, lockedUntil: 0 } });
+    await tellPasswordChanged(req.rider.email);
     res.json({ ok: true });
   });
 

@@ -176,4 +176,8 @@ export const TL = {
   "You can change it any time in Account.": "Mapapalitan mo ito anumang oras sa Account.",
   "Language": "Wika",
   "Translations were made with care but may not be perfect. Tell us if something reads wrong.": "Maingat na isinalin ang mga ito pero baka hindi perpekto. Sabihan kami kung may mali.",
+  "Password changed. Sign in with your new password.": "Napalitan na ang password. Mag-sign in gamit ang bago mong password.",
+  "Type the new password again": "I-type ulit ang bagong password",
+  "The two passwords don't match.": "Hindi magkatugma ang dalawang password.",
+  "Save new password": "I-save ang bagong password",
 };
