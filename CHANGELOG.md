@@ -2,6 +2,12 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Drecoszns: animated load-in, welcome screen and "Hi {name}" — 2026-12-22
+
+- **Load-in:** the sun rises over a green hill, its rays turn, three solar panels slide up and the name fades in (about 1.6 s). Starts on the splash screen's colour so there's no flash; tap to skip; Reduce Motion shows a still version.
+- **Welcome screen** on first open: "What should we call you?" with Get started or Skip for now. The name is saved only on the phone (no password, no server): Drecoszns has no accounts, and Apple rejects apps that force a login they don't need (rule 5.1.1).
+- The calculator now says "Hi Andre" with a Change name link. Privacy notice updated. 3 new tests (name cleaning, first name, damaged saved data).
+
 ## NorthRoute: "Hi {first name}" at the top — 2026-12-22
 
 - The pass screen now opens with "Hi Andre" (first name of whoever is signed in; "Bonjour" in French), with the fare type underneath. Falls back to "Hi there" for an empty name and shortens very long ones. 3 new tests.

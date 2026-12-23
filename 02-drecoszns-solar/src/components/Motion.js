@@ -76,3 +76,5 @@ export function Appear({ children, delay = 0, style }) {
     </Animated.View>
   );
 }
+
+export const prefersReducedMotion = () => reduceMotion;

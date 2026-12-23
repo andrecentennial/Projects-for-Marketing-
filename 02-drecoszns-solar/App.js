@@ -5,6 +5,9 @@ import Tap from './src/components/Tap';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { REGIONS } from './src/lib/regions.js';
 import { restoreSettings, SETTINGS_KEY } from './src/lib/settings.js';
+import { restoreProfile, firstName, PROFILE_KEY } from './src/lib/profile.js';
+import LoadIn from './src/components/LoadIn';
+import WelcomeScreen from './src/screens/WelcomeScreen';
 import { estimate, addOnValue, checkInput, readNumber, batteryFor, SHADE, FACING, USAGE, WIND_TURBINES, WIND_SITES } from './src/lib/solar.js';
 import WhyThisMatters from './src/components/WhyThisMatters';
 import { SpringPressable, TickerText, Appear } from './src/components/Motion';
@@ -75,6 +78,32 @@ function App() {
   }, [regionId, monthlyKwh, rate, essentialKw, hours, shade, facing, usage, nightBattery, wind, windSite, check]);
   const battery = result?.battery ?? batteryFor({ essentialKw, hours });
 
+  // Load-in, then the welcome screen the first time (or after "Change name"), then the calculator.
+  const [phase, setPhase] = useState('loading'); // loading | welcome | app
+  const [profile, setProfile] = useState(null);   // null until read from the phone
+  const [introDone, setIntroDone] = useState(false);
+  useEffect(() => {
+    AsyncStorage.getItem(PROFILE_KEY).then((raw) => setProfile(restoreProfile(raw)))
+      .catch(() => setProfile(restoreProfile(null)));
+  }, []);
+  useEffect(() => {
+    if (phase === 'loading' && introDone && profile) setPhase(profile.welcomed ? 'app' : 'welcome');
+  }, [phase, introDone, profile]);
+  const saveProfile = (name) => {
+    const next = { name, welcomed: true };
+    setProfile(next);
+    AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(next)).catch(() => {});
+    setPhase('app');
+  };
+  const hello = firstName(profile?.name);
+
+  if (phase === 'loading') {
+    return <SafeAreaProvider><LoadIn onDone={() => setIntroDone(true)} /></SafeAreaProvider>;
+  }
+  if (phase === 'welcome') {
+    return <SafeAreaProvider><WelcomeScreen initialName={profile?.name ?? ''} onContinue={saveProfile} /></SafeAreaProvider>;
+  }
+
   return (
     <SafeAreaProvider>
       <SafeAreaView style={s.root}>
@@ -83,6 +112,12 @@ function App() {
             <View style={{ flex: 1, backgroundColor: C.ink }} /><View style={{ flex: 1, backgroundColor: C.green }} /><View style={{ flex: 1, backgroundColor: C.sun }} />
           </View>
           <Text style={s.brand}><Text style={{ color: C.sun }}>☀</Text> Drecoszns</Text>
+          <View style={s.helloRow}>
+            <Text style={s.hello} accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.6}>{hello ? `Hi ${hello}` : 'Hi there'}</Text>
+            <Tap onPress={() => setPhase('welcome')} accessibilityRole="button" accessibilityLabel={hello ? 'Change your name' : 'Add your name'} style={{ paddingHorizontal: 8 }}>
+              <Text style={s.helloLink}>{hello ? 'Change name' : 'Add your name'}</Text>
+            </Tap>
+          </View>
           <Text style={s.muted}>Solar for every season — Jamaica & Canada</Text>
 
           <View style={s.row}>
@@ -301,6 +336,9 @@ const s = StyleSheet.create({
   brand: { fontSize: 32, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
   deepCard: { backgroundColor: C.deep, borderTopColor: C.sun },
   muted: { color: C.muted },
+  helloRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
+  hello: { flexShrink: 1, fontSize: 20, fontWeight: '700', color: C.green },
+  helloLink: { color: C.green, fontSize: 15, fontWeight: '600', textDecorationLine: 'underline' },
   label: { marginTop: 16, marginBottom: 6, fontWeight: '600', color: C.ink },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 10, minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: C.green, backgroundColor: C.card },
