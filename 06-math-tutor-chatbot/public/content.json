@@ -39,7 +39,7 @@
     },
     {
       "q": "Why are fractions exact?",
-      "a": "Quorvi does arithmetic with exact fractions, so 1/3 + 1/6 is 1/2, not 0.4999."
+      "a": "Quotie does arithmetic with exact fractions, so 1/3 + 1/6 is 1/2, not 0.4999."
     },
     {
       "q": "Do I need an account?",
@@ -87,7 +87,7 @@
   ],
   "reviewEveryDays": 180,
   "seo": {
-    "name": "Quorvi",
+    "name": "Quotie",
     "description": "Free math help for high-school students that shows every step and the rule behind it: arithmetic, equations and percentages, with exact fractions.",
     "type": "WebApplication",
     "category": "EducationalApplication",

@@ -28,12 +28,12 @@ What is changing in marketing and app platforms, what this repo now does about e
 **What's changing:** the EU AI Act's transparency rules (Article 50) apply from August 2, 2026. People must be told when they are talking to an AI, and realistic AI-made content must be disclosed ([Goodwin](https://www.goodwinlaw.com/en/insights/publications/2026/08/alerts-technology-dpc-eu-ai-act-transparency-obligations-now-in-force)). TikTok, YouTube and Instagram each have their own AI labels.
 
 **Done here:**
-- Quorvi marks every AI-written hint "AI hint", and says under the input that worked steps come from its own solver and AI only writes word-problem hints.
+- Quotie marks every AI-written hint "AI hint", and says under the input that worked steps come from its own solver and AI only writes word-problem hints.
 - Content Studio has a "This video uses AI-made voices, people or scenes" switch. It adds "Made with help from AI" to the caption and says where each platform's AI label is.
 
 ## 4. Accessibility becomes a buying requirement
 
-**What's changing:** in the US, state and local governments, including public schools, universities and transit agencies, must meet WCAG 2.1 AA for web content and apps, and their contractors are covered too ([HUB International](https://www.hubinternational.com/en-us/hub-resources/absence-management-bulletins/2026/12/ada-title-ii-web-accessibility-deadlines/)). The deadlines are April 26, 2027 for large entities and April 26, 2028 for smaller ones and special districts ([University of Arizona](https://accessibility.arizona.edu/news/doj-issues-interim-final-rule-title-ii-digital-accessibility-compliance-dates)). Ontario's AODA already requires WCAG 2.0 AA for larger organizations. NorthRoute (transit agencies), Quorvi (schools) and CourtCommand (school gyms) all sell to these buyers.
+**What's changing:** in the US, state and local governments, including public schools, universities and transit agencies, must meet WCAG 2.1 AA for web content and apps, and their contractors are covered too ([HUB International](https://www.hubinternational.com/en-us/hub-resources/absence-management-bulletins/2026/12/ada-title-ii-web-accessibility-deadlines/)). The deadlines are April 26, 2027 for large entities and April 26, 2028 for smaller ones and special districts ([University of Arizona](https://accessibility.arizona.edu/news/doj-issues-interim-final-rule-title-ii-digital-accessibility-compliance-dates)). Ontario's AODA already requires WCAG 2.0 AA for larger organizations. NorthRoute (transit agencies), Quotie (schools) and CourtCommand (school gyms) all sell to these buyers.
 
 **Done here:** `tools/a11y_check.py` runs axe-core with **WCAG 2.2 AA** rules (stricter than the 2.1 AA the law asks for) on all 15 pages, in light and dark mode, at phone and desktop widths, on every push. It found and fixed 38 problems: low-contrast colours on six sites, the toolkit and the portfolio, and two scroll areas the keyboard couldn't reach. It now reports zero.
 
@@ -66,6 +66,6 @@ TikTok's US business now sits in a majority US-owned joint venture, finalized Ja
 | January | Apple and Google policy updates; answer any new store questionnaires | App Store Connect, Play Console |
 | March | Re-check platform text limits and video lengths | `08-creator-toolkit/lib/platforms.js` |
 | Spring | Upgrade Expo SDK (`npx expo install --fix`), rebuild both apps | `01-…`, `02-…` |
-| September | New EQAO math results → update Quorvi facts | `06-…/website/content.json` |
+| September | New EQAO math results → update Quotie facts | `06-…/website/content.json` |
 | Each quarter | Roblox quarterly results → update Bandit Breaker facts | `05-…/website/content.json` |
 | Before any pilot | Screen-reader test, privacy review, accessibility statement | `docs/ACCESSIBILITY.md` |

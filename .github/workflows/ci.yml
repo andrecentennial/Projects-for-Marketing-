@@ -26,7 +26,7 @@ jobs:
         run: python3 tools/sync_content.py --check
       - name: Terms page matches legal/TERMS.md
         run: pip install markdown==3.11 && python3 tools/build_legal.py --check
-      - name: Quorvi server's copy of the motion files matches shared/
+      - name: Quotie server's copy of the motion files matches shared/
         run: cmp shared/motion.css 06-math-tutor-chatbot/public/shared/motion.css && cmp shared/motion.js 06-math-tutor-chatbot/public/shared/motion.js
 
   accessibility:
@@ -106,7 +106,7 @@ jobs:
         run: |
           docker build -t rideeasy-api 01-sudbury-bus-pass/server
           docker build -t mathbuddy 06-math-tutor-chatbot
-      - name: Quorvi answers its health check
+      - name: Quotie answers its health check
         run: |
           docker run -d -p 3000:3000 --name mb mathbuddy
           for i in $(seq 1 20); do curl -fs localhost:3000/api/health && exit 0; sleep 1; done

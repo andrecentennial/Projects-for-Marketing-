@@ -263,7 +263,7 @@ def save_resized(src, dst, px):
 
 
 TITLES = {'rideeasy': 'NorthRoute', 'drecoszns': 'Drecoszns', 'breakboard': 'BreakBoard', 'courtcommand': 'CourtCommand',
-          'banditbreaker': 'Bandit Breaker', 'mathbuddy': 'Quorvi', 'portfolio': 'Andre Blake', 'toolkit': 'Creator Toolkit'}
+          'banditbreaker': 'Bandit Breaker', 'mathbuddy': 'Quotie', 'portfolio': 'Andre Blake', 'toolkit': 'Creator Toolkit'}
 
 
 def write_manifest(web, name, colour):

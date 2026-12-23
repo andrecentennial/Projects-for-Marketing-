@@ -1,4 +1,4 @@
-// "Try it first": compares a student's own answer with the solver's, so Quorvi can say
+// "Try it first": compares a student's own answer with the solver's, so Quotie can say
 // "right", "close" or "not yet" before showing any working. Accepts 4, x = 4, x=4, 8/2,
 // 0.5 for 1/2, 25 or 25% for a percent, and a rounded decimal (counted as "close").
 import { solve, extractExpression } from './solver.js';

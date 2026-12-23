@@ -15,7 +15,7 @@ PROJECTS = {
     "NorthRoute app": "01-sudbury-bus-pass",
     "NorthRoute server": "01-sudbury-bus-pass/server",
     "Drecoszns app": "02-drecoszns-solar",
-    "Quorvi server": "06-math-tutor-chatbot",
+    "Quotie server": "06-math-tutor-chatbot",
 }
 # Licences that allow commercial, closed-source use with at most a credit.
 ALLOWED = {

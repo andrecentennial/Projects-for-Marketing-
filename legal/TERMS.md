@@ -13,7 +13,7 @@ These terms cover every app, website and game in the **Projects for Marketing** 
 | BreakBoard | Break planner for shift workers |
 | CourtCommand | Gym divider simulator |
 | Bandit Breaker | Roblox game |
-| Quorvi | Math tutor chat |
+| Quotie | Math tutor chat |
 | Creator Toolkit | Content studio, link hub and growth tracker |
 | Portfolio site | Andre Blake's portfolio |
 
@@ -43,7 +43,7 @@ The source code is published on GitHub so people can see the work. Being able to
 ## 3. Eligibility and accounts
 
 - You must be **13 or older** to use a Service with an account. If you are under the age of majority where you live (18 or 19 in most of Canada, 18 in Jamaica), a parent or guardian must agree to these terms for you.
-- **Quorvi** can be used by younger students only with a parent, guardian or teacher who sets it up and supervises.
+- **Quotie** can be used by younger students only with a parent, guardian or teacher who sets it up and supervises.
 - Keep your sign-in details and NorthRoute recovery code private. You're responsible for what happens in your account unless it was our fault. If you think someone else got in, tell us through the support page straight away.
 - Give true information when you sign up. One person per account.
 
@@ -58,7 +58,7 @@ The source code is published on GitHub so people can see the work. Being able to
 
 ## 5. Your content
 
-"Your content" is anything you type, upload or create in a Service: posts and captions in Creator Toolkit, staff lists in BreakBoard, questions in Quorvi, numbers in Drecoszns, and so on.
+"Your content" is anything you type, upload or create in a Service: posts and captions in Creator Toolkit, staff lists in BreakBoard, questions in Quotie, numbers in Drecoszns, and so on.
 
 - **You own your content.** We don't claim it.
 - You give us permission to store, process and show your content **only so the Service can work for you** (for example, saving your drafts or showing your links page). This permission ends when you delete the content or your account, except for copies we must keep by law or that sit in backups until they expire.
@@ -76,7 +76,7 @@ Some Services let you enter details about other people: coworkers in BreakBoard,
 
 ## 7. Third-party services
 
-The Services rely on companies we don't control, including Stripe (payments), MongoDB Atlas and Render (hosting), Sentry (error reports), GitHub Pages (websites), Anthropic (Quorvi's AI answers, when turned on), Roblox (Bandit Breaker), and Apple and Google (app stores). Using those parts of a Service means their terms and privacy policies also apply.
+The Services rely on companies we don't control, including Stripe (payments), MongoDB Atlas and Render (hosting), Sentry (error reports), GitHub Pages (websites), Anthropic (Quotie's AI answers, when turned on), Roblox (Bandit Breaker), and Apple and Google (app stores). Using those parts of a Service means their terms and privacy policies also apply.
 
 **Names we mention but don't own.** GOVA Transit, the City of Greater Sudbury, Dayforce, Roblox, Apple Pay, Google Pay, Stripe and other names belong to their owners. We use them only to say what our products work with. **None of these companies sponsors, endorses or is connected with our products.**
 
@@ -90,14 +90,14 @@ Don't use a Service to:
 - send spam or automated bulk messages;
 - try to get into accounts, systems or data that aren't yours, overload our servers, or get around rate limits, payment checks or security features;
 - buy NorthRoute passes with a card that isn't yours, or resell or copy passes;
-- cheat on graded tests or exams with Quorvi where your school forbids it;
+- cheat on graded tests or exams with Quotie where your school forbids it;
 - control **real** gym equipment with CourtCommand. It is a simulator only, until a facility has approved and tested a real installation.
 
 We may remove content or suspend access that breaks these rules. Where it's safe and lawful, we'll tell you why.
 
 ## 9. Our intellectual property
 
-The apps, websites, games, code, designs, text, graphics, logos, icons, colours and layouts, and the names **NorthRoute, Drecoszns, BreakBoard, CourtCommand, Bandit Breaker, Quorvi and Creator Toolkit** as used for these products, belong to Andre Blake (or are licensed to him). All rights not given to you in section 2 are kept.
+The apps, websites, games, code, designs, text, graphics, logos, icons, colours and layouts, and the names **NorthRoute, Drecoszns, BreakBoard, CourtCommand, Bandit Breaker, Quotie and Creator Toolkit** as used for these products, belong to Andre Blake (or are licensed to him). All rights not given to you in section 2 are kept.
 
 Open-source parts are used under their own licences, listed in THIRD_PARTY_NOTICES.md.
 
@@ -112,7 +112,7 @@ The Services are provided **"as is" and "as available."** As far as the law allo
 In particular:
 
 - **Drecoszns** gives **estimates**, not engineering, electrical or financial advice. Solar output, wind output, battery life and savings depend on weather, site, equipment and prices that we can't know. Get quotes and a site assessment from a licensed installer before you buy anything.
-- **Quorvi's** answers can be wrong. Check important work with a teacher.
+- **Quotie's** answers can be wrong. Check important work with a teacher.
 - **BreakBoard** is a planning aid. Your employer remains responsible for following employment standards law (for example Ontario's Employment Standards Act, 2000). The rule checks it shows are reminders, not legal advice.
 - **NorthRoute** shows passes; the transit agency decides fares, rules and whether a pass is accepted.
 
@@ -193,7 +193,7 @@ We may update these terms when the Services or the law change. The date at the t
 
 **Bandit Breaker.** Played on Roblox, so the Roblox Terms of Use and Community Standards also apply. Not made, sponsored or endorsed by Roblox Corporation.
 
-**Quorvi.** Built to teach, not to hand in answers. AI-generated answers may be wrong and are labelled when used. Don't type personal information into the chat.
+**Quotie.** Built to teach, not to hand in answers. AI-generated answers may be wrong and are labelled when used. Don't type personal information into the chat.
 
 **Creator Toolkit.** Your drafts, links and stats are saved in your own browser on your device. Clearing your browser data deletes them, so export a backup. You're responsible for having the rights to everything you post.
 

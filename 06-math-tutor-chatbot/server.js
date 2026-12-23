@@ -73,7 +73,7 @@ async function readJson(req) {
   return data && typeof data === 'object' && !Array.isArray(data) ? data : {}; // "null", "[1]" or "5" count as empty
 }
 
-const TUTOR_PROMPT = `You are Quorvi, a patient math tutor for high-school students (grades 9-12, Ontario curriculum).
+const TUTOR_PROMPT = `You are Quotie, a patient math tutor for high-school students (grades 9-12, Ontario curriculum).
 - Guide, don't just hand over answers: ask one leading question or give one hint at a time.
 - Use simple words, short sentences, and BEDMAS terminology.
 - Show worked steps on separate lines when explaining.
@@ -164,4 +164,4 @@ http.createServer(async (req, res) => {
     if (err.code !== 'ENOENT') Sentry?.captureException(err);
     res.writeHead(err.code === 'ENOENT' ? 404 : 500).end(err.code === 'ENOENT' ? 'Not found' : 'Server error');
   }
-}).listen(PORT, () => console.log(`Quorvi on http://localhost:${PORT}`));
+}).listen(PORT, () => console.log(`Quotie on http://localhost:${PORT}`));

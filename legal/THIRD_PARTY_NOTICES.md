@@ -93,7 +93,7 @@ Needs a note:
 - `lightningcss-linux-x64-musl@1.33.0` — MPL-2.0: lightningcss, build tool only; share changes only if you edit its own files.
 - `lightningcss@1.33.0` — MPL-2.0: lightningcss, build tool only; share changes only if you edit its own files.
 
-## Quorvi server (`06-math-tutor-chatbot`)
+## Quotie server (`06-math-tutor-chatbot`)
 
 | Licence | Packages |
 |---|---|

@@ -29,7 +29,7 @@ What each project needs before real customers use it. Built-in means the repo al
 
 **Bandit Breaker.** Roblox content maturity questionnaire, community standards, cosmetics-only purchases. Use a revenue-share agreement in writing with any artist or co-developer.
 
-**Quorvi.** School-board privacy review before a pilot, parent consent for student accounts, and a clear rule that arithmetic comes from the tested solver, never from the AI.
+**Quotie.** School-board privacy review before a pilot, parent consent for student accounts, and a clear rule that arithmetic comes from the tested solver, never from the AI.
 
 ## Keeping it current (monthly, 15 minutes)
 

@@ -6,7 +6,7 @@
 |---|---|---|
 | NorthRoute API | https://rideeasy-api.onrender.com | [/api/health](https://rideeasy-api.onrender.com/api/health) |
 | NorthRoute admin panel | https://rideeasy-api.onrender.com/admin/ | Sign in with `ADMIN_TOKEN` from Render > rideeasy-api > Environment |
-| Quorvi | https://mathbuddy-uscx.onrender.com | [/api/health](https://mathbuddy-uscx.onrender.com/api/health) |
+| Quotie | https://mathbuddy-uscx.onrender.com | [/api/health](https://mathbuddy-uscx.onrender.com/api/health) |
 
 NorthRoute uses the Atlas database user `projects-app` (read/write on `rideeasy` and `mathbuddy` only). The NorthRoute app's `eas.json` already points at the live API.
 
@@ -17,7 +17,7 @@ The websites are already live on GitHub Pages. Two projects also have a server:
 | Server | What it does | Needs |
 |---|---|---|
 | NorthRoute API (`01-sudbury-bus-pass/server`) | Passes, fares, notices, admin panel, Stripe test payments | MongoDB (required), Stripe test key (optional: demo mode without it) |
-| Quorvi (`06-math-tutor-chatbot`) | Serves the tutor, saves practice progress, AI word-problem hints | Nothing required. MongoDB turns on progress, an Anthropic key turns on AI hints |
+| Quotie (`06-math-tutor-chatbot`) | Serves the tutor, saves practice progress, AI word-problem hints | Nothing required. MongoDB turns on progress, an Anthropic key turns on AI hints |
 
 Both have a `Dockerfile` and a health check at `/api/health`. GitHub builds both images on every push (the "Server images" check), so a broken build shows up before you deploy.
 
@@ -32,7 +32,7 @@ Both have a `Dockerfile` and a health check at `/api/health`. GitHub builds both
    - `MONGODB_URI`: the string from step 1.
    - `STRIPE_SECRET_KEY`: a `sk_test_...` key, or leave it blank for demo mode.
    - `STRIPE_WEBHOOK_SECRET`: leave blank while `STRIPE_SECRET_KEY` is blank. If you add a Stripe key, add this at the same time (step 6): the server won't start with a Stripe key but no webhook secret, because without it fake "payment succeeded" messages could be accepted.
-   - `ANTHROPIC_API_KEY`: optional. Quorvi caps AI answers at 6 a minute per visitor and 300 a day in total to protect your bill; change the daily cap with `AI_DAILY_LIMIT`.
+   - `ANTHROPIC_API_KEY`: optional. Quotie caps AI answers at 6 a minute per visitor and 300 a day in total to protect your bill; change the daily cap with `AI_DAILY_LIMIT`.
 
    `ADMIN_TOKEN` is generated for you. Find it under the service's Environment tab.
 5. **Check it.** Open `https://rideeasy-api-XXXX.onrender.com/api/health`. You should see `{"ok":true,...}`. The admin panel is at `/admin/`.
@@ -53,7 +53,7 @@ For Canadian hosting, which the privacy notices promise before public launch:
 ## Before a real pilot
 
 - [ ] Production Atlas cluster in Canada (paid tier for backups).
-- [ ] Separate database users for NorthRoute and Quorvi, each limited to its own database.
+- [ ] Separate database users for NorthRoute and Quotie, each limited to its own database.
 - [ ] Atlas network access limited to the host's outbound IPs.
 - [ ] Stripe live mode approved by the agency. This needs a code change: `index.js` refuses live keys on purpose.
 - [ ] Privacy notices reviewed (a college legal clinic can help) and contact emails filled in.

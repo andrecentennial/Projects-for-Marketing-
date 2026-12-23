@@ -9,7 +9,7 @@ export const PROJECTS = [
   { id: 'breakboard', search: 'staff break schedule', name: 'BreakBoard', folder: '03-gym-scheduler', tags: ['#scheduling', '#gymlife', '#automation', '#buildinpublic'], pitch: 'a tool that places every staff break without leaving an area short' },
   { id: 'courtcommand', search: 'gym divider safety', name: 'CourtCommand', folder: '04-gym-automation', tags: ['#smartgym', '#automation', '#safety', '#buildinpublic'], pitch: 'one-tap gym setup that moves dividers and nets one at a time, safely' },
   { id: 'banditbreaker', search: 'Roblox anime RPG', name: 'Bandit Breaker', folder: '05-roblox-games', tags: ['#Roblox', '#gamedev', '#indiegame', '#RobloxDev'], pitch: 'an anime Roblox RPG where combat takes skill, not grinding' },
-  { id: 'mathbuddy', search: 'how to solve equations step by step', name: 'Quorvi', folder: '06-math-tutor-chatbot', tags: ['#math', '#edtech', '#Ontario', '#buildinpublic'], pitch: 'a free math helper that shows every step and the rule behind it' },
+  { id: 'mathbuddy', search: 'how to solve equations step by step', name: 'Quotie', folder: '06-math-tutor-chatbot', tags: ['#math', '#edtech', '#Ontario', '#buildinpublic'], pitch: 'a free math helper that shows every step and the rule behind it' },
 ];
 
 export const SITE_BASE = 'https://andrecentennial.github.io/Projects-for-Marketing-';

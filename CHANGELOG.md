@@ -2,6 +2,10 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Math app renamed to Quotie — 2026-12-22
+
+- Quorvi → Quotie (from *quotient*) everywhere users see it, including the link-preview image. Checked first: no app or trademark with that name.
+
 ## Bus app renamed to NorthRoute — 2026-12-22
 
 - Tapwell → NorthRoute everywhere users see it, plus app-store IDs (`com.andreblake.northroute`, scheme `northroute://`). Checked first: no app or trademark with that name. SnapSolve was considered for the math app but is taken (several apps and a US trademark filing), so the math app stays Quorvi for now.

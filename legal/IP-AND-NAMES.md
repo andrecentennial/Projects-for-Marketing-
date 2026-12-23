@@ -1,6 +1,6 @@
 # Intellectual property and name check — December 22, 2026
 
-> **Update:** RideEasy is now **NorthRoute** (briefly Tapwell) and Mathbuddy is now **Quorvi** while a catchier math name is chosen. See section 1.
+> **Update:** RideEasy is now **NorthRoute** (briefly Tapwell) and Mathbuddy is now **Quotie** (briefly Quorvi). See section 1.
 
 > Not legal advice. This was a web search of app stores and the public US trademark register (via Justia), **not** a full trademark clearance. Before launch, search the Canadian Trademarks Database (CIPO), the USPTO and Jamaica's JIPO yourself, or ask a trademark agent.
 
@@ -8,7 +8,7 @@
 
 | Name | Risk | What was found | What to do |
 |---|---|---|---|
-| **Mathbuddy → renamed Quorvi** | **High (fixed)** | A live App Store app called **Math Buddy: Learn & Practice** from **Math Buddy LLC**, a math-learning company founded in 2007, and a US trademark filing for **MATH BUDDY** (math books and worksheets). Same field (math education), so the confusion risk is high. | **Renamed to Quorvi** on Dec 22, 2026. |
+| **Mathbuddy → renamed Quotie** | **High (fixed)** | A live App Store app called **Math Buddy: Learn & Practice** from **Math Buddy LLC**, a math-learning company founded in 2007, and a US trademark filing for **MATH BUDDY** (math books and worksheets). Same field (math education), so the confusion risk is high. | **Renamed to Quotie** on Dec 22, 2026. |
 | **RideEasy → renamed NorthRoute** | **Medium–high (fixed)** | A live App Store app called **RideEasy** (French ride-hailing, rideeasy.fr, Travel category). A registered US mark **EZFARE** (read as "Easy Fare") covers transit ticket and pass apps. | **Renamed to NorthRoute** on Dec 22, 2026. |
 | BreakBoard | Low (so far) | No app or mark with this name found. Nearby names (Breakroom, BreakMode, BreakAlert) are different words. | Keep. Re-check CIPO before launch. |
 | CourtCommand | Low (so far) | No match found. Nearby marks (COURTSAPP, COURT CONNECT, COURT DESK, OPENCOURT) are different. | Keep. Re-check before launch. |
@@ -21,7 +21,7 @@
 | New name | Was | What the search found |
 |---|---|---|
 | **NorthRoute** | RideEasy | Andre's pick. No app or trademark found with this name. Nearest: NROUTE (a registered software mark, different word) and Ontario Northland (the provincial bus line, different name). |
-| **Quorvi** | Mathbuddy | No app, company or trademark found. Made-up word, so it's a strong mark to register. |
+| **Quotie** | Mathbuddy | Andre's pick, from *quotient*. No app or trademark with this name. Nearest: QUOTZI (a registered education mark, different spelling and sound) and QUTIE (stationery). |
 
 Rejected names (taken or too close): **SnapSolve** (several App Store math apps and a US trademark filing for math-help software), **Hopsy** (registered US trademark covering transport and software), **Busly**, **Rygo** and **ZipPass** (existing bus apps), **Boardly**, **Solvy**, **Sumthing**, **Figgy**, **Mathfox**, **Numbly**, **Xolve**, *Mathlio* (too close to the existing math app **Mathio**), *Faro Pass* (**FARO Ride** scooter app exists), *Sumora* (an Indian trademark for solar products, plus a Play Store developer with that name).
 

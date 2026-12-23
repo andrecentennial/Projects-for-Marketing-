@@ -25,7 +25,7 @@ People and institutions such as schools, transit agencies and installers buy fro
 
 ## 6. Use AI to speed up, keep humans in charge
 AI will write drafts, edit video and answer users. Apps that last use it for speed but check facts, label AI content where platforms ask, and never let it make safety, money or grading decisions alone.
-- **In this repo:** Quorvi's arithmetic comes from a tested solver, never the AI. Studio drafts scripts, and you approve every post.
+- **In this repo:** Quotie's arithmetic comes from a tested solver, never the AI. Studio drafts scripts, and you approve every post.
 
 ## 7. Work offline and on any device
 Phones, laptops and whatever comes next. Apps that load fast, work offline and resize cleanly reach more people, including those with weak connections, like Jamaica's rural areas or Northern Ontario.

@@ -36,7 +36,7 @@ Apple's ratings are now 4+, 9+, 13+, 16+ and 18+, and App Store Connect asks new
 ## Before you press "Submit for review"
 
 - [ ] Privacy policy reviewed and its contact email filled in (`PRIVACY.md` and `website/privacy.html`)
-- [ ] Data hosting matches the policy: your MongoDB cluster is in AWS us-east-1 (Virginia), but the NorthRoute and Quorvi policies say "Canadian data centres". Either create the production cluster in a Canadian region (AWS ca-central-1, Montreal) or change that sentence.
+- [ ] Data hosting matches the policy: your MongoDB cluster is in AWS us-east-1 (Virginia), but the NorthRoute and Quotie policies say "Canadian data centres". Either create the production cluster in a Canadian region (AWS ca-central-1, Montreal) or change that sentence.
 - [ ] Screenshots taken on a real device
 - [ ] App tested on at least one iPhone and one Android phone
 - [ ] Support URL: the app's website page works
