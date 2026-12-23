@@ -63,3 +63,12 @@ button:active { transform: scale(.97); }
 .try-feedback .ok { color: var(--ok); font-weight: 700; }
 .try-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .ghost { background: transparent; color: var(--brand); border: 2px solid var(--brand); font-weight: 600; }
+
+/* Support message for a student who may be at risk, and the always-there help link. */
+.support { border-left: 4px solid var(--brand); padding-left: 12px; }
+.support ul { padding-left: 18px; margin: 8px 0; }
+.support li { margin: 8px 0; line-height: 1.45; }
+.support a { display: inline-block; min-height: 44px; line-height: 44px; padding: 0 14px; margin-right: 6px; border-radius: 22px; background: var(--brand); color: #fff; font-weight: 700; text-decoration: none; }
+.help-line { color: var(--muted); font-size: .9rem; margin: 8px 0 0; }
+.link-btn { background: none; border: 0; padding: 0 4px; min-height: 44px; color: var(--brand); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.help-line a, .help-line .link-btn { color: var(--ink); }

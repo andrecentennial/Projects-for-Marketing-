@@ -10,6 +10,9 @@
 **Crash reports:** if the app or our server runs into an error, an automatic report goes to our error-monitoring service, Sentry (servers in the United States), so we can fix it. A report holds the app version, phone model and system version, and what went wrong. It never includes your name, email, passes, payment details, location, sign-in code or IP address.
 **Why:** to sell and show your passes, and to restore them on a new phone.
 **Who sees it:** the transit agency you ride with (for fares and refunds) and our payment and hosting providers. We never sell personal information.
+**Server hosting:** the NorthRoute server runs on Render in the United States (Oregon).
+**The website itself:** hosted on GitHub Pages. GitHub may log visitors' IP addresses to keep the service secure. The page loads its fonts from Google Fonts, so Google can see your IP address. No ads, no analytics, no tracking cookies.
+**AI:** NorthRoute doesn't use AI.
 **Where it's stored:** Canadian data centres.
 **Your choices:** delete your account any time in the app (Account → Delete account); it happens straight away. To see or correct your information, use the support page (website/support.html).
 **Contact:** [privacy email to add before launch]

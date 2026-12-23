@@ -2,6 +2,7 @@
 // non-arithmetic questions to Claude with a tutoring system prompt.
 //   node --env-file=.env server.js     (Node 20+)
 import http from 'node:http';
+import { needsSupport, supportText } from './engine/safety.js';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 
@@ -23,6 +24,8 @@ if (process.env.MONGODB_URI) {
   await client.connect();
   progress = client.db(process.env.MONGODB_DB || 'mathbuddy').collection('progress');
   await progress.createIndex({ deviceId: 1, at: -1 }, { name: 'deviceId_at' });
+  // Privacy notice promises tallies are deleted after 12 months: MongoDB removes them itself.
+  await progress.createIndex({ at: 1 }, { name: 'expire_12_months', expireAfterSeconds: 365 * 24 * 60 * 60 });
   console.log('Practice progress: saving to MongoDB');
 }
 // Limits that protect the AI bill and the database from scripts hammering the server.
@@ -77,7 +80,9 @@ const TUTOR_PROMPT = `You are Quotie, a patient math tutor for high-school stude
 - Guide, don't just hand over answers: ask one leading question or give one hint at a time.
 - Use simple words, short sentences, and BEDMAS terminology.
 - Show worked steps on separate lines when explaining.
-- If the question isn't about math or school, kindly steer back to math.
+- SAFETY FIRST: if the student mentions suicide, self-harm, wanting to die, being hurt or abused, or being in danger, never steer back to math. Reply warmly in a few short sentences, say they deserve support, and give these: in Canada call or text 9-8-8, or Kids Help Phone at 1-800-668-6868 (text CONNECT to 686868); in Jamaica 888-NEW-LIFE (888-639-5433); in danger right now, 9-1-1 in Canada or 119 in Jamaica. Encourage them to tell a trusted adult.
+- If a student seems stressed or upset (about tests, school or anything else), be kind first and keep it gentle.
+- If the question isn't about math or school and the student is not in distress, kindly steer back to math.
 - Never ask for personal information.`;
 
 async function askClaude(question) {
@@ -145,6 +150,7 @@ http.createServer(async (req, res) => {
       const { question } = await readJson(req);
       let out;
       if (typeof question !== 'string' || !question.trim()) out = { error: 'Empty question' };
+      else if (needsSupport(question)) out = { support: true, reply: supportText() }; // people, not AI
       else if (process.env.ANTHROPIC_API_KEY && !aiBudgetLeft()) out = { error: 'AI help has reached today’s limit. Arithmetic, equations and percentages still work.' };
       else {
         if (process.env.ANTHROPIC_API_KEY) aiToday += 1;

@@ -1,5 +1,6 @@
 import { answer, MathError } from '../engine/router.js';
 import { checkAnswer } from '../engine/check.js';
+import { needsSupport, SUPPORT } from '../engine/safety.js';
 
 const chat = document.getElementById('chat');
 const form = document.getElementById('ask');
@@ -122,6 +123,7 @@ async function askAi(question) {
       body: JSON.stringify({ question }),
     });
     const data = await res.json();
+    if (data.support) { thinking.remove(); return showSupport(); }
     // AI answers are labelled as AI (EU AI Act Article 50; also just honest).
     // Step-by-step solutions above come from the tested solver, not from AI.
     const label = data.reply ? '<div class="ai-tag">AI hint · can make mistakes, so check it against the steps</div>' : '';
@@ -131,9 +133,21 @@ async function askAi(question) {
   }
 }
 
+// A student who may be at risk gets people to talk to, straight away: no math, no AI.
+function showSupport() {
+  const lines = SUPPORT.lines.map((l) => {
+    const call = `<a href="tel:${l.tel}">Call</a>`;
+    const text = l.sms ? ` · <a href="sms:${l.sms}">Text</a>` : '';
+    return `<li><b>${esc(l.place)}:</b> ${esc(l.text)}<br>${call}${text}</li>`;
+  }).join('');
+  const b = bubble('bot', `<div class="support" role="alert"><p>${esc(SUPPORT.intro)}</p><ul>${lines}</ul><p>${esc(SUPPORT.outro)}</p></div>`);
+  b.querySelector('a')?.focus();
+}
+
 function handle(text) {
   if (!text.trim()) return;
   bubble('user', esc(text));
+  if (needsSupport(text)) return showSupport();
   try {
     const r = answer(text);
     if (!r) return askAi(text);
@@ -143,6 +157,8 @@ function handle(text) {
     else bubble('bot', '<span class="error">Sorry, something went wrong with that one. Try writing it a different way.</span>');
   }
 }
+
+document.getElementById('talk')?.addEventListener('click', showSupport);
 
 form.addEventListener('submit', (e) => {
   e.preventDefault();

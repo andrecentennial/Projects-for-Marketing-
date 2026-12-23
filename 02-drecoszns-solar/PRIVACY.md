@@ -6,6 +6,8 @@
 **Version 1.0 collects no personal information.** The app has no account, sends no estimates to a server and uses no ads or tracking. Your bill numbers stay on your device.
 **Your first name (optional):** if you type it on the welcome screen, it's saved only on your phone so the app can say "Hi". It's never sent anywhere. Use "Change name" to edit it, or leave it blank.
 **Crash reports:** if the app runs into an error, it sends an automatic report to our error-monitoring service, Sentry (servers in the United States), so we can fix it. A report holds the app version, phone model and system version, and what went wrong. It never includes your name, bill numbers, estimates, location or IP address.
+**The website itself:** hosted on GitHub Pages. GitHub may log visitors' IP addresses to keep the service secure. The page loads its fonts from Google Fonts, so Google can see your IP address. No ads, no analytics, no tracking cookies.
+**AI:** Drecoszns doesn't use AI. Every number comes from its own formulas.
 **Coming later, only if you ask for quotes:** your name, phone or email, town and the numbers from your estimate, shared only with the installers you choose (3 at most). This notice will be updated before that feature ships.
 **We never** sell your details to anyone else or share them without your request.
 **Your choices:** ask us to delete your details at any time.

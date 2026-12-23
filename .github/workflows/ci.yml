@@ -24,6 +24,8 @@ jobs:
         run: python3 tools/check_content.py
       - name: App copies and pages match their website content
         run: python3 tools/sync_content.py --check
+      - name: Privacy pages match tools/build_privacy.py
+        run: python3 tools/build_privacy.py --check
       - name: Terms page matches legal/TERMS.md
         run: pip install markdown==3.11 && python3 tools/build_legal.py --check
       - name: Quotie server's copy of the motion files matches shared/
