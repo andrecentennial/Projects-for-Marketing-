@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Choose a new password · NorthRoute</title>
+  <link rel="stylesheet" href="reset.css">
+</head>
+<body>
+  <main>
+    <p class="brand">NorthRoute</p>
+    <h1 id="title">Choose a new password</h1>
+
+    <form id="form" novalidate>
+      <label for="pw">New password</label>
+      <div class="pw">
+        <input id="pw" type="password" autocomplete="new-password" minlength="8" maxlength="200" required aria-describedby="hint">
+        <button type="button" id="show" class="ghost" aria-controls="pw">Show</button>
+      </div>
+      <p id="hint" class="muted">At least 8 characters.</p>
+
+      <label for="pw2">Type it again</label>
+      <input id="pw2" type="password" autocomplete="new-password" maxlength="200" required>
+
+      <p id="msg" role="alert" class="err" hidden></p>
+      <button type="submit" id="save">Save new password</button>
+    </form>
+
+    <div id="done" hidden>
+      <p class="ok">Your password is changed.</p>
+      <p>Open NorthRoute on your phone and sign in with your email and new password.</p>
+    </div>
+
+    <div id="nolink" hidden>
+      <p>This page needs the link from your NorthRoute email. Open the email on this phone and tap the link again, or ask for a new one in the app with <b>Forgot password</b>.</p>
+    </div>
+
+    <p class="muted small">Didn't ask to reset your password? Close this page. Nothing changes unless you save a new one.</p>
+  </main>
+  <script src="reset.js"></script>
+</body>
+</html>

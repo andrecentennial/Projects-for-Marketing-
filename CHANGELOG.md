@@ -9,7 +9,9 @@ Notable changes to the projects in this repository. Newest first. Dates are YYYY
 - **Forgot password:** a 6-digit code by email (through Resend, once `RESEND_API_KEY` is set on Render), valid 15 minutes, 5 tries. It doesn't reveal whether an email has an account. Until email is switched on, the app sends riders to their recovery code instead, which also sets a new password.
 - **Accounts made before passwords** are told so at sign-in and sent to Forgot password to set one.
 - "Email already registered" now offers Sign in instead of a dead end.
-- 10 new server tests (29 total). Privacy notice names Resend and explains password storage.
+- **Reset link by email:** the reset email also carries a link to a "Choose a new password" page (served by the NorthRoute server, works in any browser, even before the app is in the stores). The link's secret sits after `#`, so it never reaches server logs; it works once, for 15 minutes, and is wiped from the address bar on open.
+- The recovery-code screen now has "Lost your recovery code? Reset by email".
+- 12 new server tests (31 total). Privacy notice names Resend and explains password storage.
 
 ## Phone fixes — 2026-12-23
 

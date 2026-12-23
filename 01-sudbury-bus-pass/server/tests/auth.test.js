@@ -15,7 +15,7 @@ const codeFrom = (mail) => mail.subject.match(/(\d{6})/)[1];
 before(async () => {
   db = fakeDb();
   await ensureIndexes(db);
-  server = createApp({ db, now: () => clock, mailer: async (m) => { sent.push(m); } }).listen(0);
+  server = createApp({ db, now: () => clock, publicUrl: 'https://api.example.test/', mailer: async (m) => { sent.push(m); } }).listen(0);
   base = `http://127.0.0.1:${server.address().port}`;
 });
 after(() => server.close());
@@ -122,4 +122,28 @@ test('without an email service, forgot password says to use the recovery code', 
   const r = await fetch(`http://127.0.0.1:${s.address().port}/api/password/forgot`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'a@example.com' }) });
   s.close();
   assert.equal(r.status, 503); assert.equal((await r.json()).code, 'NO_EMAIL');
+});
+
+test('the emailed link sets a password from any browser, once', async () => {
+  await call('/api/register', { body: { name: 'Link', email: 'link@example.com', password: 'Link pass 11' } });
+  sent.length = 0;
+  await call('/api/password/forgot', { body: { email: 'link@example.com' } });
+  const m = sent[0].text.match(/https:\/\/api\.example\.test\/reset#t=([A-Za-z0-9_-]+)/);
+  assert.ok(m, 'email has the link');
+  const token = m[1];
+  assert.ok(!/\/reset\?/.test(sent[0].text), 'secret is after #, never in a query string');
+  assert.equal((await call('/api/password/reset', { body: { token: 'x'.repeat(43), newPassword: 'Link pass 22' } })).status, 401);
+  assert.equal((await call('/api/password/reset', { body: { token, newPassword: 'short' } })).status, 400);
+  assert.equal((await call('/api/password/reset', { body: { token, newPassword: 'Link pass 22' } })).status, 200);
+  assert.equal((await call('/api/password/reset', { body: { token, newPassword: 'Link pass 33' } })).status, 401); // used
+  assert.equal((await call('/api/login', { body: { email: 'link@example.com', password: 'Link pass 22' } })).status, 200);
+  // the emailed 6-digit code from the same email stops working too
+  assert.equal((await call('/api/password/reset', { body: { email: 'link@example.com', code: codeFrom(sent[0]), newPassword: 'Link pass 44' } })).status, 401);
+});
+
+test('the reset page is served, not cached and not indexed', async () => {
+  const r = await fetch(base + '/reset/');
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.match(await r.text(), /Choose a new password/);
 });

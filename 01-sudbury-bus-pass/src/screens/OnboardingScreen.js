@@ -187,7 +187,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
       <Shell>
         <BackBar onBack={() => go('login')} label={t('Sign in')} />
         <Text style={type.title}>{t('Forgot password')}</Text>
-        <Text style={[type.small, { marginBottom: space.lg }]}>{t("We'll email you a 6-digit code to choose a new password.")}</Text>
+        <Text style={[type.small, { marginBottom: space.lg }]}>{t("We'll email you a link and a 6-digit code to choose a new password.")}</Text>
         <Note />
         {emailField}
         <Link label={t('Use my recovery code instead')} onPress={() => go('restore')} />
@@ -227,6 +227,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
         <TextInput style={styles.input} placeholder={t('Recovery code, like K7PM-2XQF-9WRT')} placeholderTextColor={colors.muted} maxLength={20}
           value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} accessibilityLabel={t('Recovery code')} />
         {passwordField(true)}
+        <Link label={t('Lost your recovery code? Reset by email')} onPress={() => go('forgot')} />
         <View style={{ flex: 1 }} />
         <BigButton label={busy ? t('Signing in…') : t('Sign in')} onPress={restore}
           disabled={busy || !email || code.replace(/[^A-Za-z0-9]/g, '').length < 12 || !strongEnough} />

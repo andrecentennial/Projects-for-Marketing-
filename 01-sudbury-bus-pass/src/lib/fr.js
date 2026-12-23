@@ -182,4 +182,7 @@ export const FR = {
   "Your current password is wrong": "Votre mot de passe actuel est incorrect",
   "Could not send the email. Try again in a minute.": "Impossible d’envoyer le courriel. Réessayez dans une minute.",
   "Enter a valid email": "Entrez un courriel valide",
+  "Lost your recovery code? Reset by email": "Code de récupération perdu? Réinitialisez par courriel",
+  "We'll email you a link and a 6-digit code to choose a new password.": "Nous vous enverrons par courriel un lien et un code à 6 chiffres pour choisir un nouveau mot de passe.",
+  "This link has expired or was already used. Ask for a new one in the app.": "Ce lien est expiré ou a déjà servi. Demandez-en un nouveau dans l’application.",
 };

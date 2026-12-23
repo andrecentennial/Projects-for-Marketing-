@@ -147,7 +147,7 @@ export function limiter({ windowMs, max, maxKeys = 50_000 }) {
   };
 }
 
-export function createApp({ db, stripe = null, adminToken = '', webhookSecret = '', mailer = null, now = () => Date.now() }) {
+export function createApp({ db, stripe = null, adminToken = '', webhookSecret = '', mailer = null, publicUrl = '', now = () => Date.now() }) {
   const riders = db.collection('riders');
   const passes = db.collection('passes');
   const products = db.collection('products');
@@ -308,12 +308,20 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     const rider = await riders.findOne({ email });
     if (rider) {
       const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
-      await riders.updateOne({ _id: rider._id }, { $set: { resetHash: sha256(`${rider._id}:${code}`), resetUntil: now() + RESET_MS, resetTries: 0 } });
+      // The email carries both: a 6-digit code to type into the app, and a link that opens a
+      // "choose a new password" page in any browser. The link's secret sits after "#", which
+      // browsers never send to a server, so it can't end up in anyone's logs.
+      const linkToken = crypto.randomBytes(32).toString('base64url');
+      const base = (publicUrl || '').replace(/\/+$/, '');
+      await riders.updateOne({ _id: rider._id }, { $set: {
+        resetHash: sha256(`${rider._id}:${code}`), resetLinkHash: sha256(linkToken), resetUntil: now() + RESET_MS, resetTries: 0,
+      } });
+      const link = base ? `\n\nOr tap this link to choose a new password:\n${base}/reset#t=${linkToken}` : '';
       try {
         await mailer({
           to: email,
           subject: `Your NorthRoute code: ${code}`,
-          text: `Your NorthRoute code is ${code}\n\nEnter it in the app to choose a new password. It works for 15 minutes.\n\nDidn't ask for this? You can ignore this email; your password hasn't changed.`,
+          text: `Your NorthRoute code is ${code}\n\nEnter it in the app to choose a new password.${link}\n\nThe code and link work once, for 15 minutes.\n\nDidn't ask for this? You can ignore this email; your password hasn't changed.`,
         });
       } catch (e) {
         Sentry.captureException?.(e);
@@ -329,6 +337,22 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     const email = str(req.body?.email, 200).toLowerCase();
     const bad = () => res.status(401).json({ error: 'That code is wrong or has expired. Ask for a new one.' });
     const weak = passwordProblem(req.body?.newPassword);
+
+    // From the emailed link (the web page): the long secret alone identifies the account.
+    // Sets the password only; the rider then signs in on their phone as usual.
+    const linkToken = typeof req.body?.token === 'string' ? req.body.token.slice(0, 100) : '';
+    if (linkToken) {
+      const byLink = await riders.findOne({ resetLinkHash: sha256(linkToken) });
+      if (!byLink || (byLink.resetUntil || 0) < now()) {
+        return res.status(401).json({ error: 'This link has expired or was already used. Ask for a new one in the app.' });
+      }
+      if (weak) return res.status(400).json({ error: weak });
+      await riders.updateOne({ _id: byLink._id }, { $set: {
+        passHash: await hashPassword(req.body.newPassword), resetHash: null, resetLinkHash: null, resetUntil: 0, resetTries: 0, failedLogins: 0, lockedUntil: 0,
+      } });
+      return res.json({ ok: true });
+    }
+
     if (!EMAIL.test(email)) return bad();
     const rider = await riders.findOne({ email });
     if (!rider) return bad();
@@ -349,7 +373,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       return bad();
     }
     if (weak) return res.status(400).json({ error: weak });
-    extra = { ...extra, passHash: await hashPassword(req.body.newPassword), resetHash: null, resetUntil: 0, resetTries: 0 };
+    extra = { ...extra, passHash: await hashPassword(req.body.newPassword), resetHash: null, resetLinkHash: null, resetUntil: 0, resetTries: 0 };
     res.json({ ...(await newSession(rider, extra)), ...(newRecovery ? { recoveryCode: newRecovery } : {}) });
   });
 
@@ -512,6 +536,9 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   app.get('/api/admin/audit', admin, async (req, res) => res.json(await auditLog.find({}).sort({ at: -1 }).limit(50).toArray()));
 
   app.use('/admin', express.static(path.join(HERE, 'admin')));
+  // The page the reset email links to. Never cached, never indexed.
+  app.use('/reset', (req, res, next) => { res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }); next(); },
+    express.static(path.join(HERE, 'reset')));
 
   app.use((err, req, res, next) => {
     console.error(err);
