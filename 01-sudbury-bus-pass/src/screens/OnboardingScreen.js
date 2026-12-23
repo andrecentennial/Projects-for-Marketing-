@@ -71,7 +71,17 @@ export default function OnboardingScreen({ onDone, resume = null }) {
     try {
       await finish(await api.register({ name, email, fareType }));
     } catch (e) {
-      Alert.alert(t('Could not create account'), t(e.message));
+      if (/already registered/i.test(e.message || '')) {
+        // This email already has an account (made on this or another phone). Don't leave the
+        // rider stuck: offer the recovery code, which is the only safe way back in.
+        Alert.alert(t('You already have an account'),
+          t('Sign in with the 12-character recovery code NorthRoute gave you when you signed up.'), [
+            { text: t('Use another email'), style: 'cancel' },
+            { text: t('Sign in with my code'), onPress: () => setMode('restore') },
+          ]);
+      } else {
+        Alert.alert(t('Could not create account'), t(e.message));
+      }
     } finally {
       sending.current = false;
       setBusy(false);
@@ -114,7 +124,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
     return (
       <Shell>
         <BackBar onBack={() => setMode('signup')} label={t('Sign up')} />
-        <Text style={type.title}>{t('Restore my passes')}</Text>
+        <Text style={type.title}>{t('Sign in to your account')}</Text>
         <Text style={[type.small, { marginBottom: space.lg }]}>
           {t('Use the email you signed up with and the recovery code you saved. Your old phone will be signed out.')}
         </Text>
@@ -160,7 +170,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
       )}
 
       <Tap onPress={() => setMode('restore')} accessibilityRole="button" style={{ paddingVertical: space.md }}>
-        <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>{t('New phone? Restore my passes')}</Text>
+        <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>{t('Already have an account? Sign in')}</Text>
       </Tap>
       <View style={{ flex: 1 }} />
       <BigButton label={busy ? t('Creating…') : t('Continue')} onPress={submit} disabled={busy || !name || !email} />

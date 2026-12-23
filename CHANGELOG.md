@@ -2,6 +2,11 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Phone fixes — 2026-12-23
+
+- **Loading screen fills the whole phone:** it now takes its size from the phone's screen instead of the layout around it, and the animation scales up on big phones (NorthRoute and Drecoszns).
+- **NorthRoute "Email already registered" dead end:** signing up with an email that already has an account now offers "Sign in with my code" (the recovery code) or "Use another email", instead of a plain error. The link under sign-up now reads "Already have an account? Sign in".
+
 ## Design polish pass (the ones that applied) — 2026-12-23
 
 - **Preview images:** the portfolio, Creator Toolkit, Link hub and the bare site address now show a 1200×630 preview card when shared (they were blank). Every privacy page now has a search description.

@@ -132,4 +132,10 @@ export const FR = {
   "Your phone's clock looks wrong": "L'horloge de votre téléphone semble incorrecte",
   'Set the date and time to automatic, then try again.': "Réglez la date et l'heure en mode automatique, puis réessayez.",
   'Your saved passes are more than 3 days old. Connect once to refresh them.': 'Vos laissez-passer enregistrés datent de plus de 3 jours. Connectez-vous une fois pour les mettre à jour.',
+  "You already have an account": "Vous avez déjà un compte",
+  "Sign in with the 12-character recovery code NorthRoute gave you when you signed up.": "Connectez-vous avec le code de récupération de 12 caractères que NorthRoute vous a donné à l’inscription.",
+  "Use another email": "Utiliser un autre courriel",
+  "Sign in with my code": "Me connecter avec mon code",
+  "Already have an account? Sign in": "Vous avez déjà un compte? Connectez-vous",
+  "Sign in to your account": "Connectez-vous à votre compte",
 };
