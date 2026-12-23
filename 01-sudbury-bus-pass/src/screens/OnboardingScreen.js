@@ -221,7 +221,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
         <BackBar onBack={() => go('forgot')} label={t('Forgot password')} />
         <Text style={type.title}>{t('Choose a new password')}</Text>
         <Note />
-        <TextInput testID="email-code" style={[styles.input, styles.otp]} placeholder="123456" placeholderTextColor={colors.muted} maxLength={6}
+        <TextInput testID="reset-code" style={[styles.input, styles.otp]} placeholder="123456" placeholderTextColor={colors.muted} maxLength={6}
           value={code} onChangeText={(v) => setCode(v.replace(/\D/g, ''))} keyboardType="number-pad"
           textContentType="oneTimeCode" autoComplete="one-time-code" accessibilityLabel={t('6-digit code we sent you')} />
         {passwordField(true)}
