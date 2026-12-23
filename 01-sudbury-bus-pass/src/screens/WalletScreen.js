@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import BigButton from '../components/BigButton';
 import { api } from '../services/api';
+import { firstName } from '../lib/greeting';
 import { savePasses, getSavedPasses, clearSession, clearSavedPasses } from '../services/session';
 import OfflineTicket from '../components/OfflineTicket';
 import { useBrightScreen } from '../lib/useBrightScreen';
@@ -92,8 +93,10 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount, onSigne
   return (
     <SafeAreaView style={styles.root}>
       <ScrollView refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
-        <Text style={type.small} numberOfLines={1} ellipsizeMode="tail">{session.name} · {t('{fare} fare', { fare: fare(session.fareType) })}</Text>
-        <Text style={[type.title, { marginBottom: space.md }]}>{t('My pass')}</Text>
+        <Text style={type.title} accessibilityRole="header" numberOfLines={1} ellipsizeMode="tail" maxFontSizeMultiplier={1.6}>
+          {firstName(session.name) ? t('Hi {name}', { name: firstName(session.name) }) : t('Hi there')}
+        </Text>
+        <Text style={[type.small, { marginBottom: space.md }]} numberOfLines={1} ellipsizeMode="tail">{t('{fare} fare', { fare: fare(session.fareType) })} · {t('My pass')}</Text>
 
         {notices.map((n) => (
           <View key={n.id} style={[styles.notice, n.level !== 'info' && styles.noticeWarn]} accessibilityRole="alert">

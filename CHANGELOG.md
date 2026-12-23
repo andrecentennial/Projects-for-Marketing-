@@ -2,6 +2,10 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## NorthRoute: "Hi {first name}" at the top — 2026-12-22
+
+- The pass screen now opens with "Hi Andre" (first name of whoever is signed in; "Bonjour" in French), with the fare type underneath. Falls back to "Hi there" for an empty name and shortens very long ones. 3 new tests.
+
 ## NorthRoute: back button at the top of every screen — 2026-12-22
 
 - New `BackBar` (‹ My pass) at the top left of Buy a pass, Why NorthRoute, Account and Restore. iPhones have no back key, so the only way back was a button at the bottom. 44 pt target, screen-reader label, French text. Android's back key still works too.
