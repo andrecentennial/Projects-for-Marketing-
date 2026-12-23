@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Alert, ScrollView } from 'react-native';
 import Tap from '../components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import BackBar from '../components/BackBar';
 import BigButton from '../components/BigButton';
 import { api, PRODUCTS } from '../services/api';
 import { buyPass } from '../services/payments';
@@ -57,6 +58,7 @@ export default function BuyPassScreen({ session, onClose }) {
   return (
     <SafeAreaView style={styles.root}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+      <BackBar onBack={onClose} />
       <Text style={type.title}>{t('Buy a pass')}</Text>
       <Text style={[type.small, { marginBottom: space.lg }]}>{t('{fare} fare', { fare: fare(session.fareType) })} · {t('prices are examples')}{demo ? ` · ${t('demo mode, no payment')}` : ''}</Text>
 

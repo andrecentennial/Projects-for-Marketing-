@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import BackBar from '../components/BackBar';
 import BigButton from '../components/BigButton';
 import WhyThisMatters from '../components/WhyThisMatters';
 import { colors, space } from '../theme';
@@ -9,6 +10,7 @@ export default function WhyScreen({ onClose }) {
   return (
     <SafeAreaView style={styles.root}>
       <ScrollView>
+        <BackBar onBack={onClose} />
         <WhyThisMatters
           title={t('Why NorthRoute')}
           colors={{ text: colors.text, muted: colors.muted, accent: colors.accent, onAccent: colors.bg, card: colors.card }}

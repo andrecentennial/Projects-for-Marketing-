@@ -2,6 +2,10 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## NorthRoute: back button at the top of every screen — 2026-12-22
+
+- New `BackBar` (‹ My pass) at the top left of Buy a pass, Why NorthRoute, Account and Restore. iPhones have no back key, so the only way back was a button at the bottom. 44 pt target, screen-reader label, French text. Android's back key still works too.
+
 ## Fix: NorthRoute showed 404 after Continue when run with `npx expo start` — 2026-12-22
 
 - The server address only came from `eas.json`, which store builds read but `npx expo start` doesn't, so requests went to `undefined/api/...` and the Expo dev server answered 404. The app now falls back to the live server (a `.env` can still point at a local one).

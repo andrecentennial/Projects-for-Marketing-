@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, StyleSheet, Alert, Share, KeyboardAvoidingView, ScrollView, Platform, BackHandler } from 'react-native';
 import Tap from '../components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import BackBar from '../components/BackBar';
 import BigButton from '../components/BigButton';
 import { api } from '../services/api';
 import { saveSession, savePendingCode, clearPendingCode } from '../services/session';
@@ -112,6 +113,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
   if (mode === 'restore') {
     return (
       <Shell>
+        <BackBar onBack={() => setMode('signup')} label={t('Sign up')} />
         <Text style={type.title}>{t('Restore my passes')}</Text>
         <Text style={[type.small, { marginBottom: space.lg }]}>
           {t('Use the email you signed up with and the recovery code you saved. Your old phone will be signed out.')}

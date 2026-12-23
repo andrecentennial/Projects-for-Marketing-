@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Tap from '../components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import BackBar from '../components/BackBar';
 import BigButton from '../components/BigButton';
 import { api } from '../services/api';
 import { clearSavedPasses, clearSession, clearPendingCode } from '../services/session';
@@ -77,6 +78,7 @@ export default function AccountScreen({ session, onClose, onSignedOut }) {
   return (
     <SafeAreaView style={styles.root}>
       <ScrollView>
+        <BackBar onBack={onClose} />
         <Text style={type.title} accessibilityRole="header">{t('Account')}</Text>
         <View style={styles.card}>
           <Text style={type.body} numberOfLines={2} ellipsizeMode="tail">{session?.name}</Text>
