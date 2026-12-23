@@ -3,7 +3,10 @@ import { BackHandler } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StripeProvider } from '@stripe/stripe-react-native';
 import { getSession, getPendingCode } from './src/services/session';
-import { wakeServer } from './src/services/api';
+import { wakeServer, api } from './src/services/api';
+import { prepareLaunch } from './src/services/startup';
+import LoadingScreen from './src/components/LoadingScreen';
+import { t } from './src/lib/i18n';
 import { unlockWithBiometrics } from './src/services/biometrics';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import LockedScreen from './src/screens/LockedScreen';
@@ -24,19 +27,23 @@ function App() {
   const [session, setSession] = useState(null);
   const [resume, setResume] = useState(null); // recovery code not yet confirmed as saved
 
+  // Loading screen: stays up while the server wakes, the sign-in is read and (if signed in)
+  // the passes download, all at once. Capped in startup.js so it can't hang.
+  const [launch, setLaunch] = useState(null);   // result of prepareLaunch once ready
+  const [passes, setPasses] = useState(null);    // passes fetched during loading
   useEffect(() => {
-    wakeServer();
-    getSession().then(async (saved) => {
-      if (!saved) return setScreen('onboarding');
-      setSession(saved);
-      // The app closed on the recovery-code screen: show the code again before anything else.
-      const code = await getPendingCode();
-      if (code) { setResume({ session: saved, recoveryCode: code }); return setScreen('onboarding'); }
-      setScreen('locked');
-      const ok = await unlockWithBiometrics();
-      if (ok) setScreen('wallet');
-    });
+    prepareLaunch({ getSession, getPendingCode, wakeUp: wakeServer, fetchPasses: (tok) => api.passes(tok) })
+      .then(setLaunch);
   }, []);
+  const afterLoading = async () => {
+    const r = launch;
+    setSession(r.session);
+    setPasses(r.passes);
+    if (r.resume) setResume(r.resume);
+    if (r.route === 'onboarding') return setScreen('onboarding');
+    setScreen('locked');
+    if (await unlockWithBiometrics()) setScreen('wallet');
+  };
 
   // Android back button / gesture: from Buy, Why or Account go back to the wallet, not out of the app.
   useEffect(() => {
@@ -54,6 +61,11 @@ function App() {
   return (
     <SafeAreaProvider>
       <StripeProvider publishableKey={STRIPE_KEY} merchantIdentifier="merchant.com.andreblake.northroute">
+        {screen === 'loading' && (
+          <LoadingScreen ready={!!launch} onDone={afterLoading} source={require('./assets/lottie/loading.json')}
+            title="NorthRoute" tagline={t('Your bus pass, ready when you are')} label={t('NorthRoute is loading')}
+            colors={{ bg: '#0B1220', text: '#F4F7FB', soft: '#93A1B8' }} />
+        )}
         {screen === 'onboarding' && (
           <OnboardingScreen
             resume={resume}
@@ -65,7 +77,7 @@ function App() {
           />
         )}
         {screen === 'locked' && <LockedScreen onUnlock={unlock} />}
-        {screen === 'wallet' && <WalletScreen session={session} onBuy={() => setScreen('buy')} onWhy={() => setScreen('why')} onAccount={() => setScreen('account')}
+        {screen === 'wallet' && <WalletScreen session={session} initialPasses={passes} onBuy={() => setScreen('buy')} onWhy={() => setScreen('why')} onAccount={() => setScreen('account')}
           onSignedOut={() => { setSession(null); setScreen('onboarding'); }} />}
         {screen === 'buy' && (
           <BuyPassScreen session={session} onClose={() => setScreen('wallet')} />

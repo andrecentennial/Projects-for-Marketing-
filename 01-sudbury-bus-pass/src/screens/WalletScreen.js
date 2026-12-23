@@ -18,8 +18,9 @@ const QR_LIFETIME_S = 5 * 60;
 // Offline passes older than this need a connection again, so a long-stale list can't be used.
 const OFFLINE_MAX_AGE_MS = 3 * 24 * 3600 * 1000;
 
-export default function WalletScreen({ session, onBuy, onWhy, onAccount, onSignedOut }) {
-  const [passes, setPasses] = useState([]);
+export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onAccount, onSignedOut }) {
+  // Passes downloaded during the loading screen show at once; load() below refreshes them.
+  const [passes, setPasses] = useState(Array.isArray(initialPasses) ? initialPasses : []);
   const [active, setActive] = useState(null); // { qr, expiresAt }
   const [now, setNow] = useState(Date.now());
   const [loading, setLoading] = useState(false);

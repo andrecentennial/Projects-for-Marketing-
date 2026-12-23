@@ -7,7 +7,12 @@ const BASE = (process.env.EXPO_PUBLIC_API_URL || DEFAULT_API_URL).replace(/\/+$/
 // The free server sleeps after 15 minutes idle and takes up to a minute to wake. Pinging it when
 // the app opens means it's usually awake by the time someone taps Continue. Errors are ignored.
 export function wakeServer() {
-  try { fetch(`${BASE}/api/health`).catch(() => {}); } catch { /* offline: nothing to do */ }
+  // Resolves true once the server answers (false if it can't be reached); never throws.
+  try {
+    return fetch(`${BASE}/api/health`).then((r) => r.ok).catch(() => false);
+  } catch {
+    return Promise.resolve(false);
+  }
 }
 
 // Bad connection: every request gives up after 15 s instead of hanging, and reads are tried

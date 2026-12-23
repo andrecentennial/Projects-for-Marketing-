@@ -83,6 +83,8 @@ export const FR = {
   // Why
   'Why NorthRoute': 'Pourquoi NorthRoute',
   'Back to my pass': 'Retour à mon laissez-passer',
+  'Your bus pass, ready when you are': 'Votre laissez-passer, prêt quand vous l’êtes',
+  'NorthRoute is loading': 'NorthRoute se charge',
   'Hi {name}': 'Bonjour {name}',
   'Hi there': 'Bonjour',
   'Back to {where}': 'Retour : {where}',

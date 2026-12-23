@@ -2,6 +2,12 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Lottie loading screens that wait for real data — 2026-12-22
+
+- **Lottie animations** for both apps, drawn from scratch by `tools/make_lottie.py` (original artwork, no licence to track): NorthRoute's bus rolls along with turning wheels and tap-to-ride waves; Drecoszns' sun glows with turning rays over three bobbing, shining panels. Seamless 3 s loops, 8–12 KB each, checked by rendering frames with lottie-web. Player: `lottie-react-native` 7.5.0 (the version Expo SDK 58 pins; works in Expo Go).
+- **Async loading:** the screen stays until the app's data is ready, then fades. NorthRoute wakes the server, reads the sign-in and, if signed in, downloads the passes, all at once (`services/startup.js`); the wallet then opens already filled in. Drecoszns waits for the saved settings and name. At least 1.2 s so it never flickers; at most 12 s so a sleeping server can't trap anyone. Reduce Motion shows a still frame and a spinner.
+- 6 new startup tests (signed out, signed in, unsaved recovery code, server that never answers, failed download, time limits). The earlier hand-built Drecoszns intro is replaced.
+
 ## Drecoszns: sticky jump bar and "See my results" button — 2026-12-22
 
 - A row of section buttons (Home · Usage · Add-ons · Results · Backup) stays at the top: tap to glide there; the section on screen lights up. Chosen over a side menu, which on a phone squeezes the content and sits under the scrolling thumb.

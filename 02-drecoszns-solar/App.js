@@ -6,7 +6,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { REGIONS } from './src/lib/regions.js';
 import { restoreSettings, SETTINGS_KEY } from './src/lib/settings.js';
 import { restoreProfile, firstName, PROFILE_KEY } from './src/lib/profile.js';
-import LoadIn from './src/components/LoadIn';
+import LoadingScreen from './src/components/LoadingScreen';
 import WelcomeScreen from './src/screens/WelcomeScreen';
 import JumpBar, { ResultsPill } from './src/components/JumpBar';
 import { estimate, addOnValue, checkInput, readNumber, batteryFor, SHADE, FACING, USAGE, WIND_TURBINES, WIND_SITES } from './src/lib/solar.js';
@@ -48,13 +48,14 @@ function App() {
 
   // Save is lost / back wipes it: bring back what was typed last time, then keep saving.
   const loaded = useRef(false);
+  const [settingsReady, setSettingsReady] = useState(false); // saved settings read: loading can end
   useEffect(() => {
     AsyncStorage.getItem(SETTINGS_KEY).then((raw) => {
       const v = restoreSettings(raw);
       setCountry(v.country); setRegionId(v.regionId); setMonthlyKwh(v.monthlyKwh); setRate(v.rate);
       setShade(v.shade); setFacing(v.facing); setUsage(v.usage); setNightBattery(v.nightBattery);
       setWind(v.wind); setWindSite(v.windSite); setEssentialKw(v.essentialKw); setHours(v.hours);
-    }).catch(() => {}).finally(() => { loaded.current = true; });
+    }).catch(() => {}).finally(() => { loaded.current = true; setSettingsReady(true); });
   }, []);
   useEffect(() => {
     if (!loaded.current) return;
@@ -82,14 +83,10 @@ function App() {
   // Load-in, then the welcome screen the first time (or after "Change name"), then the calculator.
   const [phase, setPhase] = useState('loading'); // loading | welcome | app
   const [profile, setProfile] = useState(null);   // null until read from the phone
-  const [introDone, setIntroDone] = useState(false);
   useEffect(() => {
     AsyncStorage.getItem(PROFILE_KEY).then((raw) => setProfile(restoreProfile(raw)))
       .catch(() => setProfile(restoreProfile(null)));
   }, []);
-  useEffect(() => {
-    if (phase === 'loading' && introDone && profile) setPhase(profile.welcomed ? 'app' : 'welcome');
-  }, [phase, introDone, profile]);
   const saveProfile = (name) => {
     const next = { name, welcomed: true };
     setProfile(next);
@@ -119,7 +116,15 @@ function App() {
   const resultsOff = resultsTop !== undefined && viewH > 0 && (resultsTop > scrollY + viewH - 80 || tops.current.backup < scrollY);
 
   if (phase === 'loading') {
-    return <SafeAreaProvider><LoadIn onDone={() => setIntroDone(true)} /></SafeAreaProvider>;
+    // Stays up until the saved settings and name are read from the phone (and at least 1.2 s).
+    return (
+      <SafeAreaProvider>
+        <LoadingScreen ready={settingsReady && profile !== null} source={require('./assets/lottie/loading.json')}
+          onDone={() => setPhase(profile?.welcomed ? 'app' : 'welcome')}
+          title="Drecoszns" tagline="Solar for every season"
+          colors={{ bg: '#0B3B2E', text: '#FAF6EE', soft: '#D5E6DC' }} />
+      </SafeAreaProvider>
+    );
   }
   if (phase === 'welcome') {
     return <SafeAreaProvider><WelcomeScreen initialName={profile?.name ?? ''} onContinue={saveProfile} /></SafeAreaProvider>;
