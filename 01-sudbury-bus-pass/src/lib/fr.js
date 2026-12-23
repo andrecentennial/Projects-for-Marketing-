@@ -20,7 +20,7 @@ export const FR = {
     "Si votre téléphone est perdu, brisé ou ne se rallume plus, ce code et votre courriel récupèrent vos laissez-passer sur un nouveau téléphone. Nous ne pourrons plus l'afficher.",
   'Recovery code {code}': 'Code de récupération {code}',
   'Save it somewhere safe': 'Le conserver en lieu sûr',
-  'RideEasy recovery code for {email}: {code}': 'Code de récupération RideEasy pour {email} : {code}',
+  'Tapwell recovery code for {email}: {code}': 'Code de récupération Tapwell pour {email} : {code}',
   "I've saved it": "Je l'ai conservé",
   'Restore my passes': 'Récupérer mes laissez-passer',
   'Use the email you signed up with and the recovery code you saved. Your old phone will be signed out.':
@@ -55,7 +55,7 @@ export const FR = {
   'Show pass': 'Afficher le laissez-passer',
   'Needs a connection to use a ride. Pull down to try again.': 'Une connexion est nécessaire pour utiliser un passage. Tirez vers le bas pour réessayer.',
   'Activate when bus arrives': "Activer à l'arrivée de l'autobus",
-  'Why RideEasy · plans · FAQ': 'Pourquoi RideEasy · forfaits · FAQ',
+  'Why Tapwell · plans · FAQ': 'Pourquoi Tapwell · forfaits · FAQ',
   'Account · help · sign out · delete account': 'Compte · aide · déconnexion · supprimer le compte',
   'Buy a pass': 'Acheter un laissez-passer',
   'Could not load passes': 'Impossible de charger les laissez-passer',
@@ -81,7 +81,7 @@ export const FR = {
   '(Demo: no payment taken.)': '(Démo : aucun paiement prélevé.)',
   'Payment failed': 'Échec du paiement',
   // Why
-  'Why RideEasy': 'Pourquoi RideEasy',
+  'Why Tapwell': 'Pourquoi Tapwell',
   'Back to my pass': 'Retour à mon laissez-passer',
   // Account
   'Account': 'Compte',

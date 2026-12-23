@@ -102,7 +102,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
           {pending.recoveryCode}
         </Text>
         <BigButton label={t('Save it somewhere safe')} variant="secondary"
-          onPress={() => Share.share({ message: t('RideEasy recovery code for {email}: {code}', { email, code: pending.recoveryCode }) }).catch(() => {})} />
+          onPress={() => Share.share({ message: t('Tapwell recovery code for {email}: {code}', { email, code: pending.recoveryCode }) }).catch(() => {})} />
         <View style={{ flex: 1 }} />
         <BigButton label={t("I've saved it")} onPress={done} />
       </Shell>

@@ -8,12 +8,12 @@ These terms cover every app, website and game in the **Projects for Marketing** 
 
 | Product | What it is |
 |---|---|
-| RideEasy Sudbury | Bus pass wallet app and website |
+| Tapwell Sudbury | Bus pass wallet app and website |
 | Drecoszns | Solar and backup-power estimator app and website |
 | BreakBoard | Break planner for shift workers |
 | CourtCommand | Gym divider simulator |
 | Bandit Breaker | Roblox game |
-| Mathbuddy | Math tutor chat |
+| Quorvi | Math tutor chat |
 | Creator Toolkit | Content studio, link hub and growth tracker |
 | Portfolio site | Andre Blake's portfolio |
 
@@ -43,22 +43,22 @@ The source code is published on GitHub so people can see the work. Being able to
 ## 3. Eligibility and accounts
 
 - You must be **13 or older** to use a Service with an account. If you are under the age of majority where you live (18 or 19 in most of Canada, 18 in Jamaica), a parent or guardian must agree to these terms for you.
-- **Mathbuddy** can be used by younger students only with a parent, guardian or teacher who sets it up and supervises.
-- Keep your sign-in details and RideEasy recovery code private. You're responsible for what happens in your account unless it was our fault. If you think someone else got in, tell us through the support page straight away.
+- **Quorvi** can be used by younger students only with a parent, guardian or teacher who sets it up and supervises.
+- Keep your sign-in details and Tapwell recovery code private. You're responsible for what happens in your account unless it was our fault. If you think someone else got in, tell us through the support page straight away.
 - Give true information when you sign up. One person per account.
 
 ## 4. Purchases, subscriptions and billing
 
 - **Prices** are shown before you pay, in the currency shown, including taxes where the law asks us to show them.
 - **Payment.** Card payments go through Stripe, or through the Apple App Store or Google Play when you buy inside a store app. We never see or store your full card number.
-- **RideEasy passes** are one-time purchases. A pass is valid for the dates or number of rides shown when you buy it.
+- **Tapwell passes** are one-time purchases. A pass is valid for the dates or number of rides shown when you buy it.
 - **Subscriptions.** None of the Services sells a subscription yet. If one is added, we will show the price, how often you're charged, and how to cancel **before** you subscribe. It will renew automatically until you cancel. You can cancel at any time in your App Store or Google Play settings, or in the app if you bought it there, and you keep access until the end of the period you paid for.
 - **Refunds.** If something went wrong (you were charged twice, a pass didn't arrive, the Service didn't work as described), contact support and we'll fix or refund it. Purchases made through Apple or Google are refunded by them under their own rules. Nothing here takes away a refund or cancellation right you have under consumer protection law where you live.
 - **Bandit Breaker** purchases are made in Robux through Roblox and are covered by Roblox's own terms and refund rules.
 
 ## 5. Your content
 
-"Your content" is anything you type, upload or create in a Service: posts and captions in Creator Toolkit, staff lists in BreakBoard, questions in Mathbuddy, numbers in Drecoszns, and so on.
+"Your content" is anything you type, upload or create in a Service: posts and captions in Creator Toolkit, staff lists in BreakBoard, questions in Quorvi, numbers in Drecoszns, and so on.
 
 - **You own your content.** We don't claim it.
 - You give us permission to store, process and show your content **only so the Service can work for you** (for example, saving your drafts or showing your links page). This permission ends when you delete the content or your account, except for copies we must keep by law or that sit in backups until they expire.
@@ -76,7 +76,7 @@ Some Services let you enter details about other people: coworkers in BreakBoard,
 
 ## 7. Third-party services
 
-The Services rely on companies we don't control, including Stripe (payments), MongoDB Atlas and Render (hosting), Sentry (error reports), GitHub Pages (websites), Anthropic (Mathbuddy's AI answers, when turned on), Roblox (Bandit Breaker), and Apple and Google (app stores). Using those parts of a Service means their terms and privacy policies also apply.
+The Services rely on companies we don't control, including Stripe (payments), MongoDB Atlas and Render (hosting), Sentry (error reports), GitHub Pages (websites), Anthropic (Quorvi's AI answers, when turned on), Roblox (Bandit Breaker), and Apple and Google (app stores). Using those parts of a Service means their terms and privacy policies also apply.
 
 **Names we mention but don't own.** GOVA Transit, the City of Greater Sudbury, Dayforce, Roblox, Apple Pay, Google Pay, Stripe and other names belong to their owners. We use them only to say what our products work with. **None of these companies sponsors, endorses or is connected with our products.**
 
@@ -89,15 +89,15 @@ Don't use a Service to:
 - post content that infringes copyright, trademarks or other rights;
 - send spam or automated bulk messages;
 - try to get into accounts, systems or data that aren't yours, overload our servers, or get around rate limits, payment checks or security features;
-- buy RideEasy passes with a card that isn't yours, or resell or copy passes;
-- cheat on graded tests or exams with Mathbuddy where your school forbids it;
+- buy Tapwell passes with a card that isn't yours, or resell or copy passes;
+- cheat on graded tests or exams with Quorvi where your school forbids it;
 - control **real** gym equipment with CourtCommand. It is a simulator only, until a facility has approved and tested a real installation.
 
 We may remove content or suspend access that breaks these rules. Where it's safe and lawful, we'll tell you why.
 
 ## 9. Our intellectual property
 
-The apps, websites, games, code, designs, text, graphics, logos, icons, colours and layouts, and the names **RideEasy, Drecoszns, BreakBoard, CourtCommand, Bandit Breaker, Mathbuddy and Creator Toolkit** as used for these products, belong to Andre Blake (or are licensed to him). All rights not given to you in section 2 are kept.
+The apps, websites, games, code, designs, text, graphics, logos, icons, colours and layouts, and the names **Tapwell, Drecoszns, BreakBoard, CourtCommand, Bandit Breaker, Quorvi and Creator Toolkit** as used for these products, belong to Andre Blake (or are licensed to him). All rights not given to you in section 2 are kept.
 
 Open-source parts are used under their own licences, listed in THIRD_PARTY_NOTICES.md.
 
@@ -112,9 +112,9 @@ The Services are provided **"as is" and "as available."** As far as the law allo
 In particular:
 
 - **Drecoszns** gives **estimates**, not engineering, electrical or financial advice. Solar output, wind output, battery life and savings depend on weather, site, equipment and prices that we can't know. Get quotes and a site assessment from a licensed installer before you buy anything.
-- **Mathbuddy's** answers can be wrong. Check important work with a teacher.
+- **Quorvi's** answers can be wrong. Check important work with a teacher.
 - **BreakBoard** is a planning aid. Your employer remains responsible for following employment standards law (for example Ontario's Employment Standards Act, 2000). The rule checks it shows are reminders, not legal advice.
-- **RideEasy** shows passes; the transit agency decides fares, rules and whether a pass is accepted.
+- **Tapwell** shows passes; the transit agency decides fares, rules and whether a pass is accepted.
 
 Some places don't allow some of these disclaimers. Where that's true, they apply only as far as the law permits.
 
@@ -133,7 +133,7 @@ If you break these terms or the law, or your content infringes someone's rights,
 
 ## 13. Ending your use (termination)
 
-- **You** can stop using a Service at any time and delete your account (in RideEasy: Account → Delete account). Deleting removes your account data as described in the privacy notice.
+- **You** can stop using a Service at any time and delete your account (in Tapwell: Account → Delete account). Deleting removes your account data as described in the privacy notice.
 - **We** may suspend or close an account that breaks these terms, puts others at risk, or that the law requires us to close. If we close a Service completely, we'll give at least **30 days' notice** where we can and refund any unused, paid-for time or passes.
 - Sections 5, 9, 10, 11, 12, 15 and 16 keep applying after your use ends.
 
@@ -183,7 +183,7 @@ We may update these terms when the Services or the law change. The date at the t
 
 ## Product notes
 
-**RideEasy Sudbury.** RideEasy is an independent app and is not run by GOVA Transit or the City of Greater Sudbury. The transit agency's fare rules decide whether a pass is valid. Show the pass when asked by an operator. The offline ticket only works for a limited time after your last connection, to stop misuse. Keep your recovery code safe: it's the only way to restore passes on a new phone if you lose access to your email.
+**Tapwell Sudbury.** Tapwell is an independent app and is not run by GOVA Transit or the City of Greater Sudbury. The transit agency's fare rules decide whether a pass is valid. Show the pass when asked by an operator. The offline ticket only works for a limited time after your last connection, to stop misuse. Keep your recovery code safe: it's the only way to restore passes on a new phone if you lose access to your email.
 
 **Drecoszns.** All figures are estimates (see section 10). Wind and battery add-ons are optional and their cost estimates come from public price ranges that change. Don't connect any equipment to the grid without the utility's approval and a licensed electrician.
 
@@ -193,7 +193,7 @@ We may update these terms when the Services or the law change. The date at the t
 
 **Bandit Breaker.** Played on Roblox, so the Roblox Terms of Use and Community Standards also apply. Not made, sponsored or endorsed by Roblox Corporation.
 
-**Mathbuddy.** Built to teach, not to hand in answers. AI-generated answers may be wrong and are labelled when used. Don't type personal information into the chat.
+**Quorvi.** Built to teach, not to hand in answers. AI-generated answers may be wrong and are labelled when used. Don't type personal information into the chat.
 
 **Creator Toolkit.** Your drafts, links and stats are saved in your own browser on your device. Clearing your browser data deletes them, so export a backup. You're responsible for having the rights to everything you post.
 

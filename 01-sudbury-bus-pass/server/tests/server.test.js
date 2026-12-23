@@ -46,7 +46,7 @@ test('demo purchase, then ride use is atomic and stops at zero', async () => {
   const [pass] = (await call('/api/passes', { token })).body;
   assert.equal(pass.ridesLeft, 1);
   const first = await call(`/api/passes/${pass.id}/activate`, { token, method: 'POST' });
-  assert.match(first.body.qr, /^RIDEEASY-DEMO\./);
+  assert.match(first.body.qr, /^TAPWELL-DEMO\./);
   assert.equal((await call(`/api/passes/${pass.id}/activate`, { token, method: 'POST' })).body.error, 'No rides left');
   assert.equal((await call('/api/passes/not-an-id/activate', { token, method: 'POST' })).status, 404);
 });

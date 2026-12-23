@@ -2,6 +2,12 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Renamed RideEasy to Tapwell and Mathbuddy to Quorvi — 2026-12-22
+
+- Both old names clashed with existing apps (a RideEasy ride-hailing app; Math Buddy LLC's math app and a MATH BUDDY trademark filing). The new names had no conflicts in app stores or the US trademark register.
+- Renamed everywhere users see it: apps, websites, store listings, French strings, terms, privacy and support pages, the admin panel, social preview images and docs. App-store IDs are now `com.andreblake.tapwell`, `merchant.com.andreblake.tapwell`, scheme `tapwell://`.
+- Kept internal names so nothing breaks: Render server addresses, database names, on-phone storage keys, Sentry project, folder names. Older changelog entries keep the old names.
+
 ## Legal pack: terms, IP and name check — 2026-12-22
 
 - `legal/TERMS.md` and the published `legal/terms.html`: Terms of Service for every app (the 18 usual sections, Ontario law, no forced arbitration for consumers, App Store terms, a note for each product). Linked from every site footer, both privacy pages, RideEasy's Account screen (with French) and Drecoszns' footer.

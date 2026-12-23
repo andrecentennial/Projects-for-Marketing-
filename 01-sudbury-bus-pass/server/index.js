@@ -1,4 +1,4 @@
-// Starts the RideEasy API. Settings come from .env (see .env.example).
+// Starts the Tapwell API. Settings come from .env (see .env.example).
 import Stripe from 'stripe';
 import { MongoClient } from 'mongodb';
 import { createApp, ensureIndexes } from './app.js';
@@ -30,7 +30,7 @@ await ensureIndexes(db);
 const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY) : null;
 const app = createApp({ db, stripe, adminToken: ADMIN_TOKEN, webhookSecret: STRIPE_WEBHOOK_SECRET });
 app.listen(PORT, () => {
-  console.log(`RideEasy API on :${PORT} (${stripe ? 'Stripe test mode' : 'DEMO mode: no payments'})`);
+  console.log(`Tapwell API on :${PORT} (${stripe ? 'Stripe test mode' : 'DEMO mode: no payments'})`);
   if (!ADMIN_TOKEN) console.log('Admin panel is off. Set ADMIN_TOKEN to turn it on.');
   else console.log(`Admin panel: http://localhost:${PORT}/admin/`);
 });

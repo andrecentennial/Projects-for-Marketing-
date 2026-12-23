@@ -1,4 +1,4 @@
-# Mathbuddy privacy notice — DRAFT
+# Quorvi privacy notice — DRAFT
 
 > Draft for planning. Most users are under 18. Have this reviewed before launch, and before any school pilot check it against the school board's privacy requirements (Ontario school boards follow MFIPPA).
 

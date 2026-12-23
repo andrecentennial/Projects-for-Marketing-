@@ -1,10 +1,10 @@
-# RideEasy Sudbury: store listing
+# Tapwell Sudbury: store listing
 
-> Release plan: **testing only** (TestFlight and Google Play internal testing) until a transit agency signs a pilot. RideEasy is independent and not affiliated with GOVA Transit or the City of Greater Sudbury; a public listing that sells real fares needs the agency's written agreement.
+> Release plan: **testing only** (TestFlight and Google Play internal testing) until a transit agency signs a pilot. Tapwell is independent and not affiliated with GOVA Transit or the City of Greater Sudbury; a public listing that sells real fares needs the agency's written agreement.
 
 | Field | App Store (limit) | Google Play (limit) |
 |---|---|---|
-| Name | RideEasy Sudbury (16/30) | RideEasy Sudbury (16/30) |
+| Name | Tapwell Sudbury (16/30) | Tapwell Sudbury (16/30) |
 | Subtitle / short description | Your bus pass in two taps (25/30) | Show your bus pass in two taps, with Face ID and saved payment. (63/80) |
 | Category | Travel | Maps & Navigation |
 | Age rating | 4+ | Everyone |
@@ -15,7 +15,7 @@
 **Promotional text (≤170):** Your pass is the home screen: Face ID, one tap, and a big countdown so your code never expires at the farebox.
 
 **Description:**
-RideEasy puts your bus pass one glance away.
+Tapwell puts your bus pass one glance away.
 
 • Face ID or fingerprint opens straight to your pass
 • Pay once with Apple Pay, Google Pay or a saved card; no retyping card numbers at the stop
@@ -23,7 +23,7 @@ RideEasy puts your bus pass one glance away.
 • Service notices for detours and fare changes on the same screen
 • Passes are saved to your account, so a new phone doesn't mean a lost pass
 
-RideEasy is an independent app designed to work with a transit agency's existing fare system. It is not affiliated with GOVA Transit or the City of Greater Sudbury.
+Tapwell is an independent app designed to work with a transit agency's existing fare system. It is not affiliated with GOVA Transit or the City of Greater Sudbury.
 
 ## Screenshots to take (iPhone 6.9" and 6.5", Android phone)
 1. Wallet with a pass ready ("My pass")

@@ -279,7 +279,7 @@ async def reduced_motion(browser, port, path, findings):
 
 # ---------- The two React Native apps (static checks on the source) ----------
 
-APPS = {"01-sudbury-bus-pass": "RideEasy app", "02-drecoszns-solar": "Drecoszns app"}
+APPS = {"01-sudbury-bus-pass": "Tapwell app", "02-drecoszns-solar": "Drecoszns app"}
 
 
 def style_blocks(src: str) -> dict[str, str]:

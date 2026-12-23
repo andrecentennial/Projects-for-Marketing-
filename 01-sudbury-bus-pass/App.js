@@ -51,7 +51,7 @@ function App() {
 
   return (
     <SafeAreaProvider>
-      <StripeProvider publishableKey={STRIPE_KEY} merchantIdentifier="merchant.com.andreblake.rideeasy">
+      <StripeProvider publishableKey={STRIPE_KEY} merchantIdentifier="merchant.com.andreblake.tapwell">
         {screen === 'onboarding' && (
           <OnboardingScreen
             resume={resume}

@@ -1,4 +1,4 @@
-// RideEasy API. createApp() takes its database and Stripe client as arguments,
+// Tapwell API. createApp() takes its database and Stripe client as arguments,
 // so tests can run it against an in-memory database with no network.
 import express from 'express';
 import crypto from 'node:crypto';
@@ -19,7 +19,7 @@ export const DEFAULT_PRODUCTS = [
 
 // Shown on a brand-new database so the app and admin panel have something to display.
 export const DEMO_NOTICES = [
-  { title: 'Welcome to RideEasy (demo)', body: 'This is a test server. Passes bought here are not valid on buses.', level: 'info' },
+  { title: 'Welcome to Tapwell (demo)', body: 'This is a test server. Passes bought here are not valid on buses.', level: 'info' },
   { title: 'Holiday schedule (demo)', body: 'Example notice: buses run a Sunday schedule on statutory holidays. Edit or end notices in the admin panel.', level: 'warning' },
 ];
 
@@ -299,7 +299,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       return res.status(400).json({ error: 'Pass expired' });
     }
     // DEMO code. A real agency issues its own signed format.
-    const qr = `RIDEEASY-DEMO.${pass._id}.${now()}.${crypto.randomBytes(6).toString('hex')}`;
+    const qr = `TAPWELL-DEMO.${pass._id}.${now()}.${crypto.randomBytes(6).toString('hex')}`;
     res.json({ qr, expiresInSeconds: 300 });
   });
 

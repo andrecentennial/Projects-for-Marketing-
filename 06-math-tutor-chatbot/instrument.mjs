@@ -1,6 +1,6 @@
 // Error reporting to Sentry. Loaded before the server (node --import ./instrument.mjs).
 // Off unless SENTRY_DSN is set, and @sentry/node is only loaded then, so the server
-// still runs with no packages installed. Mathbuddy is used by teenagers, so reports
+// still runs with no packages installed. Quorvi is used by teenagers, so reports
 // carry no personal data: errors only, no headers, cookies, bodies, user details,
 // or anything after "?" in an address (the progress page uses an anonymous device id there).
 if (process.env.SENTRY_DSN) {

@@ -15,14 +15,14 @@ export async function buyPass(token, productId, purchaseKey) {
   const { paymentIntent, ephemeralKey, customer } = sheet;
 
   const init = await initPaymentSheet({
-    merchantDisplayName: 'RideEasy Sudbury',
+    merchantDisplayName: 'Tapwell Sudbury',
     customerId: customer,
     customerEphemeralKeySecret: ephemeralKey,
     paymentIntentClientSecret: paymentIntent,
     allowsDelayedPaymentMethods: false,
     applePay: { merchantCountryCode: 'CA' },
     googlePay: { merchantCountryCode: 'CA', currencyCode: 'CAD', testEnv: true },
-    returnURL: 'rideeasy://stripe-redirect',
+    returnURL: 'tapwell://stripe-redirect',
   });
   if (init.error) throw new Error(init.error.message);
 

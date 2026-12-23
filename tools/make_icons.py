@@ -262,8 +262,8 @@ def save_resized(src, dst, px):
     Image.open(src).resize((px, px), Image.LANCZOS).save(dst)
 
 
-TITLES = {'rideeasy': 'RideEasy', 'drecoszns': 'Drecoszns', 'breakboard': 'BreakBoard', 'courtcommand': 'CourtCommand',
-          'banditbreaker': 'Bandit Breaker', 'mathbuddy': 'Mathbuddy', 'portfolio': 'Andre Blake', 'toolkit': 'Creator Toolkit'}
+TITLES = {'rideeasy': 'Tapwell', 'drecoszns': 'Drecoszns', 'breakboard': 'BreakBoard', 'courtcommand': 'CourtCommand',
+          'banditbreaker': 'Bandit Breaker', 'mathbuddy': 'Quorvi', 'portfolio': 'Andre Blake', 'toolkit': 'Creator Toolkit'}
 
 
 def write_manifest(web, name, colour):

@@ -203,7 +203,7 @@
   numberCards();
 
   // ---------- Floating navigation ----------
-  // <body data-nav="Features#features|Plans#plans|FAQ#faq" data-nav-brand="RideEasy" data-nav-cta="Try it|../web/">
+  // <body data-nav="Features#features|Plans#plans|FAQ#faq" data-nav-brand="Tapwell" data-nav-cta="Try it|../web/">
   // A frosted pill: top centre on wide screens, a bottom tab bar on phones (thumb reach).
   // It tucks away while you scroll down to read and comes back when you scroll up,
   // never while it has keyboard focus. The section you're reading is highlighted.

@@ -40,7 +40,7 @@ button:not(:disabled):active { transform: scale(.97); }
 .toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--muted); font-size: .9rem; margin-bottom: 6px; }
 button:active { transform: scale(.97); }
 
-/* "Why Mathbuddy?" panel */
+/* "Why Quorvi?" panel */
 .why { margin-top: 20px; border-radius: 14px; background: var(--brand-soft); padding: 4px 16px; }
 .why summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
 .why-stat { background: var(--card, #fff); border-radius: 12px; padding: 14px; margin: 0 0 10px; }

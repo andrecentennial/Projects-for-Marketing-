@@ -48,7 +48,7 @@ export default function AccountScreen({ session, onClose, onSignedOut }) {
     try {
       const { recoveryCode } = await api.newRecoveryCode(session.token);
       Alert.alert(t('Your new recovery code'), `${recoveryCode}\n\n${t('Your old code no longer works. Save this one somewhere safe.')}`, [
-        { text: t('Save it somewhere safe'), onPress: () => Share.share({ message: t('RideEasy recovery code for {email}: {code}', { email: session.email || '', code: recoveryCode }) }).catch(() => {}) },
+        { text: t('Save it somewhere safe'), onPress: () => Share.share({ message: t('Tapwell recovery code for {email}: {code}', { email: session.email || '', code: recoveryCode }) }).catch(() => {}) },
         { text: t('Done') },
       ]);
     } catch (e) {

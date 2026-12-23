@@ -33,7 +33,7 @@ function stepHtml(step, i) {
 
 const HOW = { arithmetic: 'using BEDMAS', equation: 'by doing the same thing to both sides', percent: 'step by step' };
 
-// Anonymous practice tally, saved only when Mathbuddy runs on its own server.
+// Anonymous practice tally, saved only when Quorvi runs on its own server.
 // No names or problem text are sent, just the kind of problem.
 function recordProgress(kind) {
   if (location.hostname.endsWith('github.io') || location.protocol === 'file:') return;
@@ -58,7 +58,7 @@ function showSolution(r) {
 
 // Try it first: the student answers before seeing any working. Hints come as a ladder
 // (first what to do, then the working for that step), and the full solution is one tap
-// away only after a real attempt, so Mathbuddy teaches instead of handing out answers.
+// away only after a real attempt, so Quorvi teaches instead of handing out answers.
 function tryItFirst(r) {
   const el = bubble('bot', `Your turn: what's <b>${esc(r.problem)}</b>? Have a go first.
     <form class="try"><input aria-label="Your answer to ${esc(r.problem)}" autocomplete="off" inputmode="text" placeholder="Your answer">
@@ -127,7 +127,7 @@ async function askAi(question) {
     const label = data.reply ? '<div class="ai-tag">AI hint · can make mistakes, so check it against the steps</div>' : '';
     thinking.innerHTML = label + esc(data.reply || data.error || 'Sorry, I could not answer that.').replace(/\n/g, '<br>');
   } catch {
-    thinking.innerHTML = "I can solve arithmetic like <code>12 ÷ (2 + 4)</code>, equations like <code>2x + 3 = 11</code> and percentages like <code>15% of 80</code>. For word problems, AI help needs the Mathbuddy server.";
+    thinking.innerHTML = "I can solve arithmetic like <code>12 ÷ (2 + 4)</code>, equations like <code>2x + 3 = 11</code> and percentages like <code>15% of 80</code>. For word problems, AI help needs the Quorvi server.";
   }
 }
 
@@ -158,4 +158,4 @@ document.querySelectorAll('[data-k]').forEach((b) =>
   }),
 );
 
-bubble('bot', "Hi! I'm Mathbuddy 👋 Send me arithmetic, an equation like 2x + 3 = 11, or a percentage like 15% of 80, and I'll show every step. With <b>Try it first</b> on, you answer before I show the working, and hints come one at a time.");
+bubble('bot', "Hi! I'm Quorvi 👋 Send me arithmetic, an equation like 2x + 3 = 11, or a percentage like 15% of 80, and I'll show every step. With <b>Try it first</b> on, you answer before I show the working, and hints come one at a time.");

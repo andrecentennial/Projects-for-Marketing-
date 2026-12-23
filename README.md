@@ -5,12 +5,12 @@ Each folder is a standalone project with its own README, code, tests and website
 
 | # | Project | What it solves | Stack | Status | Try it |
 |---|---------|----------------|-------|--------|--------|
-| 01 | [RideEasy Sudbury](01-sudbury-bus-pass/) | Buy and show a transit pass in two taps: Face ID, Apple Pay / Google Pay, card entered once | React Native + Expo, Node, Stripe, MongoDB | v1.0, server live (demo payments) | [Website](https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/) · [API health](https://rideeasy-api.onrender.com/api/health) |
+| 01 | [Tapwell Sudbury](01-sudbury-bus-pass/) | Buy and show a transit pass in two taps: Face ID, Apple Pay / Google Pay, card entered once | React Native + Expo, Node, Stripe, MongoDB | v1.0, server live (demo payments) | [Website](https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/) · [API health](https://rideeasy-api.onrender.com/api/health) |
 | 02 | [Drecoszns](02-drecoszns-solar/) | Solar panels, cost, payback, battery backup, roof space and tilt for homes in Jamaica and Canada | React Native + Expo | v1.0, store-ready | [Calculator](https://andrecentennial.github.io/Projects-for-Marketing-/02-drecoszns-solar/website/#calc) |
 | 03 | [BreakBoard](03-gym-scheduler/) | Places every staff break from a Dayforce export so no area goes uncovered | Python + JavaScript | v1.0, live | [Web planner](https://andrecentennial.github.io/Projects-for-Marketing-/03-gym-scheduler/web/) |
 | 04 | [CourtCommand](04-gym-automation/) | One-tap gym setup that moves dividers, nets and curtains one at a time, safely | Python + JavaScript | v1.0 simulator | [Demo](https://andrecentennial.github.io/Projects-for-Marketing-/04-gym-automation/website/) |
 | 05 | [Bandit Breaker](05-roblox-games/) | An anime Roblox RPG with skill-based combat instead of click-spam | Luau, Rojo | v1.0, Island 1 + first boss built | [Website](https://andrecentennial.github.io/Projects-for-Marketing-/05-roblox-games/website/) |
-| 06 | [Mathbuddy](06-math-tutor-chatbot/) | Step-by-step math help for high-schoolers: arithmetic, equations, percentages | JavaScript, Node | v1.0, live | [Tutor](https://mathbuddy-uscx.onrender.com) |
+| 06 | [Quorvi](06-math-tutor-chatbot/) | Step-by-step math help for high-schoolers: arithmetic, equations, percentages | JavaScript, Node | v1.0, live | [Tutor](https://mathbuddy-uscx.onrender.com) |
 | 07 | [Portfolio](07-portfolio-website/) | Andre's site showcasing all of the above | HTML/CSS | Live | [Visit](https://andrecentennial.github.io/Projects-for-Marketing-/07-portfolio-website/) |
 | 08 | [Creator Toolkit](08-creator-toolkit/) | Content Studio, Growth Tracker and a links page for promoting the projects | JavaScript (installable web apps) | Live | [Open](https://andrecentennial.github.io/Projects-for-Marketing-/08-creator-toolkit/) |
 
@@ -60,4 +60,4 @@ The loader is `shared/site-content.js`. After editing, run `python3 tools/sync_c
 
 See `docs/INDUSTRY-READINESS.md` for what each project needs before launch, `SECURITY.md` for security rules and `CHANGELOG.md` for what changed. To preview locally, run `python3 -m http.server` in the repo root and open `http://localhost:8000/<folder>/website/`.
 
-**Live servers:** RideEasy API at https://rideeasy-api.onrender.com and Mathbuddy at https://mathbuddy-uscx.onrender.com. **Putting the servers online:** see [docs/DEPLOY.md](docs/DEPLOY.md). `render.yaml` hosts the RideEasy API and Mathbuddy on Render's free tier from this repo.
+**Live servers:** Tapwell API at https://rideeasy-api.onrender.com and Quorvi at https://mathbuddy-uscx.onrender.com. **Putting the servers online:** see [docs/DEPLOY.md](docs/DEPLOY.md). `render.yaml` hosts the Tapwell API and Quorvi on Render's free tier from this repo.

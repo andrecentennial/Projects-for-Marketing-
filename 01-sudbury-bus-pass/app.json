@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "RideEasy Sudbury",
-    "slug": "rideeasy-sudbury",
+    "name": "Tapwell Sudbury",
+    "slug": "tapwell-sudbury",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "ios": {
-      "bundleIdentifier": "com.andreblake.rideeasy",
+      "bundleIdentifier": "com.andreblake.tapwell",
       "supportsTablet": false,
       "infoPlist": {
         "NSFaceIDUsageDescription": "Use Face ID to open your bus pass quickly and securely."
@@ -22,7 +22,7 @@
       }
     },
     "android": {
-      "package": "com.andreblake.rideeasy",
+      "package": "com.andreblake.tapwell",
       "permissions": [
         "USE_BIOMETRIC"
       ],
@@ -50,7 +50,7 @@
       [
         "@stripe/stripe-react-native",
         {
-          "merchantIdentifier": "merchant.com.andreblake.rideeasy",
+          "merchantIdentifier": "merchant.com.andreblake.tapwell",
           "enableGooglePay": true
         }
       ],
@@ -84,7 +84,7 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "scheme": "rideeasy",
+    "scheme": "tapwell",
     "description": "Show your bus pass in two taps. Face ID, Apple Pay and Google Pay, and live service notices.",
     "locales": {
       "en": "./locales/en.json",

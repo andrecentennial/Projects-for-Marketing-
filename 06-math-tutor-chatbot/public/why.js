@@ -1,4 +1,4 @@
-// "Why Mathbuddy?" panel. Reads content.json (a copy of website/content.json kept in
+// "Why Quorvi?" panel. Reads content.json (a copy of website/content.json kept in
 // sync by tools/sync_content.py), so the tutor and the website say the same thing.
 const body = document.getElementById('why-body');
 

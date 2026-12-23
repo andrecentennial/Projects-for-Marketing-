@@ -4,11 +4,11 @@
 
 | Server | Address | Health check |
 |---|---|---|
-| RideEasy API | https://rideeasy-api.onrender.com | [/api/health](https://rideeasy-api.onrender.com/api/health) |
-| RideEasy admin panel | https://rideeasy-api.onrender.com/admin/ | Sign in with `ADMIN_TOKEN` from Render > rideeasy-api > Environment |
-| Mathbuddy | https://mathbuddy-uscx.onrender.com | [/api/health](https://mathbuddy-uscx.onrender.com/api/health) |
+| Tapwell API | https://rideeasy-api.onrender.com | [/api/health](https://rideeasy-api.onrender.com/api/health) |
+| Tapwell admin panel | https://rideeasy-api.onrender.com/admin/ | Sign in with `ADMIN_TOKEN` from Render > rideeasy-api > Environment |
+| Quorvi | https://mathbuddy-uscx.onrender.com | [/api/health](https://mathbuddy-uscx.onrender.com/api/health) |
 
-RideEasy uses the Atlas database user `projects-app` (read/write on `rideeasy` and `mathbuddy` only). The RideEasy app's `eas.json` already points at the live API.
+Tapwell uses the Atlas database user `projects-app` (read/write on `rideeasy` and `mathbuddy` only). The Tapwell app's `eas.json` already points at the live API.
 
 > Canadian hosting: Atlas's free tier isn't offered in Montréal or Calgary, and Azure for Students only allows five US/EU regions. Options when a pilot starts: an ordinary Azure free account (Cosmos DB free tier in Canada Central), or the $50 MongoDB student credit for an Atlas Flex cluster in Montréal.
 
@@ -16,8 +16,8 @@ The websites are already live on GitHub Pages. Two projects also have a server:
 
 | Server | What it does | Needs |
 |---|---|---|
-| RideEasy API (`01-sudbury-bus-pass/server`) | Passes, fares, notices, admin panel, Stripe test payments | MongoDB (required), Stripe test key (optional: demo mode without it) |
-| Mathbuddy (`06-math-tutor-chatbot`) | Serves the tutor, saves practice progress, AI word-problem hints | Nothing required. MongoDB turns on progress, an Anthropic key turns on AI hints |
+| Tapwell API (`01-sudbury-bus-pass/server`) | Passes, fares, notices, admin panel, Stripe test payments | MongoDB (required), Stripe test key (optional: demo mode without it) |
+| Quorvi (`06-math-tutor-chatbot`) | Serves the tutor, saves practice progress, AI word-problem hints | Nothing required. MongoDB turns on progress, an Anthropic key turns on AI hints |
 
 Both have a `Dockerfile` and a health check at `/api/health`. GitHub builds both images on every push (the "Server images" check), so a broken build shows up before you deploy.
 
@@ -32,7 +32,7 @@ Both have a `Dockerfile` and a health check at `/api/health`. GitHub builds both
    - `MONGODB_URI`: the string from step 1.
    - `STRIPE_SECRET_KEY`: a `sk_test_...` key, or leave it blank for demo mode.
    - `STRIPE_WEBHOOK_SECRET`: leave blank while `STRIPE_SECRET_KEY` is blank. If you add a Stripe key, add this at the same time (step 6): the server won't start with a Stripe key but no webhook secret, because without it fake "payment succeeded" messages could be accepted.
-   - `ANTHROPIC_API_KEY`: optional. Mathbuddy caps AI answers at 6 a minute per visitor and 300 a day in total to protect your bill; change the daily cap with `AI_DAILY_LIMIT`.
+   - `ANTHROPIC_API_KEY`: optional. Quorvi caps AI answers at 6 a minute per visitor and 300 a day in total to protect your bill; change the daily cap with `AI_DAILY_LIMIT`.
 
    `ADMIN_TOKEN` is generated for you. Find it under the service's Environment tab.
 5. **Check it.** Open `https://rideeasy-api-XXXX.onrender.com/api/health`. You should see `{"ok":true,...}`. The admin panel is at `/admin/`.
@@ -53,7 +53,7 @@ For Canadian hosting, which the privacy notices promise before public launch:
 ## Before a real pilot
 
 - [ ] Production Atlas cluster in Canada (paid tier for backups).
-- [ ] Separate database users for RideEasy and Mathbuddy, each limited to its own database.
+- [ ] Separate database users for Tapwell and Quorvi, each limited to its own database.
 - [ ] Atlas network access limited to the host's outbound IPs.
 - [ ] Stripe live mode approved by the agency. This needs a code change: `index.js` refuses live keys on purpose.
 - [ ] Privacy notices reviewed (a college legal clinic can help) and contact emails filled in.

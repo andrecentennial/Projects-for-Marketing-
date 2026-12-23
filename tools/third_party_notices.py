@@ -12,10 +12,10 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROJECTS = {
-    "RideEasy app": "01-sudbury-bus-pass",
-    "RideEasy server": "01-sudbury-bus-pass/server",
+    "Tapwell app": "01-sudbury-bus-pass",
+    "Tapwell server": "01-sudbury-bus-pass/server",
     "Drecoszns app": "02-drecoszns-solar",
-    "Mathbuddy server": "06-math-tutor-chatbot",
+    "Quorvi server": "06-math-tutor-chatbot",
 }
 # Licences that allow commercial, closed-source use with at most a credit.
 ALLOWED = {
