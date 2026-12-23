@@ -2,6 +2,11 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Fix: NorthRoute showed 404 after Continue when run with `npx expo start` — 2026-12-22
+
+- The server address only came from `eas.json`, which store builds read but `npx expo start` doesn't, so requests went to `undefined/api/...` and the Expo dev server answered 404. The app now falls back to the live server (a `.env` can still point at a local one).
+- The app pings the server when it opens, so the free server (asleep after 15 minutes idle) is usually awake by the time someone taps Continue.
+
 ## Math app renamed to Quotie — 2026-12-22
 
 - Quorvi → Quotie (from *quotient*) everywhere users see it, including the link-preview image. Checked first: no app or trademark with that name.

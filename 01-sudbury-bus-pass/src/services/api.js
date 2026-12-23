@@ -1,4 +1,14 @@
-const BASE = process.env.EXPO_PUBLIC_API_URL;
+// The live server. Store builds set EXPO_PUBLIC_API_URL in eas.json; `npx expo start` on a laptop
+// doesn't read eas.json, so without this fallback requests went to "undefined/api/..." and the
+// Expo dev server answered 404. A .env file can still point at a local server instead.
+export const DEFAULT_API_URL = 'https://rideeasy-api.onrender.com';
+const BASE = (process.env.EXPO_PUBLIC_API_URL || DEFAULT_API_URL).replace(/\/+$/, '');
+
+// The free server sleeps after 15 minutes idle and takes up to a minute to wake. Pinging it when
+// the app opens means it's usually awake by the time someone taps Continue. Errors are ignored.
+export function wakeServer() {
+  try { fetch(`${BASE}/api/health`).catch(() => {}); } catch { /* offline: nothing to do */ }
+}
 
 // Bad connection: every request gives up after 15 s instead of hanging, and reads are tried
 // once more (a sleeping server or a weak signal often answers the second time). Writes are not

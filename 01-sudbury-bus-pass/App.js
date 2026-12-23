@@ -3,6 +3,7 @@ import { BackHandler } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StripeProvider } from '@stripe/stripe-react-native';
 import { getSession, getPendingCode } from './src/services/session';
+import { wakeServer } from './src/services/api';
 import { unlockWithBiometrics } from './src/services/biometrics';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import LockedScreen from './src/screens/LockedScreen';
@@ -24,6 +25,7 @@ function App() {
   const [resume, setResume] = useState(null); // recovery code not yet confirmed as saved
 
   useEffect(() => {
+    wakeServer();
     getSession().then(async (saved) => {
       if (!saved) return setScreen('onboarding');
       setSession(saved);
