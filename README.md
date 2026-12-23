@@ -5,7 +5,7 @@ Each folder is a standalone project with its own README, code, tests and website
 
 | # | Project | What it solves | Stack | Status | Try it |
 |---|---------|----------------|-------|--------|--------|
-| 01 | [Tapwell Sudbury](01-sudbury-bus-pass/) | Buy and show a transit pass in two taps: Face ID, Apple Pay / Google Pay, card entered once | React Native + Expo, Node, Stripe, MongoDB | v1.0, server live (demo payments) | [Website](https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/) · [API health](https://rideeasy-api.onrender.com/api/health) |
+| 01 | [NorthRoute Sudbury](01-sudbury-bus-pass/) | Buy and show a transit pass in two taps: Face ID, Apple Pay / Google Pay, card entered once | React Native + Expo, Node, Stripe, MongoDB | v1.0, server live (demo payments) | [Website](https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/) · [API health](https://rideeasy-api.onrender.com/api/health) |
 | 02 | [Drecoszns](02-drecoszns-solar/) | Solar panels, cost, payback, battery backup, roof space and tilt for homes in Jamaica and Canada | React Native + Expo | v1.0, store-ready | [Calculator](https://andrecentennial.github.io/Projects-for-Marketing-/02-drecoszns-solar/website/#calc) |
 | 03 | [BreakBoard](03-gym-scheduler/) | Places every staff break from a Dayforce export so no area goes uncovered | Python + JavaScript | v1.0, live | [Web planner](https://andrecentennial.github.io/Projects-for-Marketing-/03-gym-scheduler/web/) |
 | 04 | [CourtCommand](04-gym-automation/) | One-tap gym setup that moves dividers, nets and curtains one at a time, safely | Python + JavaScript | v1.0 simulator | [Demo](https://andrecentennial.github.io/Projects-for-Marketing-/04-gym-automation/website/) |
@@ -60,4 +60,4 @@ The loader is `shared/site-content.js`. After editing, run `python3 tools/sync_c
 
 See `docs/INDUSTRY-READINESS.md` for what each project needs before launch, `SECURITY.md` for security rules and `CHANGELOG.md` for what changed. To preview locally, run `python3 -m http.server` in the repo root and open `http://localhost:8000/<folder>/website/`.
 
-**Live servers:** Tapwell API at https://rideeasy-api.onrender.com and Quorvi at https://mathbuddy-uscx.onrender.com. **Putting the servers online:** see [docs/DEPLOY.md](docs/DEPLOY.md). `render.yaml` hosts the Tapwell API and Quorvi on Render's free tier from this repo.
+**Live servers:** NorthRoute API at https://rideeasy-api.onrender.com and Quorvi at https://mathbuddy-uscx.onrender.com. **Putting the servers online:** see [docs/DEPLOY.md](docs/DEPLOY.md). `render.yaml` hosts the NorthRoute API and Quorvi on Render's free tier from this repo.

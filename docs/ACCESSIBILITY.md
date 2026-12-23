@@ -2,7 +2,7 @@
 
 Use this when a transit agency, school board or facility asks how accessible a product is. Fill in the date and contact, and review it before sending.
 
-**Standard:** Tapwell, Quorvi, BreakBoard, CourtCommand and Drecoszns web pages aim to meet the **Web Content Accessibility Guidelines (WCAG) 2.1 Level AA**. That is the standard named by the US ADA Title II rule, and it includes WCAG 2.0 AA, which Ontario's AODA requires.
+**Standard:** NorthRoute, Quorvi, BreakBoard, CourtCommand and Drecoszns web pages aim to meet the **Web Content Accessibility Guidelines (WCAG) 2.1 Level AA**. That is the standard named by the US ADA Title II rule, and it includes WCAG 2.0 AA, which Ontario's AODA requires.
 
 **How we check:**
 - Every change is tested automatically with axe-core against the WCAG 2.2 A and AA rules, on 15 pages, in light and dark mode, at phone and desktop sizes. The current result: no problems found.

@@ -10,7 +10,7 @@ export default function WhyScreen({ onClose }) {
     <SafeAreaView style={styles.root}>
       <ScrollView>
         <WhyThisMatters
-          title={t('Why Tapwell')}
+          title={t('Why NorthRoute')}
           colors={{ text: colors.text, muted: colors.muted, accent: colors.accent, onAccent: colors.bg, card: colors.card }}
         />
       </ScrollView>

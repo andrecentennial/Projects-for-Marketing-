@@ -31,7 +31,7 @@ def render() -> str:
         '<html lang="en"><head><meta charset="UTF-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         "<title>Terms of Service — Andre Blake's apps</title>\n"
-        '<meta name="description" content="Terms of Service for Tapwell, Drecoszns, BreakBoard, '
+        '<meta name="description" content="Terms of Service for NorthRoute, Drecoszns, BreakBoard, '
         'CourtCommand, Bandit Breaker, Quorvi and Creator Toolkit.">\n'
         f"<style>{STYLE}</style></head>\n<body>\n<main>\n{body}\n</main>\n"
         '<nav><a href="../07-portfolio-website/">All projects</a></nav>\n'

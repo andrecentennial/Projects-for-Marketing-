@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "Tapwell Sudbury",
-    "slug": "tapwell-sudbury",
+    "name": "NorthRoute Sudbury",
+    "slug": "northroute-sudbury",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "ios": {
-      "bundleIdentifier": "com.andreblake.tapwell",
+      "bundleIdentifier": "com.andreblake.northroute",
       "supportsTablet": false,
       "infoPlist": {
         "NSFaceIDUsageDescription": "Use Face ID to open your bus pass quickly and securely."
@@ -22,7 +22,7 @@
       }
     },
     "android": {
-      "package": "com.andreblake.tapwell",
+      "package": "com.andreblake.northroute",
       "permissions": [
         "USE_BIOMETRIC"
       ],
@@ -50,7 +50,7 @@
       [
         "@stripe/stripe-react-native",
         {
-          "merchantIdentifier": "merchant.com.andreblake.tapwell",
+          "merchantIdentifier": "merchant.com.andreblake.northroute",
           "enableGooglePay": true
         }
       ],
@@ -84,7 +84,7 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "scheme": "tapwell",
+    "scheme": "northroute",
     "description": "Show your bus pass in two taps. Face ID, Apple Pay and Google Pay, and live service notices.",
     "locales": {
       "en": "./locales/en.json",

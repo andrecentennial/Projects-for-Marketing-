@@ -150,7 +150,7 @@ export default function WalletScreen({ session, onBuy, onWhy, onAccount, onSigne
         {onWhy && (
           <Tap onPress={onWhy} accessibilityRole="button" style={{ paddingVertical: space.md }}>
             <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>
-              {t('Why Tapwell · plans · FAQ')}
+              {t('Why NorthRoute · plans · FAQ')}
             </Text>
           </Tap>
         )}

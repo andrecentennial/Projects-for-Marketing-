@@ -19,7 +19,7 @@ What each project needs before real customers use it. Built-in means the repo al
 
 ## Per project
 
-**Tapwell.** A written agreement with the transit agency and its fare vendor before connecting to real fares. Stripe account in the agency's name, so fare money goes straight to the agency. App Store and Google Play developer accounts.
+**NorthRoute.** A written agreement with the transit agency and its fare vendor before connecting to real fares. Stripe account in the agency's name, so fare money goes straight to the agency. App Store and Google Play developer accounts.
 
 **Drecoszns.** Written lead terms with each installer (price, refunds for bad leads). Keep rates and rebates current: the monthly check flags facts older than 18 months. Verify each installer's certification before listing.
 

@@ -1,7 +1,7 @@
 import { getLocales } from 'expo-localization';
 import { FR } from './fr';
 
-// English or Canadian French, from the phone's language (Settings → Tapwell → Language on
+// English or Canadian French, from the phone's language (Settings → NorthRoute → Language on
 // iOS 13+ and Android 13+ lets riders pick just for this app).
 let lang = 'en';
 try { lang = getLocales()[0]?.languageCode === 'fr' ? 'fr' : 'en'; } catch { /* keep English */ }

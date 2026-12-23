@@ -8,7 +8,7 @@ These terms cover every app, website and game in the **Projects for Marketing** 
 
 | Product | What it is |
 |---|---|
-| Tapwell Sudbury | Bus pass wallet app and website |
+| NorthRoute Sudbury | Bus pass wallet app and website |
 | Drecoszns | Solar and backup-power estimator app and website |
 | BreakBoard | Break planner for shift workers |
 | CourtCommand | Gym divider simulator |
@@ -44,14 +44,14 @@ The source code is published on GitHub so people can see the work. Being able to
 
 - You must be **13 or older** to use a Service with an account. If you are under the age of majority where you live (18 or 19 in most of Canada, 18 in Jamaica), a parent or guardian must agree to these terms for you.
 - **Quorvi** can be used by younger students only with a parent, guardian or teacher who sets it up and supervises.
-- Keep your sign-in details and Tapwell recovery code private. You're responsible for what happens in your account unless it was our fault. If you think someone else got in, tell us through the support page straight away.
+- Keep your sign-in details and NorthRoute recovery code private. You're responsible for what happens in your account unless it was our fault. If you think someone else got in, tell us through the support page straight away.
 - Give true information when you sign up. One person per account.
 
 ## 4. Purchases, subscriptions and billing
 
 - **Prices** are shown before you pay, in the currency shown, including taxes where the law asks us to show them.
 - **Payment.** Card payments go through Stripe, or through the Apple App Store or Google Play when you buy inside a store app. We never see or store your full card number.
-- **Tapwell passes** are one-time purchases. A pass is valid for the dates or number of rides shown when you buy it.
+- **NorthRoute passes** are one-time purchases. A pass is valid for the dates or number of rides shown when you buy it.
 - **Subscriptions.** None of the Services sells a subscription yet. If one is added, we will show the price, how often you're charged, and how to cancel **before** you subscribe. It will renew automatically until you cancel. You can cancel at any time in your App Store or Google Play settings, or in the app if you bought it there, and you keep access until the end of the period you paid for.
 - **Refunds.** If something went wrong (you were charged twice, a pass didn't arrive, the Service didn't work as described), contact support and we'll fix or refund it. Purchases made through Apple or Google are refunded by them under their own rules. Nothing here takes away a refund or cancellation right you have under consumer protection law where you live.
 - **Bandit Breaker** purchases are made in Robux through Roblox and are covered by Roblox's own terms and refund rules.
@@ -89,7 +89,7 @@ Don't use a Service to:
 - post content that infringes copyright, trademarks or other rights;
 - send spam or automated bulk messages;
 - try to get into accounts, systems or data that aren't yours, overload our servers, or get around rate limits, payment checks or security features;
-- buy Tapwell passes with a card that isn't yours, or resell or copy passes;
+- buy NorthRoute passes with a card that isn't yours, or resell or copy passes;
 - cheat on graded tests or exams with Quorvi where your school forbids it;
 - control **real** gym equipment with CourtCommand. It is a simulator only, until a facility has approved and tested a real installation.
 
@@ -97,7 +97,7 @@ We may remove content or suspend access that breaks these rules. Where it's safe
 
 ## 9. Our intellectual property
 
-The apps, websites, games, code, designs, text, graphics, logos, icons, colours and layouts, and the names **Tapwell, Drecoszns, BreakBoard, CourtCommand, Bandit Breaker, Quorvi and Creator Toolkit** as used for these products, belong to Andre Blake (or are licensed to him). All rights not given to you in section 2 are kept.
+The apps, websites, games, code, designs, text, graphics, logos, icons, colours and layouts, and the names **NorthRoute, Drecoszns, BreakBoard, CourtCommand, Bandit Breaker, Quorvi and Creator Toolkit** as used for these products, belong to Andre Blake (or are licensed to him). All rights not given to you in section 2 are kept.
 
 Open-source parts are used under their own licences, listed in THIRD_PARTY_NOTICES.md.
 
@@ -114,7 +114,7 @@ In particular:
 - **Drecoszns** gives **estimates**, not engineering, electrical or financial advice. Solar output, wind output, battery life and savings depend on weather, site, equipment and prices that we can't know. Get quotes and a site assessment from a licensed installer before you buy anything.
 - **Quorvi's** answers can be wrong. Check important work with a teacher.
 - **BreakBoard** is a planning aid. Your employer remains responsible for following employment standards law (for example Ontario's Employment Standards Act, 2000). The rule checks it shows are reminders, not legal advice.
-- **Tapwell** shows passes; the transit agency decides fares, rules and whether a pass is accepted.
+- **NorthRoute** shows passes; the transit agency decides fares, rules and whether a pass is accepted.
 
 Some places don't allow some of these disclaimers. Where that's true, they apply only as far as the law permits.
 
@@ -133,7 +133,7 @@ If you break these terms or the law, or your content infringes someone's rights,
 
 ## 13. Ending your use (termination)
 
-- **You** can stop using a Service at any time and delete your account (in Tapwell: Account → Delete account). Deleting removes your account data as described in the privacy notice.
+- **You** can stop using a Service at any time and delete your account (in NorthRoute: Account → Delete account). Deleting removes your account data as described in the privacy notice.
 - **We** may suspend or close an account that breaks these terms, puts others at risk, or that the law requires us to close. If we close a Service completely, we'll give at least **30 days' notice** where we can and refund any unused, paid-for time or passes.
 - Sections 5, 9, 10, 11, 12, 15 and 16 keep applying after your use ends.
 
@@ -183,7 +183,7 @@ We may update these terms when the Services or the law change. The date at the t
 
 ## Product notes
 
-**Tapwell Sudbury.** Tapwell is an independent app and is not run by GOVA Transit or the City of Greater Sudbury. The transit agency's fare rules decide whether a pass is valid. Show the pass when asked by an operator. The offline ticket only works for a limited time after your last connection, to stop misuse. Keep your recovery code safe: it's the only way to restore passes on a new phone if you lose access to your email.
+**NorthRoute Sudbury.** NorthRoute is an independent app and is not run by GOVA Transit or the City of Greater Sudbury. The transit agency's fare rules decide whether a pass is valid. Show the pass when asked by an operator. The offline ticket only works for a limited time after your last connection, to stop misuse. Keep your recovery code safe: it's the only way to restore passes on a new phone if you lose access to your email.
 
 **Drecoszns.** All figures are estimates (see section 10). Wind and battery add-ons are optional and their cost estimates come from public price ranges that change. Don't connect any equipment to the grid without the utility's approval and a licensed electrician.
 

@@ -1,4 +1,4 @@
-# Publishing the phone apps (Tapwell and Drecoszns)
+# Publishing the phone apps (NorthRoute and Drecoszns)
 
 Both apps are ready to build: pinned dependency versions, icons, splash screens, store build settings (`app.json`, `eas.json`), store listings (`STORE-LISTING.md` in each app) and privacy policy pages. They were checked by bundling for iOS and Android with no errors.
 
@@ -24,11 +24,11 @@ From each app folder (`01-sudbury-bus-pass` or `02-drecoszns-solar`):
 6. In App Store Connect and Play Console, paste the text from `STORE-LISTING.md`, add screenshots (list in the same file) and the privacy policy URL.
 7. Apple: send to TestFlight first, then for review. Google: closed test → 14 days → apply for production.
 
-## Tapwell only
+## NorthRoute only
 
-- Set the server address before building: replace `https://YOUR-TAPWELL-API.example.com` in `eas.json` with where the Tapwell server runs (see `01-sudbury-bus-pass/server`).
-- Apple Pay needs a **Merchant ID** (`merchant.com.andreblake.tapwell`) set up in your Apple Developer account and connected in Stripe.
-- Keep Tapwell on **TestFlight and closed testing** until a transit agency agrees to a pilot. It is independent of GOVA Transit, and selling real fares needs the agency's agreement.
+- Set the server address before building: replace `https://YOUR-NORTHROUTE-API.example.com` in `eas.json` with where the NorthRoute server runs (see `01-sudbury-bus-pass/server`).
+- Apple Pay needs a **Merchant ID** (`merchant.com.andreblake.northroute`) set up in your Apple Developer account and connected in Stripe.
+- Keep NorthRoute on **TestFlight and closed testing** until a transit agency agrees to a pilot. It is independent of GOVA Transit, and selling real fares needs the agency's agreement.
 
 ## Apple's age rating questions
 Apple's ratings are now 4+, 9+, 13+, 16+ and 18+, and App Store Connect asks new required questions about in-app controls, capabilities, medical or wellness topics and violent themes. Answer them under **App Information** for each app before the first upload. Both apps should rate **4+**: no user-generated content, no chat with strangers, no AI chatbot in either app.
@@ -36,7 +36,7 @@ Apple's ratings are now 4+, 9+, 13+, 16+ and 18+, and App Store Connect asks new
 ## Before you press "Submit for review"
 
 - [ ] Privacy policy reviewed and its contact email filled in (`PRIVACY.md` and `website/privacy.html`)
-- [ ] Data hosting matches the policy: your MongoDB cluster is in AWS us-east-1 (Virginia), but the Tapwell and Quorvi policies say "Canadian data centres". Either create the production cluster in a Canadian region (AWS ca-central-1, Montreal) or change that sentence.
+- [ ] Data hosting matches the policy: your MongoDB cluster is in AWS us-east-1 (Virginia), but the NorthRoute and Quorvi policies say "Canadian data centres". Either create the production cluster in a Canadian region (AWS ca-central-1, Montreal) or change that sentence.
 - [ ] Screenshots taken on a real device
 - [ ] App tested on at least one iPhone and one Android phone
 - [ ] Support URL: the app's website page works

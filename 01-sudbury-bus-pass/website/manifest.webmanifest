@@ -1,6 +1,6 @@
 {
-  "name": "Tapwell",
-  "short_name": "Tapwell",
+  "name": "NorthRoute",
+  "short_name": "NorthRoute",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#071a28",

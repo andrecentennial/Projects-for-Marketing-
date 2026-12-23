@@ -12,8 +12,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROJECTS = {
-    "Tapwell app": "01-sudbury-bus-pass",
-    "Tapwell server": "01-sudbury-bus-pass/server",
+    "NorthRoute app": "01-sudbury-bus-pass",
+    "NorthRoute server": "01-sudbury-bus-pass/server",
     "Drecoszns app": "02-drecoszns-solar",
     "Quorvi server": "06-math-tutor-chatbot",
 }

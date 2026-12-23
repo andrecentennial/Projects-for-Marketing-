@@ -1,4 +1,4 @@
-# App Store review notes: Tapwell
+# App Store review notes: NorthRoute
 
 Paste the "Notes for the reviewer" section into App Store Connect → App Review Information.
 The checklist below follows the most common reasons Apple rejects new apps.
@@ -14,7 +14,7 @@ The checklist below follows the most common reasons Apple rejects new apps.
 
 ## Before you submit (checklist)
 
-| Common rejection | Tapwell |
+| Common rejection | NorthRoute |
 |---|---|
 | Stripe used to unlock app features | Fine: fares are a real-world service (3.1.3(e)). |
 | No Sign in with Apple | Not required: there is no Google, Facebook or other third-party sign-in. |

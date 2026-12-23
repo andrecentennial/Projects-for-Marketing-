@@ -1,10 +1,10 @@
-# Tapwell privacy notice — DRAFT
+# NorthRoute privacy notice — DRAFT
 
 > Draft for planning. Have it reviewed (for example by a lawyer or your college's legal clinic) and match it to the real app before launch. In Canada, the federal private-sector privacy law is PIPEDA.
 
 **What we collect:** your name, email, fare type (adult, student, senior) and your passes and ride history.
-**What we don't collect:** your card number. Payments go through Stripe, which stores your card; Tapwell only sees the last four digits and the card brand.
-**Face ID / fingerprint:** handled by your phone. Tapwell only learns "unlocked" or "not unlocked"; your face or fingerprint data never leaves the device.
+**What we don't collect:** your card number. Payments go through Stripe, which stores your card; NorthRoute only sees the last four digits and the card brand.
+**Face ID / fingerprint:** handled by your phone. NorthRoute only learns "unlocked" or "not unlocked"; your face or fingerprint data never leaves the device.
 **Location:** not collected unless a future trip-planner feature asks you first.
 **Saved on your phone:** a copy of your passes (name, rides left, expiry date) is kept in your phone's secure storage so they open with no signal. Your recovery code is never stored by us in readable form; we keep only a scrambled fingerprint of it.
 **Crash reports:** if the app or our server runs into an error, an automatic report goes to our error-monitoring service, Sentry (servers in the United States), so we can fix it. A report holds the app version, phone model and system version, and what went wrong. It never includes your name, email, passes, payment details, location, sign-in code or IP address.

@@ -2,6 +2,10 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Bus app renamed to NorthRoute — 2026-12-22
+
+- Tapwell → NorthRoute everywhere users see it, plus app-store IDs (`com.andreblake.northroute`, scheme `northroute://`). Checked first: no app or trademark with that name. SnapSolve was considered for the math app but is taken (several apps and a US trademark filing), so the math app stays Quorvi for now.
+
 ## Renamed RideEasy to Tapwell and Mathbuddy to Quorvi — 2026-12-22
 
 - Both old names clashed with existing apps (a RideEasy ride-hailing app; Math Buddy LLC's math app and a MATH BUDDY trademark filing). The new names had no conflicts in app stores or the US trademark register.

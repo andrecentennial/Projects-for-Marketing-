@@ -14,7 +14,7 @@
     "linkUrl": "#faq"
   },
   "plansTitle": "Plans for transit agencies",
-  "plansIntro": "Riders always download Tapwell free. The transit agency pays, and fare money goes straight to the agency. Prices are planning figures in Canadian dollars.",
+  "plansIntro": "Riders always download NorthRoute free. The transit agency pays, and fare money goes straight to the agency. Prices are planning figures in Canadian dollars.",
   "plans": [
     {
       "name": "Pilot",
@@ -41,11 +41,11 @@
   "faq": [
     {
       "q": "Is this the official GOVA app?",
-      "a": "No. Tapwell is an independent concept designed to work alongside an agency's existing fare system. It is not affiliated with GOVA Transit or the City of Greater Sudbury."
+      "a": "No. NorthRoute is an independent concept designed to work alongside an agency's existing fare system. It is not affiliated with GOVA Transit or the City of Greater Sudbury."
     },
     {
       "q": "Do I have to type my card number every time?",
-      "a": "No. You add Apple Pay, Google Pay or a card once. The card is stored by the payment processor (Stripe), never on Tapwell's servers."
+      "a": "No. You add Apple Pay, Google Pay or a card once. The card is stored by the payment processor (Stripe), never on NorthRoute's servers."
     },
     {
       "q": "What does Face ID do?",
@@ -61,7 +61,7 @@
     },
     {
       "q": "How does the transit agency change fares or post a detour?",
-      "a": "Agency staff sign in to the Tapwell admin panel, edit fares or publish a notice, and riders see it the next time they open the app. No app update is needed, and every change is logged."
+      "a": "Agency staff sign in to the NorthRoute admin panel, edit fares or publish a notice, and riders see it the next time they open the app. No app update is needed, and every change is logged."
     },
     {
       "q": "What if my phone dies or I lose it?",
@@ -109,7 +109,7 @@
   ],
   "reviewEveryDays": 180,
   "seo": {
-    "name": "Tapwell Sudbury",
+    "name": "NorthRoute Sudbury",
     "description": "A rider app concept for Sudbury transit: your bus pass in two taps, with Face ID, Apple Pay or Google Pay, a code countdown and live service notices.",
     "type": "MobileApplication",
     "category": "TravelApplication",
