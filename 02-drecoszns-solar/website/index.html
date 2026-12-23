@@ -168,15 +168,36 @@ select,input{font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-r
         <option value="eastwest">East or west</option>
         <option value="north">North</option>
       </select></label>
-      <label>Battery backup for <select id="ess">
+      <label>Most of your power is used <select id="usage">
+        <option value="day">in the daytime</option>
+        <option value="even" selected>about evenly, day and night</option>
+        <option value="night">in the evenings and at night</option>
+      </select></label>
+      <fieldset class="addons"><legend>Optional add-ons (they cost more)</legend>
+      <label>Battery for nights <select id="nightbat">
+        <option value="no" selected>No</option><option value="yes">Yes, store daytime solar for the night</option>
+      </select></label>
+      <label>Small wind turbine <select id="wind">
+        <option value="none" selected>None</option><option value="small">1.5 kW</option>
+        <option value="medium">3 kW</option><option value="large">5 kW</option>
+      </select></label>
+      <label id="windsite-l" hidden>Where it would stand <select id="windsite">
+        <option value="sheltered">Town or suburb (about 3.5 m/s wind)</option>
+        <option value="open" selected>Open field or farmland (about 4.5 m/s)</option>
+        <option value="exposed">Open hilltop or coast (about 6 m/s)</option>
+      </select></label>
+      </fieldset>
+      <fieldset class="addons"><legend>Backup during power cuts</legend>
+      <label>Keep running <select id="ess">
         <option value="0.5">fridge, lights, fans, Wi-Fi (0.5 kW)</option>
         <option value="1">+ TV and a few outlets (1 kW)</option>
         <option value="2">+ well pump or one AC (2 kW)</option>
       </select></label>
-      <label>during an outage of <select id="hrs">
+      <label>For how long <select id="hrs">
         <option value="4">4 hours</option><option value="8">8 hours</option>
         <option value="12" selected>12 hours</option><option value="24">24 hours</option>
       </select></label>
+      </fieldset>
       <div id="msgs" role="status" aria-live="polite"></div>
     </form>
     <div class="out" aria-live="polite">
@@ -192,6 +213,7 @@ select,input{font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-r
         <div><b id="bat">–</b><span id="batsub">battery backup</span></div>
       </div>
       <p class="range" id="range"></p>
+      <div class="addon-out" id="addons" hidden></div>
       <details class="how"><summary>How we worked this out</summary><ul id="howlist"></ul></details>
       <p class="fine">Estimates from average sun hours, typical installed cost and default rates. Batteries are sized for lithium (LFP), are not included in the system cost, and only power a home in an outage with a backup panel. Get quotes from certified installers before buying.</p>
     </div>
@@ -209,6 +231,9 @@ select,input{font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-r
 footer{padding:36px 0;color:var(--muted);font-size:14px}
 .out .range{margin:14px 0 6px;font-weight:600;color:#d5e6dc}
 .out .how{margin:6px 0 10px;color:#d5e6dc}
+.addons{border:1px solid currentColor;border-radius:12px;padding:8px 12px 12px;margin:12px 0;display:grid;gap:10px}
+.addons legend{font-weight:700;padding:0 6px}
+.addon-out{background:#ffffff14;border-radius:12px;padding:4px 14px;margin:8px 0}
 .out .how summary{cursor:pointer;font-weight:700;color:var(--sun);min-height:44px;display:flex;align-items:center}
 .out .how summary:hover{text-decoration:underline}
 .out .how ul{margin:8px 0 0;padding-left:20px;line-height:1.5}
@@ -245,13 +270,15 @@ footer{padding:36px 0;color:var(--muted);font-size:14px}
 <div class="sc-q"><h3>Should I take Ontario&#x27;s solar rebate?</h3><p>Not always. If you accept Ontario&#x27;s Home Renovation Savings solar rebate, you can&#x27;t use net metering for that system, and many homeowners come out ahead with net metering instead. Compare both before you choose.</p></div>
 <div class="sc-q"><h3>Why do you show a range instead of one number?</h3><p>Because one number hides real uncertainty. A sunny year and a cloudy year differ by about 10%, and installer quotes vary by about 15%. The range shows where your savings and payback will most likely land.</p></div>
 <div class="sc-q"><h3>Why ask about shade and roof direction?</h3><p>They change output more than anything a bill-only calculator looks at. Heavy shade can cut output by about 30%. A north-facing roof costs little in Jamaica, near the equator, but a lot in Canada.</p></div>
+<div class="sc-q"><h3>What about power at night?</h3><p>Panels make nothing at night. Tell the calculator when you use most power. In Jamaica, power sent to the grid earns about a third of what you pay for it, so heavy night use lowers your savings unless you add a battery. In most of Canada, extra solar is credited at the full rate, so night use barely matters.</p></div>
+<div class="sc-q"><h3>Can I add a wind turbine for cloudy days?</h3><p>Yes, as an option. The calculator estimates a small turbine&#x27;s output from your site&#x27;s wind speed and shows what it adds to the cost and its own payback. Small turbines cost several times more per kW than solar and need at least 4 m/s of average wind, so they usually pay off only on open hilltops or the coast.</p></div>
 </section>
 <!-- content:end -->
 <footer><div class="wrap">Drecoszns · a concept by <a href="https://github.com/andrecentennial">Andre Blake</a> · <a href="support.html">Help</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/02-drecoszns-solar">source code</a><span class="sc-updated">Last updated December 22, 2026</span></div></footer>
 
 <script type="module">
 import { REGIONS } from '../src/lib/regions.js';
-import { estimate, checkInput } from '../src/lib/solar.js';
+import { estimate, addOnValue, checkInput } from '../src/lib/solar.js';
 {
   const $ = (id) => document.getElementById(id);
   let country = 'JM';
@@ -273,7 +300,8 @@ import { estimate, checkInput } from '../src/lib/solar.js';
       const rate = Number($('rate').value);
       const r = estimate({ regionId: $('region').value, monthlyKwh: Number($('kwh').value), overrides: rate > 0 ? { ratePerKwh: rate } : {},
         backup: { essentialKw: Number($('ess').value), hours: Number($('hrs').value) },
-        shade: $('shade').value, facing: $('facing').value });
+        shade: $('shade').value, facing: $('facing').value, usage: $('usage').value,
+        nightBattery: $('nightbat').value === 'yes', wind: $('wind').value, windSite: $('windsite').value });
       put('panels', `${r.panels} panels`);
       $('kw').textContent = `${r.systemKw} kW system · covers ${r.billCoveredPercent}% of your use`;
       put('save', fmt(r.annualSavings, r.currency));
@@ -288,6 +316,26 @@ import { estimate, checkInput } from '../src/lib/solar.js';
       const g = r.range;
       $('range').textContent = `Realistic range: ${fmt(g.savingsLow, r.currency)} to ${fmt(g.savingsHigh, r.currency)} saved a year, paying back in ${g.paybackLow} to ${g.paybackHigh} years, depending on the weather and the quotes you get.`;
       const a = r.assumptions;
+      $('windsite-l').hidden = !r.wind;
+      // Each add-on on its own: what it costs, what it adds, and an honest verdict.
+      const extras = [];
+      if (r.nightBattery || r.wind) {
+        const v = addOnValue({ regionId: $('region').value, monthlyKwh: Number($('kwh').value), overrides: rate > 0 ? { ratePerKwh: rate } : {},
+          shade: $('shade').value, facing: $('facing').value, usage: $('usage').value, wind: $('wind').value, windSite: $('windsite').value });
+        const say = (name, x, what, life) => {
+          const verdict = x.paybackYears == null ? (what === 'battery'
+              ? 'Saves no money here, because extra solar is already credited at the full rate. Worth it only for backup power or independence.'
+              : 'Adds no savings here: it replaces panels that would make the same power for less. Worth it only if you want power on calm nights and cloudy days for its own sake.')
+            : x.paybackYears > life ? `Pays for itself in about ${x.paybackYears} years, longer than a ${what} usually lasts (about ${life}). Buy it for reliability, not savings.`
+            : `Pays for itself in about ${x.paybackYears} years on its own.`;
+          return `<p><b>${name}:</b> adds ${fmt(x.extraCost, r.currency)} to the cost and ${fmt(Math.max(0, x.extraSavings), r.currency)} a year to savings. ${verdict}</p>`;
+        };
+        if (r.nightBattery) extras.push(say(`Battery for nights (${r.nightBattery.totalKwh} kWh)`, v.nightBattery, 'battery', 10));
+        if (r.wind) extras.push(say(`${r.wind.label} (about ${r.wind.annualKwh.toLocaleString()} kWh a year)`, v.wind, 'small turbine', 20));
+        if (r.wind?.belowMinimum) extras.push(`<p>⚠️ ${r.wind.speed} m/s is below the 4 m/s Ontario says a small turbine needs. Check your site's wind first.</p>`);
+      }
+      $('addons').innerHTML = extras.join('');
+      $('addons').hidden = !extras.length;
       $('howlist').innerHTML = [
         `${a.peakSunHours} peak sun hours a day, the yearly average for ${r.region}`,
         `${Math.round(a.performanceRatio * 100)}% of that reaches your outlets after heat, wiring and inverter losses`,
@@ -295,6 +343,9 @@ import { estimate, checkInput } from '../src/lib/solar.js';
         `${a.panelWatts} W panels, so ${r.panels} panels make about ${r.annualProductionKwh.toLocaleString()} kWh a year`,
         `Each kWh you use yourself saves ${r.currency} ${a.ratePerKwh}; each one sent to the grid earns ${r.currency} ${a.exportRatePerKwh}`,
         `Installed cost of about ${r.currency} ${a.costPerWatt} per watt`,
+        `${Math.round(r.nightShare * 100)}% of your use is at night, when panels make nothing; you still buy ${r.fromGridKwh.toLocaleString()} kWh a year from the grid`,
+        ...(r.wind ? [`Wind: ${r.wind.speed} m/s average gives about ${r.wind.annualKwh.toLocaleString()} kWh a year (Ontario's estimate formula), half of it at night; about ${r.currency} ${a.windPerKw.toLocaleString()} per kW installed`] : []),
+        ...(r.nightBattery ? [`Battery about ${r.currency} ${a.batteryPerKwh.toLocaleString()} per kWh installed`] : []),
       ].map((t) => `<li>${t}</li>`).join('');
       $('batsub').textContent = r.battery ? `battery: ${r.battery.modules} × ${r.battery.moduleKwh} kWh for ${r.battery.hours} h` : 'battery backup';
     } catch {

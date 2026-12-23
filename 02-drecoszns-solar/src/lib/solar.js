@@ -33,6 +33,73 @@ export const FACING = {
 export const PRODUCTION_SPREAD = 0.1;
 export const COST_SPREAD = 0.15;
 
+// When you use power matters. Panels make nothing at night, so night use comes from the grid,
+// a battery or wind. Where the utility credits exported power at less than it charges
+// (Jamaica: about a third), daytime surplus is worth much less than power you use yourself.
+export const USAGE = {
+  day: { label: 'Mostly daytime (someone home, AC in the day)', nightShare: 0.3 },
+  even: { label: 'About even', nightShare: 0.5 },
+  night: { label: 'Mostly evenings and nights', nightShare: 0.65 },
+};
+
+// Optional small wind turbine. Output uses the Ontario government's first-estimate formula
+// AEO = 1.64 × D² × V³ (kWh/year; D = rotor diameter in m, V = average wind speed in m/s),
+// capped at a 35% capacity factor. Sizes are typical rotors for each rating.
+export const WIND_TURBINES = {
+  none: null,
+  small: { label: '1.5 kW turbine', kw: 1.5, rotorM: 3.0 },
+  medium: { label: '3 kW turbine', kw: 3, rotorM: 4.0 },
+  large: { label: '5 kW turbine', kw: 5, rotorM: 5.5 },
+};
+export const WIND_SITES = {
+  sheltered: { label: 'Town or suburb (trees and houses around)', speed: 3.5 },
+  open: { label: 'Open field or farmland', speed: 4.5 },
+  exposed: { label: 'Open hilltop or coast', speed: 6.0 },
+};
+export const WIND_MIN_SPEED = 4.0;         // Ontario: 4.0–4.5 m/s average needed for a small turbine
+export const WIND_MAX_CAPACITY_FACTOR = 0.35;
+export const WIND_NIGHT_SHARE = 0.5;       // assume wind blows about as much at night as by day
+
+// Installed costs, per country, in local currency. Planning figures only: get quotes.
+//   Wind: Ontario guide C$8,000–11,000 per kW (US$6,000–8,200); Jamaica at US$7,000 × J$160.
+//   Battery: Ontario installs ≈ C$1,200 per kWh; Jamaica ≈ US$1,000 per kWh plus 22% GCT.
+export const ADD_ON_COSTS = {
+  JM: { windPerKw: 1_120_000, batteryPerKwh: 195_000 },
+  CA: { windPerKw: 9_500, batteryPerKwh: 1_200 },
+};
+
+/** Annual output of a small wind turbine at an average wind speed (kWh/year). */
+export function windOutputKwh(turbine, speed) {
+  if (!turbine) return 0;
+  const formula = 1.64 * turbine.rotorM ** 2 * speed ** 3;
+  return Math.round(Math.min(formula, turbine.kw * 8760 * WIND_MAX_CAPACITY_FACTOR));
+}
+
+/**
+ * Split a year of power between what the home uses directly, what a battery shifts to the
+ * night, and what goes back to the grid. Works on yearly totals (a planning estimate).
+ */
+export function energyFlows({ annualUseKwh, nightShare, solarKwh, windKwh = 0, batteryUsableKwh = 0 }) {
+  const nightUse = annualUseKwh * nightShare;
+  const dayUse = annualUseKwh - nightUse;
+  const windNight = windKwh * WIND_NIGHT_SHARE;
+  const dayMade = solarKwh + (windKwh - windNight);
+  const dayUsed = Math.min(dayUse, dayMade);
+  let surplus = dayMade - dayUsed;
+  const nightFromWind = Math.min(nightUse, windNight);
+  surplus += windNight - nightFromWind;
+  // A battery fills from the daytime surplus and empties at night, once a day.
+  const canStore = Math.min(surplus, batteryUsableKwh * 365);
+  const nightFromBattery = Math.min(nightUse - nightFromWind, canStore * BACKUP_INVERTER_EFFICIENCY);
+  surplus -= nightFromBattery / BACKUP_INVERTER_EFFICIENCY;
+  return {
+    usedKwh: dayUsed + nightFromWind + nightFromBattery,
+    exportedKwh: Math.max(0, surplus),
+    fromGridKwh: annualUseKwh - dayUsed - nightFromWind - nightFromBattery,
+    nightFromBatteryKwh: nightFromBattery,
+  };
+}
+
 /**
  * Size a solar system and estimate savings.
  * @param {object} input
@@ -41,7 +108,7 @@ export const COST_SPREAD = 0.15;
  * @param {number} [input.offsetPercent]    how much of the bill to cover (default 100)
  * @param {object} [input.overrides]        user-supplied ratePerKwh / exportRatePerKwh / costPerWatt
  */
-export function estimate({ regionId, monthlyKwh, offsetPercent = 100, overrides = {}, panelWatts = DEFAULT_PANEL_WATTS, performanceRatio = DEFAULT_PERFORMANCE_RATIO, backup = DEFAULT_BACKUP, shade = 'none', facing = 'south' }) {
+export function estimate({ regionId, monthlyKwh, offsetPercent = 100, overrides = {}, panelWatts = DEFAULT_PANEL_WATTS, performanceRatio = DEFAULT_PERFORMANCE_RATIO, backup = DEFAULT_BACKUP, shade = 'none', facing = 'south', usage = 'even', nightBattery = false, wind = 'none', windSite = 'open' }) {
   const base = REGIONS[regionId];
   if (!base) throw new Error(`Unknown region: ${regionId}`);
   if (!(monthlyKwh > 0)) throw new Error('monthlyKwh must be greater than 0');
@@ -49,24 +116,44 @@ export function estimate({ regionId, monthlyKwh, offsetPercent = 100, overrides 
 
   if (!SHADE[shade]) throw new Error(`Unknown shade: ${shade}`);
   if (!FACING[facing]) throw new Error(`Unknown facing: ${facing}`);
+  if (!USAGE[usage]) throw new Error(`Unknown usage: ${usage}`);
+  if (!(wind in WIND_TURBINES)) throw new Error(`Unknown wind turbine: ${wind}`);
+  if (!WIND_SITES[windSite]) throw new Error(`Unknown wind site: ${windSite}`);
 
-  const r = { ...base, ...overrides };
+  const r = { ...base, ...ADD_ON_COSTS[base.country], ...overrides };
+  const nightShare = USAGE[usage].nightShare;
+  const turbine = WIND_TURBINES[wind];
+  const windSpeed = WIND_SITES[windSite].speed;
+  const windKwh = windOutputKwh(turbine, windSpeed);
   const siteFactor = SHADE[shade].factor * FACING[facing].factor[r.country];
   const annualUseKwh = monthlyKwh * 12;
   const targetKwh = annualUseKwh * (offsetPercent / 100);
   const kwhPerKwPerYear = r.peakSunHours * 365 * performanceRatio * siteFactor;
 
-  const panels = Math.ceil((targetKwh / kwhPerKwPerYear) * 1000 / panelWatts);
+  // Wind replaces some panels: solar covers what the turbine doesn't (at least one panel).
+  const panels = Math.max(1, Math.ceil((Math.max(0, targetKwh - windKwh) / kwhPerKwPerYear) * 1000 / panelWatts));
   const systemKw = (panels * panelWatts) / 1000;
   const annualProductionKwh = systemKw * kwhPerKwPerYear;
 
-  const selfUsedKwh = Math.min(annualProductionKwh, annualUseKwh);
-  const exportedKwh = Math.max(0, annualProductionKwh - annualUseKwh);
-  const annualSavings = selfUsedKwh * r.ratePerKwh + exportedKwh * r.exportRatePerKwh;
-  const systemCost = systemKw * 1000 * r.costPerWatt;
+  // Night battery: sized to carry the night's use from the daytime surplus.
+  const nightDailyKwh = (annualUseKwh * nightShare) / 365;
+  const nightBatteryInfo = nightBattery ? (() => {
+    const modules = Math.max(1, Math.ceil(nightDailyKwh / (BATTERY_USABLE * BACKUP_INVERTER_EFFICIENCY) / BATTERY_MODULE_KWH));
+    const totalKwh = modules * BATTERY_MODULE_KWH;
+    return { modules, totalKwh, cost: Math.round(totalKwh * r.batteryPerKwh) };
+  })() : null;
+  const batteryUsableKwh = nightBatteryInfo ? nightBatteryInfo.totalKwh * BATTERY_USABLE : 0;
 
-  // Range: a cloudy year with a pricier quote, to a sunny year with a cheaper one.
-  const savingsAt = (k) => Math.min(annualProductionKwh * k, annualUseKwh) * r.ratePerKwh + Math.max(0, annualProductionKwh * k - annualUseKwh) * r.exportRatePerKwh;
+  const flowsAt = (k) => energyFlows({ annualUseKwh, nightShare, solarKwh: annualProductionKwh * k, windKwh: windKwh * k, batteryUsableKwh });
+  const savingsFrom = (f) => f.usedKwh * r.ratePerKwh + f.exportedKwh * r.exportRatePerKwh;
+  const flows = flowsAt(1);
+  const annualSavings = savingsFrom(flows);
+  const solarCost = systemKw * 1000 * r.costPerWatt;
+  const windCost = turbine ? Math.round(turbine.kw * r.windPerKw) : 0;
+  const systemCost = solarCost + windCost + (nightBatteryInfo ? nightBatteryInfo.cost : 0);
+
+  // Range: a cloudy, calm year with a pricier quote, to a sunny, windy year with a cheaper one.
+  const savingsAt = (k) => savingsFrom(flowsAt(k));
   const savingsLow = savingsAt(1 - PRODUCTION_SPREAD);
   const savingsHigh = savingsAt(1 + PRODUCTION_SPREAD);
   const costLow = systemCost * (1 - COST_SPREAD);
@@ -78,11 +165,22 @@ export function estimate({ regionId, monthlyKwh, offsetPercent = 100, overrides 
     panels,
     systemKw: round(systemKw, 2),
     annualProductionKwh: Math.round(annualProductionKwh),
-    billCoveredPercent: Math.round((annualProductionKwh / annualUseKwh) * 100),
+    billCoveredPercent: Math.round(((annualProductionKwh + windKwh) / annualUseKwh) * 100),
+    usage,
+    nightShare,
+    usedYourselfKwh: Math.round(flows.usedKwh),
+    exportedKwh: Math.round(flows.exportedKwh),
+    fromGridKwh: Math.round(flows.fromGridKwh),
+    costParts: { solar: Math.round(solarCost), wind: windCost, nightBattery: nightBatteryInfo ? nightBatteryInfo.cost : 0 },
+    nightBattery: nightBatteryInfo,
+    wind: turbine ? {
+      label: turbine.label, kw: turbine.kw, site: windSite, speed: windSpeed, annualKwh: windKwh,
+      cost: windCost, belowMinimum: windSpeed < WIND_MIN_SPEED,
+    } : null,
     annualSavings: Math.round(annualSavings),
     systemCost: Math.round(systemCost),
     paybackYears: annualSavings > 0 ? round(systemCost / annualSavings, 1) : null,
-    co2AvoidedKgPerYear: Math.round(annualProductionKwh * (r.country === 'JM' ? 0.7 : 0.1)), // grid intensity estimate
+    co2AvoidedKgPerYear: Math.round((annualProductionKwh + windKwh) * (r.country === 'JM' ? 0.7 : 0.1)), // grid intensity estimate
     dailyProductionKwh: round(annualProductionKwh / 365, 1),
     ...layout({ panels, systemKw, latitude: r.latitude }),
     battery: batteryFor(backup),
@@ -107,6 +205,9 @@ export function estimate({ regionId, monthlyKwh, offsetPercent = 100, overrides 
       costPerWatt: r.costPerWatt,
       shadeFactor: SHADE[shade].factor,
       facingFactor: FACING[facing].factor[r.country],
+      nightShare,
+      ...(turbine ? { windSpeed, windPerKw: r.windPerKw } : {}),
+      ...(nightBatteryInfo ? { batteryPerKwh: r.batteryPerKwh } : {}),
     },
   };
 }
@@ -165,4 +266,23 @@ export function checkInput({ regionId, monthlyKwh, rate }) {
     else if (v > 0 && (v < r.ratePerKwh / 4 || v > r.ratePerKwh * 4)) warnings.push(`${v} ${r.currency} per kWh is far from the typical ${r.ratePerKwh}. Check the number on your bill.`);
   }
   return { errors, warnings };
+}
+
+/**
+ * What each add-on is worth on its own: extra cost, extra savings per year and its own payback.
+ * Lets a homeowner see that a battery or turbine is optional, and what it would buy them.
+ */
+export function addOnValue(input) {
+  const base = estimate({ ...input, nightBattery: false, wind: 'none' });
+  const value = (opts) => {
+    const e = estimate({ ...input, nightBattery: false, wind: 'none', ...opts });
+    const extraCost = e.systemCost - base.systemCost;
+    const extraSavings = e.annualSavings - base.annualSavings;
+    return { extraCost, extraSavings, paybackYears: extraSavings > 0 ? round(extraCost / extraSavings, 1) : null };
+  };
+  return {
+    base,
+    nightBattery: value({ nightBattery: true }),
+    wind: input.wind && input.wind !== 'none' ? value({ wind: input.wind, windSite: input.windSite }) : null,
+  };
 }

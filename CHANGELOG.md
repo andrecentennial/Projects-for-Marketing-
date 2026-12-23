@@ -2,6 +2,13 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Drecoszns: night use, battery for nights, small wind — 2026-12-22
+
+- Asks when the home uses most power (daytime, even, evenings and nights). Panels make nothing at night; where exports earn less than the bill rate (Jamaica, about a third), night use now lowers savings honestly. Under full-rate net metering (most of Canada) it barely matters, and the calculator says so.
+- Optional **battery for nights**, sized from night use and costed (about C$1,200 or J$195,000 per kWh installed).
+- Optional **small wind turbine** (1.5, 3 or 5 kW) for calm nights and cloudy days. Output uses the Ontario government's estimate formula (1.64 × D² × V³) from the site's wind speed, capped at a 35% capacity factor; cost about C$9,500 or J$1.12 million per kW installed (Ontario guide: C$8,000–11,000). Wind replaces some panels rather than being added on top. Warns under 4 m/s.
+- Each add-on shows its own extra cost, extra yearly savings and payback, with a plain verdict when it won't pay for itself in its working life. Shown in the app and on the website; FAQ updated.
+
 ## UX principles check — 2026-12-22
 
 - New `tools/ux_check.py` measures the 20 principles of UX & animation that a tool can measure (hit areas, Fitts, Hick, Miller, Doherty, Postel, Jakob, frequency of use, staging, easing, timing, feedback, reduced motion) on every page at phone and laptop sizes and in both apps. It runs in CI. Per-project verdicts: `docs/ux-principles.md`.

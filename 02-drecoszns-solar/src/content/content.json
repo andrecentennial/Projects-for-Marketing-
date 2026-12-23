@@ -8,8 +8,8 @@
     "accentText": "light-dark(#12704a,#6fd3a0)"
   },
   "banner": {
-    "id": "2026-12-v2",
-    "text": "New: shade and roof direction, a realistic savings range, and every assumption shown.",
+    "id": "2026-12-night-wind",
+    "text": "New: tell us when you use power, and try a battery for nights or a small wind turbine, each with its own cost and payback.",
     "linkText": "Try it",
     "linkUrl": "#calc"
   },
@@ -61,6 +61,14 @@
     {
       "q": "Why ask about shade and roof direction?",
       "a": "They change output more than anything a bill-only calculator looks at. Heavy shade can cut output by about 30%. A north-facing roof costs little in Jamaica, near the equator, but a lot in Canada."
+    },
+    {
+      "q": "What about power at night?",
+      "a": "Panels make nothing at night. Tell the calculator when you use most power. In Jamaica, power sent to the grid earns about a third of what you pay for it, so heavy night use lowers your savings unless you add a battery. In most of Canada, extra solar is credited at the full rate, so night use barely matters."
+    },
+    {
+      "q": "Can I add a wind turbine for cloudy days?",
+      "a": "Yes, as an option. The calculator estimates a small turbine's output from your site's wind speed and shows what it adds to the cost and its own payback. Small turbines cost several times more per kW than solar and need at least 4 m/s of average wind, so they usually pay off only on open hilltops or the coast."
     }
   ],
   "statsIntro": "The numbers behind the calculator. Every figure links to its source.",

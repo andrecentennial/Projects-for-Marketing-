@@ -3,7 +3,7 @@ import { ScrollView, View, Text, TextInput, StyleSheet, Linking } from 'react-na
 import Tap from './src/components/Tap';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { REGIONS } from './src/lib/regions.js';
-import { estimate, checkInput, batteryFor, SHADE, FACING } from './src/lib/solar.js';
+import { estimate, addOnValue, checkInput, batteryFor, SHADE, FACING, USAGE, WIND_TURBINES, WIND_SITES } from './src/lib/solar.js';
 import WhyThisMatters from './src/components/WhyThisMatters';
 import { SpringPressable, TickerText, Appear } from './src/components/Motion';
 import { startMonitoring, withMonitoring } from './src/lib/monitoring';
@@ -11,6 +11,15 @@ import { startMonitoring, withMonitoring } from './src/lib/monitoring';
 // Jamaican black, green and gold, in deep tones: emerald, warm gold and charcoal on ivory.
 const C = { bg: '#FAF6EE', sun: '#E2A52B', green: '#12704A', deep: '#0B3B2E', ink: '#13201A', card: '#FFFFFF', muted: '#555C56', line: '#E7DFCC', onDeep: '#D5E6DC' };
 const SITE = 'https://andrecentennial.github.io/Projects-for-Marketing-/02-drecoszns-solar/website/';
+// Plain verdict on an optional add-on, so cost never hides behind a big savings number.
+const verdict = (v, what, lifeYears) => {
+  if (!v) return null;
+  if (v.paybackYears == null) return what === 'battery'
+    ? 'Saves no money here (your utility already credits extra solar at the full rate). Worth it only for backup power or independence.'
+    : 'Adds no savings here: it replaces panels that would make the same power for less. Worth it only if you want power on calm nights and cloudy days for its own sake.';
+  if (v.paybackYears > lifeYears) return `Pays for itself in about ${v.paybackYears} years, longer than a ${what} usually lasts (about ${lifeYears}). Buy it for reliability, not savings.`;
+  return `Pays for itself in about ${v.paybackYears} years on its own.`;
+};
 const fmt = (n, cur) => `${cur} ${Math.round(n).toLocaleString()}`;
 
 startMonitoring();
@@ -25,6 +34,10 @@ function App() {
   const [shade, setShade] = useState('none');
   const [facing, setFacing] = useState('south');
   const [showHow, setShowHow] = useState(false);
+  const [usage, setUsage] = useState('even');
+  const [nightBattery, setNightBattery] = useState(false);
+  const [wind, setWind] = useState('none');
+  const [windSite, setWindSite] = useState('open');
 
   const regions = Object.entries(REGIONS).filter(([, r]) => r.country === country);
 
@@ -33,11 +46,12 @@ function App() {
     if (check.errors.length) return null;
     try {
       const overrides = Number(rate) > 0 ? { ratePerKwh: Number(rate) } : {};
-      return estimate({ regionId, monthlyKwh: Number(monthlyKwh), overrides, backup: { essentialKw, hours }, shade, facing });
+      const input = { regionId, monthlyKwh: Number(monthlyKwh), overrides, backup: { essentialKw, hours }, shade, facing, usage, windSite };
+      return { ...estimate({ ...input, nightBattery, wind }), addOns: addOnValue({ ...input, wind }) };
     } catch {
       return null;
     }
-  }, [regionId, monthlyKwh, rate, essentialKw, hours, shade, facing, check]);
+  }, [regionId, monthlyKwh, rate, essentialKw, hours, shade, facing, usage, nightBattery, wind, windSite, check]);
   const battery = result?.battery ?? batteryFor({ essentialKw, hours });
 
   return (
@@ -94,16 +108,66 @@ function App() {
             ))}
           </View>
 
+          <Text style={s.label}>When do you use the most power?</Text>
+          <View style={s.row}>
+            {[['day', 'Daytime'], ['even', 'About even'], ['night', 'Evenings & nights']].map(([id, label]) => (
+              <SpringPressable key={id} style={[s.chip, usage === id && s.chipOn]} onPress={() => setUsage(id)}
+                accessibilityRole="button" accessibilityState={{ selected: usage === id }}>
+                <Text style={[s.chipText, usage === id && { color: 'white' }]}>{label}</Text>
+              </SpringPressable>
+            ))}
+          </View>
+          <Text style={s.muted}>Panels make nothing at night. {REGIONS[regionId].exportRatePerKwh < REGIONS[regionId].ratePerKwh
+            ? 'Here, power you send to the grid earns less than power you use yourself, so night use lowers your savings.'
+            : 'Here, the grid credits extra daytime solar at the full rate, so night use barely changes your savings.'}</Text>
+
+          <Text style={[s.label, { marginTop: 18 }]}>Optional add-ons</Text>
+          <Text style={s.muted}>They cost more. Each one shows what it adds and how long it takes to pay for itself, so you can skip it.</Text>
+          <View style={s.row}>
+            <SpringPressable style={[s.chip, nightBattery && s.chipOn]} onPress={() => setNightBattery((v) => !v)}
+              accessibilityRole="switch" accessibilityState={{ checked: nightBattery }}>
+              <Text style={[s.chipText, nightBattery && { color: 'white' }]}>{nightBattery ? '✓ ' : ''}Battery for nights</Text>
+            </SpringPressable>
+          </View>
+          <Text style={[s.muted, { marginTop: 10 }]}>Small wind turbine (helps at night and on cloudy days)</Text>
+          <View style={s.row}>
+            {[['none', 'None'], ['small', '1.5 kW'], ['medium', '3 kW'], ['large', '5 kW']].map(([id, label]) => (
+              <SpringPressable key={id} style={[s.chip, wind === id && s.chipOn]} onPress={() => setWind(id)}
+                accessibilityRole="button" accessibilityState={{ selected: wind === id }}>
+                <Text style={[s.chipText, wind === id && { color: 'white' }]}>{label}</Text>
+              </SpringPressable>
+            ))}
+          </View>
+          {wind !== 'none' && (<>
+            <Text style={[s.muted, { marginTop: 10 }]}>Where would it stand?</Text>
+          <View style={s.row}>
+            {Object.entries(WIND_SITES).map(([id, w]) => [id, `${w.label.split(' (')[0]} · ${w.speed} m/s`]).map(([id, label]) => (
+              <SpringPressable key={id} style={[s.chip, windSite === id && s.chipOn]} onPress={() => setWindSite(id)}
+                accessibilityRole="button" accessibilityState={{ selected: windSite === id }}>
+                <Text style={[s.chipText, windSite === id && { color: 'white' }]}>{label}</Text>
+              </SpringPressable>
+            ))}
+          </View>
+          </>)}
+
           {check.errors.map((m) => <Text key={m} style={s.error} accessibilityRole="alert">{m}</Text>)}
           {check.warnings.map((m) => <Text key={m} style={s.warn} accessibilityLiveRegion="polite">⚠️ {m}</Text>)}
 
           {result && (
             <Appear><View style={[s.card, s.deepCard]}>
               <TickerText style={[s.big, { color: C.sun }]}>{`${result.panels} panels · ${result.systemKw} kW`}</TickerText>
+              {result.wind && <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>+ {result.wind.label}, about {result.wind.annualKwh.toLocaleString()} kWh a year</Text>}
+              {result.nightBattery && <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>+ {result.nightBattery.totalKwh} kWh battery for nights</Text>}
               <Line dark k="Covers your bill" v={`${result.billCoveredPercent}%`} />
               <Line dark k="Yearly production" v={`${result.annualProductionKwh.toLocaleString()} kWh`} />
               <Line dark k="Yearly savings" v={fmt(result.annualSavings, result.currency)} />
               <Line dark k="Estimated cost" v={fmt(result.systemCost, result.currency)} />
+              {(result.costParts.wind > 0 || result.costParts.nightBattery > 0) && (
+                <Text style={{ color: C.onDeep, marginLeft: 8 }}>
+                  Solar {fmt(result.costParts.solar, result.currency)}{result.costParts.wind ? ` · wind ${fmt(result.costParts.wind, result.currency)}` : ''}{result.costParts.nightBattery ? ` · battery ${fmt(result.costParts.nightBattery, result.currency)}` : ''}
+                </Text>
+              )}
+              <Line dark k="Still bought from the grid" v={`${result.fromGridKwh.toLocaleString()} kWh a year`} />
               <Line dark k="Pays for itself in" v={`${result.paybackYears} years`} />
               <Line dark k="CO₂ avoided" v={`${result.co2AvoidedKgPerYear.toLocaleString()} kg/yr`} />
               <Line dark k="Average power per day" v={`${result.dailyProductionKwh} kWh`} />
@@ -124,11 +188,32 @@ function App() {
                 `${result.assumptions.panelWatts} W panels make about ${result.annualProductionKwh.toLocaleString()} kWh a year`,
                 `Each kWh you use saves ${result.currency} ${result.assumptions.ratePerKwh}; each one sent to the grid earns ${result.currency} ${result.assumptions.exportRatePerKwh}`,
                 `Installed cost about ${result.currency} ${result.assumptions.costPerWatt} per watt`,
+                `${Math.round(result.nightShare * 100)}% of your use is at night, when panels make nothing`,
+                ...(result.wind ? [`Wind: ${result.wind.speed} m/s average gives about ${result.wind.annualKwh.toLocaleString()} kWh a year (Ontario's estimate formula); half of it at night`, `Wind costs about ${result.currency} ${result.assumptions.windPerKw.toLocaleString()} per kW installed`] : []),
+                ...(result.nightBattery ? [`Battery costs about ${result.currency} ${result.assumptions.batteryPerKwh.toLocaleString()} per kWh installed`] : []),
               ].map((t) => <Text key={t} style={{ color: C.onDeep, marginTop: 4 }}>• {t}</Text>)}
               <Text style={{ color: C.onDeep, marginTop: 8 }}>
                 Estimates only. Get a quote from a certified installer before buying.
               </Text>
             </View></Appear>
+          )}
+
+          {result && (nightBattery || wind !== 'none') && (
+            <View style={s.card} accessibilityLiveRegion="polite">
+              <Text style={s.big}>Is the add-on worth it?</Text>
+              {[['Battery for nights', nightBattery && result.addOns.nightBattery, 'battery', 10],
+                ['Wind turbine', wind !== 'none' && result.addOns.wind, 'small turbine', 20]].filter(([, v]) => v).map(([name, v, what, life]) => (
+                <View key={name} style={{ marginTop: 10 }}>
+                  <Text style={{ fontWeight: '800', color: C.ink }}>{name}</Text>
+                  <Line k="Adds to the cost" v={fmt(v.extraCost, result.currency)} />
+                  <Line k="Adds to yearly savings" v={fmt(Math.max(0, v.extraSavings), result.currency)} />
+                  <Text style={[s.muted, { marginTop: 4 }]}>{verdict(v, what, life)}</Text>
+                </View>
+              ))}
+              {result.wind?.belowMinimum && (
+                <Text style={[s.warn, { marginTop: 10 }]}>⚠️ {result.wind.speed} m/s is below the 4 m/s Ontario says a small turbine needs. Check your site's wind before buying.</Text>
+              )}
+            </View>
           )}
 
           <Text style={s.label}>Battery backup for outages</Text>

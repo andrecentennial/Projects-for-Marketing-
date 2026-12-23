@@ -102,3 +102,51 @@ test('Unknown shade or facing is rejected', () => {
   assert.throws(() => estimate({ regionId: 'JM-Kingston', monthlyKwh: 300, shade: 'cloudy' }));
   assert.throws(() => estimate({ regionId: 'JM-Kingston', monthlyKwh: 300, facing: 'up' }));
 });
+
+test('Night use matters where exports earn less than the bill rate (Jamaica), not under net metering', async () => {
+  const { estimate } = await import('../src/lib/solar.js');
+  const jm = (usage) => estimate({ regionId: 'JM-Kingston', monthlyKwh: 300, usage }).annualSavings;
+  assert.ok(jm('day') > jm('even') && jm('even') > jm('night'));
+  const ca = (usage) => estimate({ regionId: 'CA-Sudbury', monthlyKwh: 300, usage }).annualSavings;
+  assert.equal(ca('day'), ca('night')); // Ontario credits exports at the full rate
+});
+
+test('A night battery shifts daytime surplus to the night and is costed separately', async () => {
+  const { estimate } = await import('../src/lib/solar.js');
+  const off = estimate({ regionId: 'JM-Kingston', monthlyKwh: 300, usage: 'night' });
+  const on = estimate({ regionId: 'JM-Kingston', monthlyKwh: 300, usage: 'night', nightBattery: true });
+  assert.ok(on.usedYourselfKwh > off.usedYourselfKwh);
+  assert.ok(on.fromGridKwh < off.fromGridKwh);
+  assert.ok(on.annualSavings > off.annualSavings);
+  assert.equal(on.costParts.nightBattery, on.nightBattery.totalKwh * 195000);
+  assert.equal(on.systemCost, on.costParts.solar + on.costParts.nightBattery);
+});
+
+test('Wind output follows the Ontario formula, grows with wind speed and replaces panels', async () => {
+  const { estimate, windOutputKwh, WIND_TURBINES } = await import('../src/lib/solar.js');
+  assert.equal(windOutputKwh(WIND_TURBINES.medium, 4.5), Math.round(1.64 * 16 * 4.5 ** 3));
+  assert.equal(windOutputKwh(WIND_TURBINES.large, 9), Math.round(5 * 8760 * 0.35)); // capped at 35%
+  const calm = estimate({ regionId: 'CA-Sudbury', monthlyKwh: 600, wind: 'medium', windSite: 'sheltered' });
+  const windy = estimate({ regionId: 'CA-Sudbury', monthlyKwh: 600, wind: 'medium', windSite: 'exposed' });
+  const none = estimate({ regionId: 'CA-Sudbury', monthlyKwh: 600 });
+  assert.ok(windy.wind.annualKwh > calm.wind.annualKwh);
+  assert.ok(windy.panels < calm.panels && calm.panels <= none.panels);
+  assert.equal(calm.wind.belowMinimum, true); // 3.5 m/s is under Ontario's 4 m/s minimum
+  assert.equal(windy.costParts.wind, 3 * 9500);
+});
+
+test('Add-on value shows each option own cost, savings and payback', async () => {
+  const { addOnValue } = await import('../src/lib/solar.js');
+  const v = addOnValue({ regionId: 'JM-Kingston', monthlyKwh: 300, usage: 'night', wind: 'medium', windSite: 'exposed' });
+  assert.ok(v.nightBattery.extraCost > 0 && v.nightBattery.extraSavings > 0 && v.nightBattery.paybackYears > 0);
+  assert.ok(v.wind.extraCost > 0 && v.wind.paybackYears > 0);
+  const ca = addOnValue({ regionId: 'CA-Sudbury', monthlyKwh: 300 });
+  assert.equal(ca.nightBattery.paybackYears, null); // full-rate net metering: a battery saves no money
+  assert.equal(ca.wind, null);
+});
+
+test('Unknown usage or wind options are rejected', async () => {
+  const { estimate } = await import('../src/lib/solar.js');
+  assert.throws(() => estimate({ regionId: 'JM-Kingston', monthlyKwh: 300, usage: 'sometimes' }), /usage/);
+  assert.throws(() => estimate({ regionId: 'JM-Kingston', monthlyKwh: 300, wind: 'huge' }), /wind/);
+});
