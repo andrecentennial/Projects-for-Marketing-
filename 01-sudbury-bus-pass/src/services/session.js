@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { LANGUAGE_KEY } from '../lib/languages';
 
 // Stored in iOS Keychain / Android Keystore. We keep ONLY a session token and
 // display info here — never card numbers (Stripe holds those).
@@ -56,4 +57,12 @@ export async function getPendingCode() {
 }
 export async function clearPendingCode() {
   await SecureStore.deleteItemAsync(CODE_KEY).catch(() => {});
+}
+
+// The rider's chosen language. Not secret, but kept with the rest so one store holds it all.
+export async function getSavedLanguage() {
+  try { return (await SecureStore.getItemAsync(LANGUAGE_KEY)) || null; } catch { return null; }
+}
+export async function saveLanguage(code) {
+  try { await SecureStore.setItemAsync(LANGUAGE_KEY, code); } catch { /* still works this session */ }
 }

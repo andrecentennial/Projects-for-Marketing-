@@ -185,4 +185,8 @@ export const FR = {
   "Lost your recovery code? Reset by email": "Code de récupération perdu? Réinitialisez par courriel",
   "We'll email you a link and a 6-digit code to choose a new password.": "Nous vous enverrons par courriel un lien et un code à 6 chiffres pour choisir un nouveau mot de passe.",
   "This link has expired or was already used. Ask for a new one in the app.": "Ce lien est expiré ou a déjà servi. Demandez-en un nouveau dans l’application.",
+  "Choose your language": "Choisissez votre langue",
+  "You can change it any time in Account.": "Vous pouvez la changer en tout temps dans Compte.",
+  "Language": "Langue",
+  "Translations were made with care but may not be perfect. Tell us if something reads wrong.": "Les traductions ont été faites avec soin, mais elles peuvent être imparfaites. Dites-nous si quelque chose sonne mal.",
 };

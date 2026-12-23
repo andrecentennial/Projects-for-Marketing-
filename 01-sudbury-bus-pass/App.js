@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { BackHandler } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StripeProvider } from '@stripe/stripe-react-native';
-import { getSession, getPendingCode } from './src/services/session';
+import { getSession, getPendingCode, getSavedLanguage } from './src/services/session';
 import { wakeServer, api } from './src/services/api';
 import { prepareLaunch } from './src/services/startup';
 import LoadingScreen from './src/components/LoadingScreen';
-import { t } from './src/lib/i18n';
+import { t, setLanguage, getLanguage } from './src/lib/i18n';
+import LanguageScreen from './src/screens/LanguageScreen';
 import { unlockWithBiometrics } from './src/services/biometrics';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import LockedScreen from './src/screens/LockedScreen';
@@ -31,7 +32,14 @@ function App() {
   // the passes download, all at once. Capped in startup.js so it can't hang.
   const [launch, setLaunch] = useState(null);   // result of prepareLaunch once ready
   const [passes, setPasses] = useState(null);    // passes fetched during loading
+  // Language: the saved choice, or null on first open (then the picker shows before sign-up).
+  const [savedLang, setSavedLang] = useState(undefined); // undefined = still reading
+  const [langKey, setLangKey] = useState(getLanguage()); // changing it re-draws every screen
   useEffect(() => {
+    getSavedLanguage().then((code) => {
+      if (code) { setLanguage(code); setLangKey(code); }
+      setSavedLang(code);
+    });
     prepareLaunch({ getSession, getPendingCode, wakeUp: wakeServer, fetchPasses: (tok) => api.passes(tok) })
       .then(setLaunch);
   }, []);
@@ -40,7 +48,7 @@ function App() {
     setSession(r.session);
     setPasses(r.passes);
     if (r.resume) setResume(r.resume);
-    if (r.route === 'onboarding') return setScreen('onboarding');
+    if (r.route === 'onboarding') return setScreen(savedLang || r.resume ? 'onboarding' : 'language');
     setScreen('locked');
     if (await unlockWithBiometrics()) setScreen('wallet');
   };
@@ -48,6 +56,7 @@ function App() {
   // Android back button / gesture: from Buy, Why or Account go back to the wallet, not out of the app.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (screen === 'account-language') { setScreen('account'); return true; }
       if (['buy', 'why', 'account'].includes(screen)) { setScreen('wallet'); return true; }
       return false;
     });
@@ -62,9 +71,17 @@ function App() {
     <SafeAreaProvider>
       <StripeProvider publishableKey={STRIPE_KEY} merchantIdentifier="merchant.com.andreblake.northroute">
         {screen === 'loading' && (
-          <LoadingScreen ready={!!launch} onDone={afterLoading} source={require('./assets/lottie/loading.json')}
+          <LoadingScreen ready={!!launch && savedLang !== undefined} onDone={afterLoading} source={require('./assets/lottie/loading.json')}
             title="NorthRoute" tagline={t('Your bus pass, ready when you are')} label={t('NorthRoute is loading')}
             colors={{ bg: '#0B1220', text: '#F4F7FB', soft: '#93A1B8' }} />
+        )}
+        <Fragment key={langKey}>
+        {screen === 'language' && (
+          <LanguageScreen onDone={(code) => { setSavedLang(code); setLangKey(code); setScreen('onboarding'); }} />
+        )}
+        {screen === 'account-language' && (
+          <LanguageScreen onBack={() => setScreen('account')}
+            onDone={(code) => { setSavedLang(code); setLangKey(code); setScreen('account'); }} />
         )}
         {screen === 'onboarding' && (
           <OnboardingScreen
@@ -84,9 +101,10 @@ function App() {
         )}
         {screen === 'why' && <WhyScreen onClose={() => setScreen('wallet')} />}
         {screen === 'account' && (
-          <AccountScreen session={session} onClose={() => setScreen('wallet')}
+          <AccountScreen session={session} onClose={() => setScreen('wallet')} onLanguage={() => setScreen('account-language')}
             onSignedOut={() => { setSession(null); setScreen('onboarding'); }} />
         )}
+        </Fragment>
       </StripeProvider>
     </SafeAreaProvider>
   );

@@ -2,6 +2,13 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## NorthRoute: choose your language — 2026-12-23
+
+- **Language picker on first open**, before sign-up: English, Français, 中文（简体）, ਪੰਜਾਬੀ, Español and Tagalog, each written in its own language. The phone's language is pre-selected, the screen switches the moment one is tapped, and the choice is remembered. Change it any time in Account → Language.
+- 176 phrases translated per language (Chinese, Punjabi, Spanish and Tagalog are machine-assisted: checked for meaning and placeholders, but a native speaker should review each before launch). Anything untranslated falls back to English, never blank.
+- New tests fail the build if any phrase on screen is missing from any language or a `{placeholder}` is lost.
+- Not yet: Arabic and other right-to-left languages (the layout must flip, which needs an app restart), and Anishinaabemowin (Ojibwe), which should be translated with a local Indigenous partner rather than by software.
+
 ## NorthRoute: real sign-in — 2026-12-23
 
 - **Email + password accounts.** Sign-up now asks for a password (8+ characters, common ones refused). Passwords are stored only as salted scrypt hashes. The phone's password manager can suggest and save it.

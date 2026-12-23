@@ -8,14 +8,14 @@ import { api } from '../services/api';
 import { clearSavedPasses, clearSession, clearPendingCode } from '../services/session';
 import { Share } from 'react-native';
 import { colors, space, type } from '../theme';
-import { t, fare } from '../lib/i18n';
+import { t, fare, LANGUAGES, getLanguage } from '../lib/i18n';
 
 const TERMS = 'https://andrecentennial.github.io/Projects-for-Marketing-/legal/terms.html';
 const SITE = 'https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/';
 
 // Account settings. Apple (guideline 5.1.1(v)) and Google Play both require that anyone
 // who can make an account in the app can also delete it from inside the app.
-export default function AccountScreen({ session, onClose, onSignedOut }) {
+export default function AccountScreen({ session, onClose, onSignedOut, onLanguage }) {
   const [busy, setBusy] = useState(false);
 
   const forget = async () => {
@@ -84,6 +84,9 @@ export default function AccountScreen({ session, onClose, onSignedOut }) {
           <Text style={type.body} numberOfLines={2} ellipsizeMode="tail">{session?.name}</Text>
           <Text style={type.small}>{t('{fare} fare', { fare: fare(session?.fareType) })}</Text>
         </View>
+        <Tap onPress={onLanguage} accessibilityRole="button" style={styles.row} disabled={busy || !onLanguage}>
+          <Text style={type.body}>{t('Language')}: {LANGUAGES.find((l) => l.code === getLanguage())?.name}</Text>
+        </Tap>
         <Tap onPress={newCode} accessibilityRole="button" style={styles.row} disabled={busy}>
           <Text style={type.body}>{t('Get a new recovery code')}</Text>
         </Tap>
