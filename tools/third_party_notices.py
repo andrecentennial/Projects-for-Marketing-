@@ -81,6 +81,9 @@ def main() -> int:
         "Website fonts (Archivo, Barlow Condensed, Dela Gothic One, Lexend, Outfit,",
         "Plus Jakarta Sans, Schibsted Grotesk) come from Google Fonts under the SIL Open Font License 1.1.",
         "",
+        "The Drecoszns website includes an unmodified copy of PDF.js 6.5.438 by Mozilla (Apache-2.0) in",
+        "`02-drecoszns-solar/website/vendor/pdfjs/`, with its licence, to read JPS bills on the visitor's device.",
+        "",
     ]
     flagged = []
     for label, rel in PROJECTS.items():

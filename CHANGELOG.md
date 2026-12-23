@@ -2,6 +2,14 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Drecoszns: check your JPS bill — 2026-12-23
+
+- **Upload a JPS bill (PDF) on the Drecoszns website** and it re-does every line of the maths: both energy blocks, customer charge, foreign-exchange adjustment, fuel and IPP charges, GCT, the government rebate and subsidy, and the amount to pay. Any line that doesn't add up is highlighted, with what it should be.
+- Shows the real cost per kWh (everything included) and what one more kWh adds, flags estimated readings, meter readings that don't match, and charges it doesn't recognise (still counted in the totals).
+- **Solar what-if slider:** what this same bill would have been if panels covered part of the month's power. "Plan solar from this bill" fills the solar calculator with the bill's usage and real rate.
+- **Private by design:** the PDF is read by the visitor's own browser (PDF.js, self-hosted, loaded only when a file is picked) and never uploaded. Name, account number, meter number and address are never read. Text from the PDF is only ever shown as text.
+- Built and tested against a real December 2026 RT10 bill (personal details replaced in the test copy): 12 unit tests, plus a browser test of good, overcharged, scanned, non-JPS and broken files in light and dark mode at 320–1280 px.
+
 ## Learned from other repos — 2026-12-23
 
 - **Tap-through tests (Maestro)** for NorthRoute: sign-up, wrong password, forgot password and the language switch, using stable `testID`s that don't change with wording or language. How to run them: `docs/E2E-TESTING.md`.

@@ -1,0 +1,75 @@
+Invoice Date
+Invoice #
+15-Dec-2026
+000000000 
+Website:   www.jpsco.com 
+GCT REG. NO:   6947 
+ACCOUNT#:   000000-000000 
+CUSTOMER NAME:   Jane Sample 
+SERVICE ADDRESS:   1 Sample Road 
+METER #:   0000000 
+MULTIPLIER:   1 
+RATE:   RT10 
+PLEASE PAY   TOTAL: $10,115.04
+BY: 30-Dec-2026 
+METER READING INFORMATION 
+DATE READ   ENERGY USED (kWh) BILLING PERIOD (31 Days)   PREVIOUS READING TYPE   CURRENT 
+12-Nov-2026 - 13-Dec-2026   Actual   13-Dec-2026   21351.85   21526.55   174.70
+CHARGES   EXCHANGE RATE DETAILS 
+LAST BILL   YOU PAID   BALANCE B/F   CURRENT CHARGES   Base Exchange Rate   155.00 
+TOTAL CHARGES   DEPOSIT 
+Billing Exchange Rate   158.82 
+$8,635.22   $8,636.00   -$0.78   $10,115.82   $10,115.04   $1,500.00 DEC-25
+JAN-26
+FEB-26
+MAR-26
+APR-26
+MAY-26
+JUN-26
+JUL-26
+AUG-26
+SEP-26
+OCT-26
+NOV-26
+CURRENT 0
+50
+100
+150
+200 
+USAGE TREND CHART 
+HOW YOUR BILL IS CALCULATED   TOTAL 
+BALANCE BROUGHT FORWARD   -$0.78
+ENERGY
+Energy 1st ($8.310 for up to 100 kWh)   $831.00
+Energy Next ($23.860 for after 100 kWh)   $1,782.34
+Customer Charge   $603.54
+Subtotal - ENERGY   $3,216.88
+VARIABLE & MISC. CHARGES
+FX Adjustment @ 1.973%   $63.47
+Fuel Charge ($30.033 per kWh)   $5,246.77
+IPP Variable Charge ($12.360 per kWh)   $2,159.29
+Subtotal - VARIABLE & MISC. CHARGES   $7,469.53
+TOTAL TAXABLE CHARGES   $10,686.41
+GCT @7% on Taxable Charges   $748.04
+OTHER
+Early Payment Incentive   -$250.00
+GOJ Tax Rebate -7%   -$748.04
+GOJ Subsidy -3%   -$320.59
+Subtotal - OTHER   -$1,318.63 
+kWh Current Charges 
+JPS - 20%
+IPP - 21%
+FUEL - 52%
+Taxes – GCT - 7% 
+Total: $10,115.04 
+24hr Customer Service:   888-CALL-JPS 
+Online Customer Service:   MyJPS Mobile App   | Social Media:   @myjpsonline   | Email:   calljps@jpsco.com 
+Website / Webchat:   www.jpsco.com 
+TRN:   #000-006-947 
+GCT REG. NO:   6947 
+Jane Sample 
+1 Sample Road
+Sample P.O
+St. Sample 
+XX0X 
+

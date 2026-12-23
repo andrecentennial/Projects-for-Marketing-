@@ -95,7 +95,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 </style>
 <header class="hero">
   <div class="wrap">
-    <div class="top"><b><span aria-hidden="true">☀</span> Drecoszns</b><a href="#calc">Try the calculator</a></div>
+    <div class="top"><b><span aria-hidden="true">☀</span> Drecoszns</b><span><a href="#bill">Check a JPS bill</a> · <a href="#calc">Try the calculator</a></span></div>
     <div class="hgrid">
       <div class="pad">
         <h1>Solar for <em>every season.</em></h1>
@@ -219,6 +219,195 @@ select,input{font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-r
     </div>
   </div>
 </div></section>
+
+<style>
+#bill{padding:10px 0 70px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#bill h2{font-size:clamp(32px,4.5vw,48px);font-weight:800;margin-bottom:10px}
+.drop{display:grid;place-items:center;text-align:center;gap:8px;padding:28px 20px;border:2px dashed var(--green-text);border-radius:24px;background:var(--card);cursor:pointer}
+.drop.over{background:light-dark(#eef7f1,#14261d)}
+.drop b{font-size:20px}
+.drop span{color:var(--muted)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop:focus-within{outline:3px solid var(--green-text);outline-offset:3px}
+#billstatus{min-height:1.5em;margin:12px 0 0;font-weight:600}
+#billstatus.err{color:light-dark(#b00020,#ff8a80)}
+#billout{display:grid;gap:18px;margin-top:20px}
+#billout[hidden],#b-warn[hidden]{display:none}
+.bill-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.bill-sum div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.bill-sum b{display:block;font-size:24px}
+.bill-sum span{color:var(--muted);font-size:14px}
+.verdict{border-radius:16px;padding:14px 16px;font-weight:700}
+.verdict.ok{background:light-dark(#e6f4ec,#13281e);color:var(--green-text)}
+.verdict.bad{background:light-dark(#fdecea,#2d1614);color:light-dark(#8c1d18,#ffb4ab)}
+.bill-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;font-variant-numeric:tabular-nums}
+.bill-table th,.bill-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+.bill-table td.n,.bill-table th.n{text-align:end;white-space:nowrap}
+.bill-table small{display:block;color:var(--muted);font-weight:400}
+.bill-table tr.bad td{background:light-dark(#fdecea,#2d1614)}
+.tbl-wrap{overflow-x:auto;border-radius:16px;border:1px solid var(--line);position:relative}
+@media(max-width:520px){.bill-table{font-size:15px}.bill-table th,.bill-table td{padding:8px 6px}.bill-table td:first-child{padding-left:10px}}
+.bill-warn{margin:0;padding-left:20px;color:light-dark(#7a4b00,#f0c45c)}
+.whatif{background:linear-gradient(160deg,var(--deep),var(--deeper));color:#fff;border-radius:24px;padding:24px;display:grid;gap:12px}
+.whatif label{display:block;font-weight:600}
+.whatif input[type=range]{width:100%;min-height:44px;padding:0;accent-color:var(--sun);background:none;border:0}
+.whatif .big{font-size:clamp(30px,5vw,44px)}
+.whatif p{margin:0;color:#d5e6dc}
+.whatif .btn{background:var(--sun);color:#13201a;border:0;font:inherit;font-weight:800;cursor:pointer;justify-self:start}
+.privacy-note{color:var(--muted);font-size:15px;margin:10px 0 0}
+</style>
+<section id="bill" aria-labelledby="bill-h"><div class="wrap">
+  <h2 id="bill-h">Check your JPS bill</h2>
+  <p class="lead">Add the PDF of your JPS bill (from MyJPS or your email). We re-do every line of the maths, explain each charge, and show what solar would have saved on it.</p>
+  <label class="drop" id="billdrop">
+    <input id="billfile" type="file" accept="application/pdf,.pdf">
+    <b>Choose your JPS bill (PDF)</b>
+    <span>or drop it here</span>
+  </label>
+  <p class="privacy-note">🔒 Your bill is read on this device and never uploaded. We don't read your name, account number or address.</p>
+  <p id="billstatus" role="status" aria-live="polite"></p>
+  <div id="billout" hidden>
+    <div class="bill-sum">
+      <div><b id="b-total">–</b><span id="b-due">to pay</span></div>
+      <div><b id="b-kwh">–</b><span id="b-days">used</span></div>
+      <div><b id="b-eff">–</b><span>per kWh, everything included</span></div>
+      <div><b id="b-marg">–</b><span>for each extra kWh</span></div>
+    </div>
+    <div id="b-verdict" class="verdict"></div>
+    <ul id="b-warn" class="bill-warn" hidden></ul>
+    <div class="tbl-wrap"><table class="bill-table">
+      <caption class="sr-only">Each charge on your bill compared with our maths</caption>
+      <thead><tr><th scope="col">Charge</th><th scope="col" class="n">On your bill</th><th scope="col" class="n">Our maths</th><th scope="col" class="n"><span class="sr-only">Matches?</span></th></tr></thead>
+      <tbody id="b-rows"></tbody>
+    </table></div>
+    <div class="whatif">
+      <label for="b-solar">If solar covered <b id="b-pct">50</b>% of this month's power</label>
+      <input id="b-solar" type="range" min="0" max="100" step="5" value="50">
+      <div class="big" id="b-after">–</div>
+      <p id="b-saved"></p>
+      <p style="font-size:14px">Counts only the power you'd no longer buy from JPS, at this bill's own rates. Credit for extra power sent to the grid comes on top.</p>
+      <button type="button" class="btn" id="b-use">Plan solar from this bill ↑</button>
+    </div>
+  </div>
+</div></section>
+<script type="module">
+import { parseJpsBill, checkJpsBill, solarWhatIf, monthlyKwh, fmt } from '../src/lib/jpsBill.js';
+{
+  const $ = (id) => document.getElementById(id);
+  const MAX_BYTES = 10 * 1024 * 1024;
+  let bill = null;
+  const say = (msg, bad = false) => { $('billstatus').textContent = msg; $('billstatus').className = bad ? 'err' : ''; };
+
+  // PDF.js loads only when someone picks a file, so the page stays fast for everyone else.
+  let pdfjs = null;
+  const loadPdfjs = async () => {
+    if (!pdfjs) {
+      pdfjs = await import('./vendor/pdfjs/pdf.min.js');
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdfjs/pdf.worker.min.js', import.meta.url).href;
+    }
+    return pdfjs;
+  };
+  const pdfText = async (buf) => {
+    const lib = await loadPdfjs();
+    const task = lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false });
+    const doc = await task.promise;
+    let out = '';
+    for (let i = 1; i <= Math.min(doc.numPages, 6); i++) {
+      const tc = await (await doc.getPage(i)).getTextContent();
+      for (const it of tc.items) out += it.str + (it.hasEOL ? '\n' : ' ');
+      out += '\n';
+    }
+    await task.destroy(); // frees the worker's copy of the file
+    return out;
+  };
+
+  // Text from the PDF goes into the page only as text, never as HTML.
+  const cell = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+
+  const show = () => {
+    const r = checkJpsBill(bill);
+    $('b-total').textContent = fmt(bill.total);
+    $('b-due').textContent = bill.dueDate ? `to pay by ${bill.dueDate}` : 'to pay';
+    $('b-kwh').textContent = `${bill.kWh ?? '–'} kWh`;
+    $('b-days').textContent = bill.days ? `used over ${bill.days} days` : 'used';
+    $('b-eff').textContent = r.effectivePerKwh != null ? fmt(r.effectivePerKwh) : '–';
+    $('b-marg').textContent = r.marginalPerKwh != null ? fmt(r.marginalPerKwh) : '–';
+    const v = $('b-verdict');
+    v.className = `verdict ${r.allOk ? 'ok' : 'bad'}`;
+    v.textContent = r.allOk
+      ? `✓ Every line adds up. We checked ${r.checks.length} charges against the rates printed on your bill.`
+      : `✗ ${r.problems.length} ${r.problems.length === 1 ? "line doesn't" : "lines don't"} add up. Check the highlighted ${r.problems.length === 1 ? 'row' : 'rows'}, then call JPS on 888-CALL-JPS with your bill in hand.`;
+    const warn = $('b-warn');
+    warn.replaceChildren(...bill.warnings.map((w) => cell('li', w)));
+    warn.hidden = !bill.warnings.length;
+    const rows = $('b-rows');
+    rows.replaceChildren(...r.checks.map((c) => {
+      const tr = document.createElement('tr');
+      if (!c.ok) tr.className = 'bad';
+      const name = cell('td', c.label); name.append(cell('small', c.how));
+      tr.append(name, cell('td', fmt(c.billed), 'n'), cell('td', fmt(c.expected), 'n'),
+        cell('td', c.ok ? '✓' : '✗', 'n'));
+      tr.lastChild.setAttribute('aria-label', c.ok ? 'matches' : 'does not match');
+      return tr;
+    }));
+    whatIf();
+    $('billout').hidden = false;
+  };
+
+  const whatIf = () => {
+    if (!bill) return;
+    const pct = Number($('b-solar').value);
+    $('b-pct').textContent = pct;
+    const w = solarWhatIf(bill, (bill.kWh * pct) / 100);
+    $('b-after').textContent = `${fmt(w.after)} instead of ${fmt(w.before)}`;
+    $('b-saved').textContent = pct === 0 ? 'Move the slider to see the difference.'
+      : `That's ${fmt(w.saved)} saved this month (${w.savedPercent}%). The customer charge stays, so the bill never drops to zero.`;
+  };
+
+  const read = async (file) => {
+    $('billout').hidden = true;
+    bill = null;
+    if (!file) return;
+    if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) return say('Please choose the PDF of your bill. Photos and screenshots can’t be read yet.', true);
+    if (file.size > MAX_BYTES) return say('That file is too big to be a JPS bill (over 10 MB).', true);
+    say('Reading your bill…');
+    let text;
+    try {
+      text = await pdfText(await file.arrayBuffer());
+    } catch (e) {
+      console.warn('PDF read failed:', e?.name, e?.message);
+      return say(/password/i.test(e?.name || e?.message || '') ? 'This PDF is password-protected. Open it, save a copy without the password, and try again.'
+        : 'That file couldn’t be opened as a PDF. Try downloading the bill again from MyJPS.', true);
+    }
+    if (text.replace(/\s/g, '').length < 50) return say('This PDF looks like a scan or photo, so there’s no text to read. Use the PDF JPS emails you, or the one from MyJPS.', true);
+    bill = parseJpsBill(text);
+    if (!bill) return say('This doesn’t look like a JPS bill. Only JPS electricity bills can be checked for now.', true);
+    if (bill.kWh == null || bill.total == null) { bill = null; return say('We found a JPS bill but couldn’t read its usage or total. The layout may have changed; please tell us.', true); }
+    say('');
+    show();
+    $('billout').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  $('billfile').addEventListener('change', (e) => read(e.target.files?.[0]));
+  $('b-solar').addEventListener('input', whatIf);
+  const drop = $('billdrop');
+  ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('over')));
+  drop.addEventListener('drop', (e) => { e.preventDefault(); read(e.dataTransfer?.files?.[0]); });
+
+  // Send this bill's usage and real cost per kWh to the solar calculator above.
+  $('b-use').addEventListener('click', () => {
+    if (!bill) return;
+    if ($('jm').getAttribute('aria-pressed') !== 'true') $('jm').click();
+    const set = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('input', { bubbles: true })); $(id).dispatchEvent(new Event('change', { bubbles: true })); };
+    set('kwh', String(monthlyKwh(bill)));
+    set('rate', String(checkJpsBill(bill).marginalPerKwh));
+    $('calc').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    $('kwh').focus({ preventScroll: true });
+  });
+}
+</script>
 
 <style>
 #sun{background:linear-gradient(180deg,var(--deep),var(--deeper));color:#fff;padding:70px 0}

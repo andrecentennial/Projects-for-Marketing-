@@ -76,7 +76,7 @@ PAGE_CHECKS = r"""
   for (const e of targets) {
     if (inline(e)) continue;
     if (e.getBoundingClientRect().width <= 2 && e.labels?.length) continue; // visually hidden; the label is the target
-    const box = (e.matches('input[type=checkbox], input[type=radio]') && e.closest('label')) || e;
+    const box = (e.matches('input[type=checkbox], input[type=radio], input[type=file]') && e.closest('label')) || e;
     const r = box.getBoundingClientRect();
     if (Math.min(r.width, r.height) < 24) tiny.push(`${name(e)} ${Math.round(r.width)}x${Math.round(r.height)}`);
     else if (phone && Math.min(r.width, r.height) < 44) small.push(`${name(e)} ${Math.round(r.width)}x${Math.round(r.height)}`);
