@@ -1,9 +1,9 @@
 // Starts the NorthRoute API. Settings come from .env (see .env.example).
 import Stripe from 'stripe';
 import { MongoClient } from 'mongodb';
-import { createApp, ensureIndexes } from './app.js';
+import { createApp, ensureIndexes, resendMailer } from './app.js';
 
-const { MONGODB_URI, MONGODB_DB = 'rideeasy', STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET = '', ADMIN_TOKEN = '', PORT = 4000 } = process.env;
+const { MONGODB_URI, MONGODB_DB = 'rideeasy', STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET = '', ADMIN_TOKEN = '', PORT = 4000, RESEND_API_KEY = '', MAIL_FROM = '' } = process.env;
 
 if (!MONGODB_URI) {
   console.error('Set MONGODB_URI in server/.env (see .env.example).');
@@ -28,7 +28,7 @@ const db = mongo.db(MONGODB_DB);
 await ensureIndexes(db);
 
 const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY) : null;
-const app = createApp({ db, stripe, adminToken: ADMIN_TOKEN, webhookSecret: STRIPE_WEBHOOK_SECRET });
+const app = createApp({ db, stripe, adminToken: ADMIN_TOKEN, webhookSecret: STRIPE_WEBHOOK_SECRET, mailer: resendMailer(RESEND_API_KEY, MAIL_FROM) });
 app.listen(PORT, () => {
   console.log(`NorthRoute API on :${PORT} (${stripe ? 'Stripe test mode' : 'DEMO mode: no payments'})`);
   if (!ADMIN_TOKEN) console.log('Admin panel is off. Set ADMIN_TOKEN to turn it on.');

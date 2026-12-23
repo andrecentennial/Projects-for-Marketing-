@@ -2,6 +2,15 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## NorthRoute: real sign-in — 2026-12-23
+
+- **Email + password accounts.** Sign-up now asks for a password (8+ characters, common ones refused). Passwords are stored only as salted scrypt hashes. The phone's password manager can suggest and save it.
+- **Sign in** on any phone with email + password; the old phone is signed out. Eight wrong passwords in a row pause the account for 15 minutes, and a wrong password and an unknown email get the same answer.
+- **Forgot password:** a 6-digit code by email (through Resend, once `RESEND_API_KEY` is set on Render), valid 15 minutes, 5 tries. It doesn't reveal whether an email has an account. Until email is switched on, the app sends riders to their recovery code instead, which also sets a new password.
+- **Accounts made before passwords** are told so at sign-in and sent to Forgot password to set one.
+- "Email already registered" now offers Sign in instead of a dead end.
+- 10 new server tests (29 total). Privacy notice names Resend and explains password storage.
+
 ## Phone fixes — 2026-12-23
 
 - **Loading screen fills the whole phone:** it now takes its size from the phone's screen instead of the layout around it, and the animation scales up on big phones (NorthRoute and Drecoszns).

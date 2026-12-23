@@ -21,8 +21,9 @@ export function wakeServer() {
 export const config = { timeoutMs: 15_000, retryDelayMs: 1_500 };
 
 export class ApiError extends Error {
-  constructor(message, { status = 0, offline = false } = {}) {
+  constructor(message, { status = 0, offline = false, code = '' } = {}) {
     super(message);
+    this.code = code;       // a stable reason from the server, e.g. NO_PASSWORD
     this.status = status;   // HTTP status, 0 when the server never answered
     this.offline = offline; // true: no connection / timed out
   }
@@ -48,7 +49,7 @@ async function once(path, { token, method, body }) {
     clearTimeout(timer);
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(typeof data.error === 'string' ? data.error : `Request failed (${res.status})`, { status: res.status });
+  if (!res.ok) throw new ApiError(typeof data.error === 'string' ? data.error : `Request failed (${res.status})`, { status: res.status, code: typeof data.code === 'string' ? data.code : '' });
   return data;
 }
 
@@ -65,6 +66,14 @@ async function request(path, { token, method = 'GET', body } = {}) {
 
 export const api = {
   register: (profile) => request('/api/register', { method: 'POST', body: profile }),
+  login: (email, password) => request('/api/login', { method: 'POST', body: { email, password } }),
+  // Forgot password: email a 6-digit code, then trade it (or the recovery code) for a new password.
+  forgotPassword: (email) => request('/api/password/forgot', { method: 'POST', body: { email } }),
+  resetPassword: ({ email, code, recoveryCode, newPassword }) =>
+    request('/api/password/reset', { method: 'POST', body: { email, code, recoveryCode, newPassword } }),
+  setPassword: (token, currentPassword, newPassword) =>
+    request('/api/password', { token, method: 'POST', body: { currentPassword, newPassword } }),
+  me: (token) => request('/api/me', { token }),
   // Lost or dead phone: email + the recovery code shown at sign-up.
   restore: (email, recoveryCode) => request('/api/restore', { method: 'POST', body: { email, recoveryCode } }),
   passes: (token) => request('/api/passes', { token }),

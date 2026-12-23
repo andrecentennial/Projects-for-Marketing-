@@ -22,15 +22,38 @@ function Shell({ children }) {
 
 const FARE_TYPES = ['Adult', 'Student', 'Senior', 'Concession'];
 
+// Password box with Show/Hide. isNew tells the phone's password manager to suggest a strong
+// one (iOS) and to save it; otherwise it offers the saved one.
+function PasswordField({ value, onChangeText, placeholder, isNew }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <View style={styles.pwRow}>
+      <TextInput style={[styles.input, styles.pwInput]} placeholder={placeholder} placeholderTextColor={colors.muted}
+        value={value} onChangeText={onChangeText} secureTextEntry={!shown} maxLength={200}
+        autoCapitalize="none" autoCorrect={false} accessibilityLabel={placeholder}
+        textContentType={isNew ? 'newPassword' : 'password'} autoComplete={isNew ? 'new-password' : 'current-password'}
+        passwordRules={isNew ? 'minlength: 8;' : undefined} />
+      <Tap onPress={() => setShown((v) => !v)} accessibilityRole="button"
+        accessibilityLabel={shown ? t('Hide password') : t('Show password')} style={styles.pwToggle}>
+        <Text style={{ color: colors.accent, fontWeight: '700' }}>{shown ? t('Hide') : t('Show')}</Text>
+      </Tap>
+    </View>
+  );
+}
+
 // One screen, three fields. No card entry here — that happens once, at first purchase.
 // resume: { session, recoveryCode } when the app closed before the rider saved their code.
 export default function OnboardingScreen({ onDone, resume = null }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [fareType, setFareType] = useState('Adult');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [mode, setMode] = useState(resume ? 'code' : 'signup'); // signup | restore | code
+  // signup | login | forgot (ask for an emailed code) | reset (code + new password)
+  // | restore (recovery code + new password) | code (show the new recovery code)
+  const [mode, setMode] = useState(resume ? 'code' : 'signup');
   const [code, setCode] = useState('');
+  const [note, setNote] = useState(''); // a short line explaining why this screen opened
   const [pending, setPending] = useState(resume); // session waiting for "I've saved my code"
   const sending = useRef(false); // a double tap on Continue must not register twice
 
@@ -39,10 +62,13 @@ export default function OnboardingScreen({ onDone, resume = null }) {
     onDone(pending.session);
   };
 
-  // Back button: from Restore, go back to sign-up; on the recovery code, check first.
+  const go = (next, why = '') => { setNote(why); setCode(''); setPassword(''); setMode(next); };
+
+  // Back button: each sign-in screen goes back one step; on the recovery code, check first.
+  const BACK = { login: 'signup', forgot: 'login', reset: 'forgot', restore: 'login' };
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (mode === 'restore') { setMode('signup'); return true; }
+      if (BACK[mode]) { go(BACK[mode]); return true; }
       if (mode === 'code') {
         Alert.alert(t('Have you saved your recovery code?'), t('You need it to get your passes back if you lose this phone.'), [
           { text: t('Not yet'), style: 'cancel' },
@@ -55,52 +81,71 @@ export default function OnboardingScreen({ onDone, resume = null }) {
     return () => sub.remove();
   });
 
-  // The recovery code is only on the server as a hash, so the rider must keep it now.
+  // A session from the server. When it carries a new recovery code (sign-up, or a used
+  // recovery code was replaced), the rider must see and keep it; otherwise go straight in.
   const finish = async ({ recoveryCode, ...fromServer }) => {
     const session = { ...fromServer, email: email.trim().toLowerCase() };
     await saveSession(session);
+    if (!recoveryCode) { onDone(session); return; }
     await savePendingCode(recoveryCode).catch(() => {}); // kept until "I've saved it"
     setPending({ session, recoveryCode });
     setMode('code');
   };
 
-  const submit = async () => {
+  // One request at a time: a double tap must not send twice.
+  const run = async (title, work) => {
     if (sending.current) return;
     sending.current = true;
     setBusy(true);
     try {
-      await finish(await api.register({ name, email, fareType }));
+      await work();
     } catch (e) {
-      if (/already registered/i.test(e.message || '')) {
-        // This email already has an account (made on this or another phone). Don't leave the
-        // rider stuck: offer the recovery code, which is the only safe way back in.
-        Alert.alert(t('You already have an account'),
-          t('Sign in with the 12-character recovery code NorthRoute gave you when you signed up.'), [
-            { text: t('Use another email'), style: 'cancel' },
-            { text: t('Sign in with my code'), onPress: () => setMode('restore') },
-          ]);
-      } else {
-        Alert.alert(t('Could not create account'), t(e.message));
-      }
+      if (!handled(e)) Alert.alert(t(title), e.offline ? t('No connection. Check your signal and try again.') : t(e.message));
     } finally {
       sending.current = false;
       setBusy(false);
     }
   };
 
-  const restore = async () => {
-    if (sending.current) return;
-    sending.current = true;
-    setBusy(true);
-    try {
-      await finish(await api.restore(email, code));
-    } catch (e) {
-      Alert.alert(t('Could not restore'), t(e.message));
-    } finally {
-      sending.current = false;
-      setBusy(false);
+  // Errors that have a next step get one instead of a dead end.
+  const handled = (e) => {
+    if (e.status === 409) {
+      Alert.alert(t('You already have an account'), t('Sign in with your email and password.'), [
+        { text: t('Use another email'), style: 'cancel' },
+        { text: t('Sign in'), onPress: () => go('login') },
+      ]);
+      return true;
     }
+    if (e.code === 'NO_PASSWORD') { go('forgot', t('Your account was made before passwords. Get a code by email to set one.')); return true; }
+    if (e.code === 'NO_EMAIL') { go('restore', t('Email codes are not switched on yet. Use the recovery code you saved at sign-up.')); return true; }
+    return false;
   };
+
+  const submit = () => run('Could not create account', async () => finish(await api.register({ name, email, fareType, password })));
+  const signIn = () => run('Could not sign in', async () => finish(await api.login(email, password)));
+  const sendCode = () => run('Could not send the code', async () => {
+    await api.forgotPassword(email);
+    go('reset', t('If {email} has an account, a 6-digit code is on its way. Check your junk folder too.', { email: email.trim() }));
+  });
+  const reset = () => run('Could not change your password', async () => finish(await api.resetPassword({ email, code, newPassword: password })));
+  const restore = () => run('Could not sign in', async () => finish(await api.resetPassword({ email, recoveryCode: code, newPassword: password })));
+
+  const Note = () => (note ? <Text style={[type.small, { color: colors.text, marginBottom: space.md }]}>{note}</Text> : null);
+  const Link = ({ label, onPress }) => (
+    <Tap onPress={onPress} accessibilityRole="button" style={{ paddingVertical: space.sm }}>
+      <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>{label}</Text>
+    </Tap>
+  );
+  const emailField = (
+    <TextInput style={styles.input} placeholder={t('Email')} placeholderTextColor={colors.muted} maxLength={200}
+      value={email} onChangeText={setEmail} autoComplete="email" keyboardType="email-address"
+      autoCapitalize="none" autoCorrect={false} textContentType="username" accessibilityLabel={t('Email')} />
+  );
+  const passwordField = (isNew) => (
+    <PasswordField value={password} onChangeText={setPassword} isNew={isNew}
+      placeholder={isNew ? t('New password (8+ characters)') : t('Password')} />
+  );
+  const strongEnough = password.length >= 8;
 
   if (mode === 'code' && pending) {
     return (
@@ -120,24 +165,71 @@ export default function OnboardingScreen({ onDone, resume = null }) {
     );
   }
 
+  if (mode === 'login') {
+    return (
+      <Shell>
+        <BackBar onBack={() => go('signup')} label={t('Sign up')} />
+        <Text style={type.title}>{t('Sign in')}</Text>
+        <Text style={[type.small, { marginBottom: space.lg }]}>{t('Welcome back. Signing in here signs out your other phone.')}</Text>
+        <Note />
+        {emailField}
+        {passwordField(false)}
+        <Link label={t('Forgot password?')} onPress={() => go('forgot')} />
+        <Link label={t('New here? Create an account')} onPress={() => go('signup')} />
+        <View style={{ flex: 1 }} />
+        <BigButton label={busy ? t('Signing in…') : t('Sign in')} onPress={signIn} disabled={busy || !email || !password} />
+      </Shell>
+    );
+  }
+
+  if (mode === 'forgot') {
+    return (
+      <Shell>
+        <BackBar onBack={() => go('login')} label={t('Sign in')} />
+        <Text style={type.title}>{t('Forgot password')}</Text>
+        <Text style={[type.small, { marginBottom: space.lg }]}>{t("We'll email you a 6-digit code to choose a new password.")}</Text>
+        <Note />
+        {emailField}
+        <Link label={t('Use my recovery code instead')} onPress={() => go('restore')} />
+        <View style={{ flex: 1 }} />
+        <BigButton label={busy ? t('Sending…') : t('Email me a code')} onPress={sendCode} disabled={busy || !email} />
+      </Shell>
+    );
+  }
+
+  if (mode === 'reset') {
+    return (
+      <Shell>
+        <BackBar onBack={() => go('forgot')} label={t('Forgot password')} />
+        <Text style={type.title}>{t('Choose a new password')}</Text>
+        <Note />
+        <TextInput style={[styles.input, styles.otp]} placeholder="123456" placeholderTextColor={colors.muted} maxLength={6}
+          value={code} onChangeText={(v) => setCode(v.replace(/\D/g, ''))} keyboardType="number-pad"
+          textContentType="oneTimeCode" autoComplete="one-time-code" accessibilityLabel={t('6-digit code we sent you')} />
+        {passwordField(true)}
+        <Link label={t('Send a new code')} onPress={sendCode} />
+        <View style={{ flex: 1 }} />
+        <BigButton label={busy ? t('Saving…') : t('Save and sign in')} onPress={reset} disabled={busy || code.length !== 6 || !strongEnough} />
+      </Shell>
+    );
+  }
+
   if (mode === 'restore') {
     return (
       <Shell>
-        <BackBar onBack={() => setMode('signup')} label={t('Sign up')} />
-        <Text style={type.title}>{t('Sign in to your account')}</Text>
+        <BackBar onBack={() => go('login')} label={t('Sign in')} />
+        <Text style={type.title}>{t('Sign in with your recovery code')}</Text>
         <Text style={[type.small, { marginBottom: space.lg }]}>
-          {t('Use the email you signed up with and the recovery code you saved. Your old phone will be signed out.')}
+          {t('Use the email you signed up with and the recovery code you saved, then choose a password. Your old phone will be signed out.')}
         </Text>
-        <TextInput style={styles.input} placeholder={t('Email')} placeholderTextColor={colors.muted} maxLength={200}
-          value={email} onChangeText={setEmail} autoComplete="email" keyboardType="email-address"
-          autoCapitalize="none" textContentType="emailAddress" />
+        <Note />
+        {emailField}
         <TextInput style={styles.input} placeholder={t('Recovery code, like K7PM-2XQF-9WRT')} placeholderTextColor={colors.muted} maxLength={20}
-          value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} />
-        <Tap onPress={() => setMode('signup')} accessibilityRole="button" style={{ paddingVertical: space.md }}>
-          <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>{t("I'm new: create an account")}</Text>
-        </Tap>
+          value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} accessibilityLabel={t('Recovery code')} />
+        {passwordField(true)}
         <View style={{ flex: 1 }} />
-        <BigButton label={busy ? t('Restoring…') : t('Restore')} onPress={restore} disabled={busy || !email || code.replace(/[^A-Za-z0-9]/g, '').length < 12} />
+        <BigButton label={busy ? t('Signing in…') : t('Sign in')} onPress={restore}
+          disabled={busy || !email || code.replace(/[^A-Za-z0-9]/g, '').length < 12 || !strongEnough} />
       </Shell>
     );
   }
@@ -146,14 +238,15 @@ export default function OnboardingScreen({ onDone, resume = null }) {
     <Shell>
       <Text style={type.title}>{t('Welcome 👋')}</Text>
       <Text style={[type.small, { marginBottom: space.lg }]}>
-        {t('Set up once. After this, Face ID opens your pass.')}
+        {t('Create your account once. After this, Face ID opens your pass.')}
       </Text>
 
       <TextInput style={styles.input} placeholder={t('Full name')} placeholderTextColor={colors.muted} maxLength={80}
         value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
       <TextInput style={styles.input} placeholder={t('Email')} placeholderTextColor={colors.muted} maxLength={200}
         value={email} onChangeText={setEmail} autoComplete="email" keyboardType="email-address"
-        autoCapitalize="none" textContentType="emailAddress" />
+        autoCapitalize="none" autoCorrect={false} textContentType="username" />
+      {passwordField(true)}
 
       <Text style={[type.small, { marginTop: space.md }]}>{t('Fare type')}</Text>
       <View style={styles.row}>
@@ -169,11 +262,9 @@ export default function OnboardingScreen({ onDone, resume = null }) {
         </Text>
       )}
 
-      <Tap onPress={() => setMode('restore')} accessibilityRole="button" style={{ paddingVertical: space.md }}>
-        <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>{t('Already have an account? Sign in')}</Text>
-      </Tap>
+      <Link label={t('Already have an account? Sign in')} onPress={() => go('login')} />
       <View style={{ flex: 1 }} />
-      <BigButton label={busy ? t('Creating…') : t('Continue')} onPress={submit} disabled={busy || !name || !email} />
+      <BigButton label={busy ? t('Creating…') : t('Create account')} onPress={submit} disabled={busy || !name || !email || !strongEnough} />
     </Shell>
   );
 }
@@ -186,6 +277,10 @@ const styles = StyleSheet.create({
     padding: space.md, borderRadius: 12, marginBottom: space.sm,
   },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginVertical: space.sm },
+  pwRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  pwInput: { flex: 1 },
+  pwToggle: { minWidth: 64, alignItems: 'center', marginBottom: space.sm },
+  otp: { fontSize: 26, letterSpacing: 8, fontVariant: ['tabular-nums'] },
   chip: { backgroundColor: colors.card, paddingHorizontal: space.md, borderRadius: 999, overflow: 'hidden' },
   chipOn: { backgroundColor: colors.accent },
   chipText: { color: colors.text, fontSize: 16 },

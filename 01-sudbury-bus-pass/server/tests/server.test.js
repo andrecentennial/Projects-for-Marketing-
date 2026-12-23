@@ -27,18 +27,18 @@ test('ensureIndexes replaces a non-unique index and seeds products', async () =>
 });
 
 test('register validates input and returns a token once', async () => {
-  assert.equal((await call('/api/register', { method: 'POST', body: { name: 'A', email: 'bad' } })).status, 400);
-  const r = await call('/api/register', { method: 'POST', body: { name: 'Test Rider', email: 'Test@Example.com', fareType: 'Student' } });
+  assert.equal((await call('/api/register', { method: 'POST', body: { name: 'A', email: 'bad', password: 'bus-pass-2026' } })).status, 400);
+  const r = await call('/api/register', { method: 'POST', body: { name: 'Test Rider', email: 'Test@Example.com', fareType: 'Student', password: 'bus-pass-2026' } });
   assert.equal(r.status, 200);
   assert.ok(r.body.token.length > 30);
   const stored = await db.collection('riders').findOne({ email: 'test@example.com' });
   assert.ok(stored && !('token' in stored) && stored.tokenHash);
   assert.equal(stored.fareType, 'Student (pending verification)');
-  assert.equal((await call('/api/register', { method: 'POST', body: { name: 'X', email: 'test@example.com' } })).status, 409);
+  assert.equal((await call('/api/register', { method: 'POST', body: { name: 'X', email: 'test@example.com', password: 'bus-pass-2026' } })).status, 409);
 });
 
 test('demo purchase, then ride use is atomic and stops at zero', async () => {
-  const { body: { token } } = await call('/api/register', { method: 'POST', body: { name: 'B', email: 'b@example.com' } });
+  const { body: { token } } = await call('/api/register', { method: 'POST', body: { name: 'B', email: 'b@example.com', password: 'bus-pass-2026' } });
   assert.equal((await call('/api/products')).body.demo, true);
   assert.equal((await call('/api/payment-sheet', { token, method: 'POST', body: { productId: 'single' } })).body.demo, true);
   assert.equal((await call('/api/demo-purchase', { token, method: 'POST', body: { productId: 'nope' } })).status, 400);
@@ -52,8 +52,8 @@ test('demo purchase, then ride use is atomic and stops at zero', async () => {
 });
 
 test("riders can't see or use another rider's pass", async () => {
-  const a = (await call('/api/register', { method: 'POST', body: { name: 'C', email: 'c@example.com' } })).body.token;
-  const b = (await call('/api/register', { method: 'POST', body: { name: 'D', email: 'd@example.com' } })).body.token;
+  const a = (await call('/api/register', { method: 'POST', body: { name: 'C', email: 'c@example.com', password: 'bus-pass-2026' } })).body.token;
+  const b = (await call('/api/register', { method: 'POST', body: { name: 'D', email: 'd@example.com', password: 'bus-pass-2026' } })).body.token;
   await call('/api/demo-purchase', { token: a, method: 'POST', body: { productId: 'day' } });
   const [pass] = (await call('/api/passes', { token: a })).body;
   assert.equal((await call('/api/passes', { token: b })).body.length, 0);
@@ -136,7 +136,7 @@ test('rate limiter: one counter per address whatever the URL, and it blocks past
 });
 
 test('recovery code: shown once at sign-up, restores passes on a new phone, then changes', async () => {
-  const reg = await call('/api/register', { method: 'POST', body: { name: 'R', email: 'r@example.com' } });
+  const reg = await call('/api/register', { method: 'POST', body: { name: 'R', email: 'r@example.com', password: 'bus-pass-2026' } });
   assert.match(reg.body.recoveryCode, /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
   const stored = await db.collection('riders').findOne({ email: 'r@example.com' });
   assert.ok(stored.recoveryHash && !JSON.stringify(stored).includes(reg.body.recoveryCode.replace(/-/g, '')));
@@ -158,7 +158,7 @@ test('recovery code: shown once at sign-up, restores passes on a new phone, then
 });
 
 test('delete account: removes the rider and their passes, old token stops working, email can sign up again', async () => {
-  const r = await call('/api/register', { method: 'POST', body: { name: 'Leaving Rider', email: 'leave@example.com' } });
+  const r = await call('/api/register', { method: 'POST', body: { name: 'Leaving Rider', email: 'leave@example.com', password: 'bus-pass-2026' } });
   const token = r.body.token;
   await call('/api/demo-purchase', { token, method: 'POST', body: { productId: 'day' } });
   const rider = await db.collection('riders').findOne({ email: 'leave@example.com' });
@@ -171,11 +171,11 @@ test('delete account: removes the rider and their passes, old token stops workin
   assert.equal((await call('/api/passes', { token })).status, 401);
   const log = await db.collection('auditLog').findOne({ action: 'account.deleted' });
   assert.ok(log && !JSON.stringify(log).includes('leave@example.com') && !JSON.stringify(log).includes('Leaving'));
-  assert.equal((await call('/api/register', { method: 'POST', body: { name: 'Back Again', email: 'leave@example.com' } })).status, 200);
+  assert.equal((await call('/api/register', { method: 'POST', body: { name: 'Back Again', email: 'leave@example.com', password: 'bus-pass-2026' } })).status, 200);
 });
 
 test('every fare type the app offers is accepted', async () => {
-  const r = await call('/api/register', { method: 'POST', body: { name: 'C Rider', email: 'concession@example.com', fareType: 'Concession' } });
+  const r = await call('/api/register', { method: 'POST', body: { name: 'C Rider', email: 'concession@example.com', fareType: 'Concession', password: 'bus-pass-2026' } });
   assert.equal(r.body.fareType, 'Concession (pending verification)');
 });
 
@@ -196,7 +196,7 @@ async function fresh(opts = {}) {
 test('charged twice: the same purchase key twice (double tap, retry after a dropped connection) gives one pass', async () => {
   const { call, close } = await fresh();
   after(close);
-  const r = await call('/api/register', { method: 'POST', body: { name: 'Double Tap', email: 'double@example.com' } });
+  const r = await call('/api/register', { method: 'POST', body: { name: 'Double Tap', email: 'double@example.com', password: 'bus-pass-2026' } });
   const token = r.body.token;
   const buy = () => call('/api/demo-purchase', { token, method: 'POST', body: { productId: 'day', purchaseKey: 'tap-1234567890ab' } });
   const [a, b] = await Promise.all([buy(), buy()]);
@@ -220,7 +220,7 @@ test('charged twice: the same key always asks Stripe for the same payment', asyn
   const srv = createApp({ db: db2, stripe: fakeStripe, webhookSecret: 'whsec_test', adminToken: ADMIN }).listen(0);
   const b2 = `http://127.0.0.1:${srv.address().port}`;
   const c2 = async (path, opts = {}) => { const r = await fetch(b2 + path, { method: opts.method || 'GET', headers: { 'Content-Type': 'application/json', ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined }); return r.json(); };
-  const { token } = await c2('/api/register', { method: 'POST', body: { name: 'Pay Er', email: 'pay@example.com' } });
+  const { token } = await c2('/api/register', { method: 'POST', body: { name: 'Pay Er', email: 'pay@example.com', password: 'bus-pass-2026' } });
   for (let i = 0; i < 2; i++) await c2('/api/payment-sheet', { token, method: 'POST', body: { productId: 'day', purchaseKey: 'same-key-12345678' } });
   srv.close();
   assert.equal(seen.length, 2);
@@ -231,22 +231,22 @@ test('script in name and long names: stored as plain, cleaned text, at most 80 c
   const { call, db, close } = await fresh();
   after(close);
   const evil = '<script>alert(1)</script>Ann\u202Eevil\u0000 ' + 'x'.repeat(300);
-  const r = await call('/api/register', { method: 'POST', body: { name: evil, email: 'evil@example.com' } });
+  const r = await call('/api/register', { method: 'POST', body: { name: evil, email: 'evil@example.com', password: 'bus-pass-2026' } });
   assert.equal(r.status, 200);
   const stored = await db.collection('riders').findOne({ email: 'evil@example.com' });
   assert.ok(!/[<>\u202E\u0000]/.test(stored.name), stored.name);
   assert.ok(stored.name.length <= 80);
   // a "name" with no letters at all is refused
-  assert.equal((await call('/api/register', { method: 'POST', body: { name: '<<<>>>', email: 'none@example.com' } })).status, 400);
+  assert.equal((await call('/api/register', { method: 'POST', body: { name: '<<<>>>', email: 'none@example.com', password: 'bus-pass-2026' } })).status, 400);
   // accents and non-Latin names are kept
-  const intl = await call('/api/register', { method: 'POST', body: { name: 'Zoë Ñúñez 李', email: 'intl@example.com' } });
+  const intl = await call('/api/register', { method: 'POST', body: { name: 'Zoë Ñúñez 李', email: 'intl@example.com', password: 'bus-pass-2026' } });
   assert.equal(intl.body.name, 'Zoë Ñúñez 李');
 });
 
 test('save is lost: a signed-in rider can get a new recovery code; the old one stops working', async () => {
   const { call, close } = await fresh();
   after(close);
-  const r = await call('/api/register', { method: 'POST', body: { name: 'Lost Code', email: 'lost@example.com' } });
+  const r = await call('/api/register', { method: 'POST', body: { name: 'Lost Code', email: 'lost@example.com', password: 'bus-pass-2026' } });
   const newCode = await call('/api/recovery-code', { token: r.body.token, method: 'POST' });
   assert.equal(newCode.status, 200);
   assert.notEqual(newCode.body.recoveryCode, r.body.recoveryCode);

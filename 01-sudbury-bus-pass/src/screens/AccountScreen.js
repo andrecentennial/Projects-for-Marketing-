@@ -26,7 +26,7 @@ export default function AccountScreen({ session, onClose, onSignedOut }) {
   };
 
   const signOut = () =>
-    Alert.alert(t('Sign out?'), t('To sign back in on this phone you will need your email and recovery code.'), [
+    Alert.alert(t('Sign out?'), t('To sign back in, use your email and password.'), [
       { text: t('Cancel'), style: 'cancel' },
       { text: t('Sign out'), onPress: forget },
     ]);

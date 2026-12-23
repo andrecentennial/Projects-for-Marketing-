@@ -50,6 +50,50 @@ export function newRecoveryCode() {
 }
 export const normalizeCode = (c) => (typeof c === 'string' ? c.toUpperCase().replace(/[^A-Z0-9]/g, '') : '');
 
+// Passwords: stored only as a salted scrypt hash (Node's built-in, no extra package).
+// Format "scrypt$N$r$p$salt$hash" so the cost can be raised later without breaking old ones.
+const scrypt = (pw, salt, N, r, p) => new Promise((ok, fail) =>
+  crypto.scrypt(pw, salt, 64, { N, r, p, maxmem: 64 * 1024 * 1024 }, (e, key) => (e ? fail(e) : ok(key))));
+export const PASSWORD_MIN = 8;
+export function passwordProblem(pw) {
+  if (typeof pw !== 'string' || pw.length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters for your password`;
+  if (pw.length > 200) return 'That password is too long';
+  if (/^(.)\1+$/.test(pw) || /^(password|12345678|123456789|qwertyui)/i.test(pw)) return 'That password is too easy to guess';
+  return null;
+}
+export async function hashPassword(pw) {
+  const salt = crypto.randomBytes(16);
+  const [N, r, p] = [16384, 8, 1];
+  const key = await scrypt(pw.normalize('NFC'), salt, N, r, p);
+  return `scrypt$${N}$${r}$${p}$${salt.toString('base64')}$${key.toString('base64')}`;
+}
+export async function checkPassword(pw, stored) {
+  if (typeof pw !== 'string' || typeof stored !== 'string') return false;
+  const [kind, N, r, p, salt, hash] = stored.split('$');
+  if (kind !== 'scrypt') return false;
+  const want = Buffer.from(hash, 'base64');
+  const got = await scrypt(pw.normalize('NFC'), Buffer.from(salt, 'base64'), +N, +r, +p);
+  return got.length === want.length && crypto.timingSafeEqual(got, want);
+}
+
+// Reset emails go through Resend (https://resend.com) when RESEND_API_KEY is set on the
+// server. Without it, "Forgot password" says so and points to the recovery code instead.
+export function resendMailer(apiKey, from) {
+  if (!apiKey) return null;
+  return async ({ to, subject, text }) => {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: from || 'NorthRoute <onboarding@resend.dev>', to: [to], subject, text }),
+    });
+    if (!r.ok) throw new Error(`Email send failed (${r.status})`);
+  };
+}
+const LOCK_AFTER = 8;            // wrong passwords in a row before a pause
+const LOCK_MS = 15 * 60_000;     // pause length
+const RESET_MS = 15 * 60_000;    // emailed codes last 15 minutes
+const RESET_TRIES = 5;           // wrong codes before the code is cancelled
+
 // Make sure each index exists with the right options. If an older index has the same
 // keys but is missing `unique`, replace it rather than crash on start-up.
 export async function ensureIndexes(db) {
@@ -103,7 +147,7 @@ export function limiter({ windowMs, max, maxKeys = 50_000 }) {
   };
 }
 
-export function createApp({ db, stripe = null, adminToken = '', webhookSecret = '', now = () => Date.now() }) {
+export function createApp({ db, stripe = null, adminToken = '', webhookSecret = '', mailer = null, now = () => Date.now() }) {
   const riders = db.collection('riders');
   const passes = db.collection('passes');
   const products = db.collection('products');
@@ -187,7 +231,10 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     const email = str(req.body?.email, 200).toLowerCase();
     const fareType = ['Adult', 'Student', 'Senior', 'Concession'].includes(req.body?.fareType) ? req.body.fareType : 'Adult';
     if (!name || !/\p{L}/u.test(name) || !EMAIL.test(email)) return res.status(400).json({ error: 'Name and a valid email are required' });
+    const weak = passwordProblem(req.body?.password);
+    if (weak) return res.status(400).json({ error: weak });
     if (await riders.findOne({ email })) return res.status(409).json({ error: 'Email already registered' });
+    const passHash = await hashPassword(req.body.password);
 
     const customer = stripe ? await stripe.customers.create({ name, email }) : null;
     const token = crypto.randomBytes(32).toString('base64url');
@@ -199,6 +246,8 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       stripeCustomerId: customer?.id ?? null,
       tokenHash: sha256(token), // only the hash is stored
       recoveryHash: sha256(normalizeCode(recoveryCode)),
+      passHash,
+      failedLogins: 0, lockedUntil: 0,
       createdAt: new Date(now()),
     });
     res.json({ token, name, fareType: storedFare, recoveryCode });
@@ -218,6 +267,105 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     await riders.updateOne({ _id: rider._id }, { $set: { tokenHash: sha256(token), recoveryHash: sha256(normalizeCode(recoveryCode)) } });
     res.json({ token, name: rider.name, fareType: rider.fareType, recoveryCode });
   });
+
+  // Sign in with email + password. Signing in moves the account to this phone (the old
+  // phone's session ends), the same as restoring with a recovery code.
+  const newSession = async (rider, extra = {}) => {
+    const token = crypto.randomBytes(32).toString('base64url');
+    await riders.updateOne({ _id: rider._id }, { $set: { tokenHash: sha256(token), failedLogins: 0, lockedUntil: 0, ...extra } });
+    return { token, name: rider.name, fareType: rider.fareType };
+  };
+
+  app.post('/api/login', limiter({ windowMs: 60_000, max: 30 }), async (req, res) => {
+    const email = str(req.body?.email, 200).toLowerCase();
+    const password = req.body?.password;
+    const wrong = () => res.status(401).json({ error: 'Wrong email or password' });
+    if (!EMAIL.test(email) || typeof password !== 'string' || !password) return wrong();
+    const rider = await riders.findOne({ email });
+    if (!rider) { await hashPassword('timing-equaliser'); return wrong(); } // same delay either way
+    if ((rider.lockedUntil || 0) > now()) {
+      return res.status(429).json({ error: 'Too many wrong passwords. Wait 15 minutes or tap Forgot password.' });
+    }
+    if (!rider.passHash) {
+      return res.status(401).json({ error: 'This account has no password yet. Tap Forgot password to set one.', code: 'NO_PASSWORD' });
+    }
+    if (!(await checkPassword(password, rider.passHash))) {
+      const fails = (rider.failedLogins || 0) + 1;
+      await riders.updateOne({ _id: rider._id }, { $set: { failedLogins: fails, lockedUntil: fails >= LOCK_AFTER ? now() + LOCK_MS : 0 } });
+      return wrong();
+    }
+    res.json(await newSession(rider));
+  });
+
+  // Forgot password, step 1: email a 6-digit code. The answer is the same whether or not the
+  // email has an account, so this can't be used to find out who uses NorthRoute.
+  app.post('/api/password/forgot', limiter({ windowMs: 60_000, max: 5 }), async (req, res) => {
+    const email = str(req.body?.email, 200).toLowerCase();
+    if (!EMAIL.test(email)) return res.status(400).json({ error: 'Enter a valid email' });
+    if (!mailer) {
+      return res.status(503).json({ error: 'Email reset is not switched on yet. Use your recovery code instead.', code: 'NO_EMAIL' });
+    }
+    const rider = await riders.findOne({ email });
+    if (rider) {
+      const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+      await riders.updateOne({ _id: rider._id }, { $set: { resetHash: sha256(`${rider._id}:${code}`), resetUntil: now() + RESET_MS, resetTries: 0 } });
+      try {
+        await mailer({
+          to: email,
+          subject: `Your NorthRoute code: ${code}`,
+          text: `Your NorthRoute code is ${code}\n\nEnter it in the app to choose a new password. It works for 15 minutes.\n\nDidn't ask for this? You can ignore this email; your password hasn't changed.`,
+        });
+      } catch (e) {
+        Sentry.captureException?.(e);
+        return res.status(502).json({ error: 'Could not send the email. Try again in a minute.' });
+      }
+    }
+    res.json({ sent: true });
+  });
+
+  // Forgot password, step 2: the emailed code (or the recovery code) + a new password.
+  // Signs this phone in.
+  app.post('/api/password/reset', limiter({ windowMs: 60_000, max: 20 }), async (req, res) => {
+    const email = str(req.body?.email, 200).toLowerCase();
+    const bad = () => res.status(401).json({ error: 'That code is wrong or has expired. Ask for a new one.' });
+    const weak = passwordProblem(req.body?.newPassword);
+    if (!EMAIL.test(email)) return bad();
+    const rider = await riders.findOne({ email });
+    if (!rider) return bad();
+    const emailCode = typeof req.body?.code === 'string' ? req.body.code.replace(/\D/g, '') : '';
+    const recovery = normalizeCode(req.body?.recoveryCode);
+    let extra = {};
+    let newRecovery = null;
+    if (emailCode) {
+      if (!rider.resetHash || (rider.resetUntil || 0) < now() || (rider.resetTries || 0) >= RESET_TRIES) return bad();
+      if (sha256(`${rider._id}:${emailCode}`) !== rider.resetHash) {
+        await riders.updateOne({ _id: rider._id }, { $set: { resetTries: (rider.resetTries || 0) + 1 } });
+        return bad();
+      }
+    } else if (recovery.length === 12 && sha256(recovery) === rider.recoveryHash) {
+      newRecovery = newRecoveryCode(); // a used recovery code is replaced
+      extra.recoveryHash = sha256(normalizeCode(newRecovery));
+    } else {
+      return bad();
+    }
+    if (weak) return res.status(400).json({ error: weak });
+    extra = { ...extra, passHash: await hashPassword(req.body.newPassword), resetHash: null, resetUntil: 0, resetTries: 0 };
+    res.json({ ...(await newSession(rider, extra)), ...(newRecovery ? { recoveryCode: newRecovery } : {}) });
+  });
+
+  // Signed in: set a password (accounts made before passwords) or change it.
+  app.post('/api/password', auth, limiter({ windowMs: 60_000, max: 10 }), async (req, res) => {
+    const weak = passwordProblem(req.body?.newPassword);
+    if (weak) return res.status(400).json({ error: weak });
+    if (req.rider.passHash && !(await checkPassword(req.body?.currentPassword, req.rider.passHash))) {
+      return res.status(401).json({ error: 'Your current password is wrong' });
+    }
+    await riders.updateOne({ _id: req.rider._id }, { $set: { passHash: await hashPassword(req.body.newPassword), failedLogins: 0, lockedUntil: 0 } });
+    res.json({ ok: true });
+  });
+
+  // Lets the app show "Set a password" or "Change password".
+  app.get('/api/me', auth, (req, res) => res.json({ name: req.rider.name, fareType: req.rider.fareType, hasPassword: !!req.rider.passHash }));
 
   // Delete my account (App Store guideline 5.1.1(v)): started in the app, done at once,
   // no email or phone call. Removes the rider, their passes and their saved cards at Stripe.

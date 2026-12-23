@@ -1,0 +1,125 @@
+// Sign in, forgot password and change password: the basics a rider needs to get back in.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp, ensureIndexes, hashPassword, checkPassword, passwordProblem } from '../app.js';
+import { fakeDb } from './fake-db.js';
+
+let server, base, db, clock = Date.now();
+const sent = [];
+const call = async (path, { token, method = 'POST', body } = {}) => {
+  const r = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  return { status: r.status, body: await r.json().catch(() => null) };
+};
+const codeFrom = (mail) => mail.subject.match(/(\d{6})/)[1];
+
+before(async () => {
+  db = fakeDb();
+  await ensureIndexes(db);
+  server = createApp({ db, now: () => clock, mailer: async (m) => { sent.push(m); } }).listen(0);
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+after(() => server.close());
+
+test('passwords are hashed, checked, and weak ones refused', async () => {
+  const h = await hashPassword('Sudbury bus 22');
+  assert.ok(h.startsWith('scrypt$') && !h.includes('Sudbury'));
+  assert.equal(await checkPassword('Sudbury bus 22', h), true);
+  assert.equal(await checkPassword('sudbury bus 22', h), false);
+  assert.ok(passwordProblem('short'));
+  assert.ok(passwordProblem('aaaaaaaaaa'));
+  assert.ok(passwordProblem('password123'));
+  assert.equal(passwordProblem('Sudbury bus 22'), null);
+});
+
+test('sign up needs a password, then sign in works on a new phone', async () => {
+  assert.equal((await call('/api/register', { body: { name: 'Ann', email: 'ann@example.com' } })).status, 400);
+  const reg = await call('/api/register', { body: { name: 'Ann', email: 'ann@example.com', password: 'Sudbury bus 22' } });
+  assert.equal(reg.status, 200);
+  const stored = await db.collection('riders').findOne({ email: 'ann@example.com' });
+  assert.ok(stored.passHash && !JSON.stringify(stored).includes('Sudbury bus 22'));
+
+  const login = await call('/api/login', { body: { email: 'ANN@example.com', password: 'Sudbury bus 22' } });
+  assert.equal(login.status, 200);
+  assert.ok(login.body.token && login.body.token !== reg.body.token);
+  assert.equal(login.body.name, 'Ann');
+  // the old phone's session ends, the new one works
+  assert.equal((await call('/api/passes', { method: 'GET', token: reg.body.token })).status, 401);
+  assert.equal((await call('/api/passes', { method: 'GET', token: login.body.token })).status, 200);
+  assert.equal((await call('/api/me', { method: 'GET', token: login.body.token })).body.hasPassword, true);
+});
+
+test('wrong password and unknown email get the same answer', async () => {
+  const a = await call('/api/login', { body: { email: 'ann@example.com', password: 'nope nope nope' } });
+  const b = await call('/api/login', { body: { email: 'nobody@example.com', password: 'nope nope nope' } });
+  assert.equal(a.status, 401); assert.equal(b.status, 401);
+  assert.equal(a.body.error, b.body.error);
+});
+
+test('too many wrong passwords pause the account, then it unlocks', async () => {
+  await call('/api/register', { body: { name: 'Lock', email: 'lock@example.com', password: 'Right pass 99' } });
+  await db.collection('riders').updateOne({ email: 'lock@example.com' }, { $set: { failedLogins: 7 } });
+  assert.equal((await call('/api/login', { body: { email: 'lock@example.com', password: 'wrong wrong 1' } })).status, 401);
+  const locked = await call('/api/login', { body: { email: 'lock@example.com', password: 'Right pass 99' } });
+  assert.equal(locked.status, 429);
+  clock += 16 * 60_000;
+  assert.equal((await call('/api/login', { body: { email: 'lock@example.com', password: 'Right pass 99' } })).status, 200);
+});
+
+test('an account made before passwords is told how to set one, and can by email', async () => {
+  await db.collection('riders').insertOne({ name: 'Old', email: 'old@example.com', fareType: 'Adult', tokenHash: 'x1', recoveryHash: 'y1', createdAt: new Date() });
+  const r = await call('/api/login', { body: { email: 'old@example.com', password: 'anything at all' } });
+  assert.equal(r.status, 401); assert.equal(r.body.code, 'NO_PASSWORD');
+
+  sent.length = 0;
+  assert.equal((await call('/api/password/forgot', { body: { email: 'old@example.com' } })).status, 200);
+  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'old@example.com');
+  const code = codeFrom(sent[0]);
+  const wrongCode = code === '000000' ? '111111' : '000000';
+  assert.equal((await call('/api/password/reset', { body: { email: 'old@example.com', code: wrongCode, newPassword: 'New pass 2027' } })).status, 401);
+  const ok = await call('/api/password/reset', { body: { email: 'old@example.com', code, newPassword: 'New pass 2027' } });
+  assert.equal(ok.status, 200); assert.ok(ok.body.token);
+  // a code works once
+  assert.equal((await call('/api/password/reset', { body: { email: 'old@example.com', code, newPassword: 'Other pass 2027' } })).status, 401);
+  assert.equal((await call('/api/login', { body: { email: 'old@example.com', password: 'New pass 2027' } })).status, 200);
+});
+
+test('forgot password does not reveal who has an account, and codes expire', async () => {
+  sent.length = 0;
+  const r = await call('/api/password/forgot', { body: { email: 'stranger@example.com' } });
+  assert.equal(r.status, 200); assert.deepEqual(r.body, { sent: true }); assert.equal(sent.length, 0);
+
+  await call('/api/password/forgot', { body: { email: 'ann@example.com' } });
+  const code = codeFrom(sent.at(-1));
+  clock += 16 * 60_000;
+  assert.equal((await call('/api/password/reset', { body: { email: 'ann@example.com', code, newPassword: 'Late pass 2027' } })).status, 401);
+});
+
+test('five wrong codes cancel the emailed code', async () => {
+  await call('/api/password/forgot', { body: { email: 'ann@example.com' } });
+  const code = codeFrom(sent.at(-1));
+  const wrong = code === '123456' ? '654321' : '123456';
+  for (let i = 0; i < 5; i++) await call('/api/password/reset', { body: { email: 'ann@example.com', code: wrong, newPassword: 'Guess pass 2027' } });
+  assert.equal((await call('/api/password/reset', { body: { email: 'ann@example.com', code, newPassword: 'Guess pass 2027' } })).status, 401);
+});
+
+test('the recovery code can also set a new password', async () => {
+  const reg = await call('/api/register', { body: { name: 'Rec', email: 'rec@example.com', password: 'First pass 11' } });
+  const r = await call('/api/password/reset', { body: { email: 'rec@example.com', recoveryCode: reg.body.recoveryCode, newPassword: 'Second pass 22' } });
+  assert.equal(r.status, 200);
+  assert.ok(r.body.recoveryCode && r.body.recoveryCode !== reg.body.recoveryCode); // used code replaced
+  assert.equal((await call('/api/login', { body: { email: 'rec@example.com', password: 'Second pass 22' } })).status, 200);
+});
+
+test('signed in: change password needs the current one', async () => {
+  const { body: { token } } = await call('/api/login', { body: { email: 'rec@example.com', password: 'Second pass 22' } });
+  assert.equal((await call('/api/password', { token, body: { currentPassword: 'wrong one 1', newPassword: 'Third pass 33' } })).status, 401);
+  assert.equal((await call('/api/password', { token, body: { currentPassword: 'Second pass 22', newPassword: 'Third pass 33' } })).status, 200);
+  assert.equal((await call('/api/login', { body: { email: 'rec@example.com', password: 'Third pass 33' } })).status, 200);
+});
+
+test('without an email service, forgot password says to use the recovery code', async () => {
+  const s = createApp({ db: fakeDb() }).listen(0);
+  const r = await fetch(`http://127.0.0.1:${s.address().port}/api/password/forgot`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'a@example.com' }) });
+  s.close();
+  assert.equal(r.status, 503); assert.equal((await r.json()).code, 'NO_EMAIL');
+});
