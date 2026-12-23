@@ -26,6 +26,7 @@ PAGES = [
     "04-gym-automation/website/", "05-roblox-games/website/",
     "06-math-tutor-chatbot/website/", "06-math-tutor-chatbot/public/",
     "08-creator-toolkit/", "08-creator-toolkit/studio/", "08-creator-toolkit/tracker/", "08-creator-toolkit/links/",
+    "legal/terms.html",
 ]
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 

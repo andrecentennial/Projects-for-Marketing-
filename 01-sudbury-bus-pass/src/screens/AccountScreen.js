@@ -9,6 +9,7 @@ import { Share } from 'react-native';
 import { colors, space, type } from '../theme';
 import { t, fare } from '../lib/i18n';
 
+const TERMS = 'https://andrecentennial.github.io/Projects-for-Marketing-/legal/terms.html';
 const SITE = 'https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/';
 
 // Account settings. Apple (guideline 5.1.1(v)) and Google Play both require that anyone
@@ -86,6 +87,7 @@ export default function AccountScreen({ session, onClose, onSignedOut }) {
         </Tap>
         {link(t('Help and support'), `${SITE}support.html`)}
         {link(t('Privacy notice'), `${SITE}privacy.html`)}
+        {link(t('Terms of Service'), TERMS)}
         <Tap onPress={signOut} accessibilityRole="button" style={styles.row} disabled={busy}>
           <Text style={type.body}>{t('Sign out')}</Text>
         </Tap>

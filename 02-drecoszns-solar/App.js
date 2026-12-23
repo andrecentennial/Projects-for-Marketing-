@@ -12,6 +12,7 @@ import { startMonitoring, withMonitoring } from './src/lib/monitoring';
 
 // Jamaican black, green and gold, in deep tones: emerald, warm gold and charcoal on ivory.
 const C = { bg: '#FAF6EE', sun: '#E2A52B', green: '#12704A', deep: '#0B3B2E', ink: '#13201A', card: '#FFFFFF', muted: '#555C56', line: '#E7DFCC', onDeep: '#D5E6DC' };
+const TERMS = 'https://andrecentennial.github.io/Projects-for-Marketing-/legal/terms.html';
 const SITE = 'https://andrecentennial.github.io/Projects-for-Marketing-/02-drecoszns-solar/website/';
 // Plain verdict on an optional add-on, so cost never hides behind a big savings number.
 const verdict = (v, what, lifeYears) => {
@@ -272,8 +273,8 @@ function App() {
             colors={{ text: C.ink, muted: C.muted, accent: C.green, onAccent: '#FFFFFF', card: C.card }}
           />
           <View style={s.footer}>
-            {[['Help and support', 'support.html'], ['Privacy notice', 'privacy.html']].map(([label, page]) => (
-              <Tap key={page} onPress={() => Linking.openURL(SITE + page)} accessibilityRole="link" hitSlop={8}>
+            {[['Help and support', SITE + 'support.html'], ['Privacy notice', SITE + 'privacy.html'], ['Terms of Service', TERMS]].map(([label, page]) => (
+              <Tap key={page} onPress={() => Linking.openURL(page)} accessibilityRole="link" hitSlop={8}>
                 <Text style={s.footLink}>{label}</Text>
               </Tap>
             ))}

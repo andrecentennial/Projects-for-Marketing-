@@ -87,6 +87,7 @@ export const FR = {
   'Account': 'Compte',
   'Help and support': 'Aide et soutien',
   'Privacy notice': 'Avis de confidentialité',
+  'Terms of Service': 'Conditions d’utilisation',
   'Sign out': 'Se déconnecter',
   'Sign out?': 'Se déconnecter?',
   'To sign back in on this phone you will need your email and recovery code.':

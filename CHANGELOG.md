@@ -2,6 +2,14 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Legal pack: terms, IP and name check — 2026-12-22
+
+- `legal/TERMS.md` and the published `legal/terms.html`: Terms of Service for every app (the 18 usual sections, Ontario law, no forced arbitration for consumers, App Store terms, a note for each product). Linked from every site footer, both privacy pages, RideEasy's Account screen (with French) and Drecoszns' footer.
+- `legal/IP-AND-NAMES.md`: name clash check. Mathbuddy (high risk) and RideEasy (medium–high) clash with existing apps; the other names found no conflicts. Also covers other brands' names, fonts and assets, and how to register your own.
+- `legal/THIRD_PARTY_NOTICES.md` + `tools/third_party_notices.py`: licence audit of every installed package. All allow commercial use.
+- `legal/README.md`: open-licence template repos for user policies (GitHub site-policy, Basecamp, Legalmattic, Creative Commons) and for your own deals (Common Paper NDA, contractor, pilot, SaaS agreements).
+- CI checks that terms.html matches TERMS.md; the accessibility check covers the terms page.
+
 ## Break-proofing — 2026-12-22
 
 Tested against common and rare failures: bad connection, big text, lost saves, dark mode, double charges, the back button, long names, rotation and scripts in names, plus clock tampering, corrupt saved data, other-phone sign-ins, huge inputs and full storage.
