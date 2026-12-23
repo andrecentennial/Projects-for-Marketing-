@@ -2,6 +2,13 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Design polish pass (the ones that applied) — 2026-12-23
+
+- **Preview images:** the portfolio, Creator Toolkit, Link hub and the bare site address now show a 1200×630 preview card when shared (they were blank). Every privacy page now has a search description.
+- **Buttons on one line:** button labels on all five landing pages no longer wrap on narrow phones.
+- **No tiny text:** the BreakBoard timeline and Growth Tracker chart labels went from 11px to 12.5px.
+- Already passing, so unchanged: focus rings kept everywhere, nothing scrolls sideways (checked at 3 screen sizes), no 100vh full screens, 30 fps animations, one design system per app, urgency in words as well as colour. Slashed zeros aren't needed: recovery codes already leave out 0/O and 1/I/L.
+
 ## Checked against 10 common lawsuit risks — 2026-12-23
 
 - **Self-harm response (Quotie):** messages about suicide, self-harm or being hurt now get helplines right away (9-8-8 and Kids Help Phone in Canada, 888-NEW-LIFE in Jamaica, 9-1-1 / 119), with tap-to-call and tap-to-text. They're never solved, never sent to the AI and never recorded; the server checks again; the AI's instructions no longer steer a student in distress back to math; a "Talk to someone now" link is always under the chat. 16 phrasing tests (risky caught, ordinary math not). Numbers checked on official sites; see `docs/SAFETY.md`.

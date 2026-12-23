@@ -119,7 +119,8 @@ def render(site):
     return (
         "<!DOCTYPE html>\n"
         '<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>{e(site['name'])} privacy notice</title>\n<style>{STYLE}</style></head>\n<body>\n"
+        f"<title>{e(site['name'])} privacy notice</title>\n"
+        f"<meta name=\"description\" content=\"What {e(site['name'])} collects, where it goes, who else is involved and how to delete it.\">\n<style>{STYLE}</style></head>\n<body>\n"
         f"<h1>{e(site['name'])} privacy notice — DRAFT</h1>\n"
         "<p class='note'>Draft for planning, last updated " + UPDATED + ". Have it reviewed before launch. "
         "In Canada, private-sector privacy law is PIPEDA; in Jamaica, the Data Protection Act, 2020.</p>\n"
