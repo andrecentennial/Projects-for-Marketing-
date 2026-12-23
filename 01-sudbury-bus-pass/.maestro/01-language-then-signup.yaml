@@ -1,0 +1,32 @@
+# New rider: picks a language, creates an account, sees the recovery code, lands on their pass.
+appId: com.andreblake.northroute
+tags: [signup, smoke]
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "lang-en"
+    timeout: 90000          # the free server can take up to a minute to wake
+- tapOn:
+    id: "lang-en"
+- tapOn:
+    id: "language-continue"
+- tapOn:
+    id: "name"
+- inputText: "Maestro Rider"
+- tapOn:
+    id: "email"
+- inputRandomEmail
+- tapOn:
+    id: "password"
+- inputText: "Sudbury bus 22"
+- hideKeyboard
+- tapOn:
+    id: "create-account"
+- extendedWaitUntil:
+    visible: "Save your recovery code"
+    timeout: 60000
+- tapOn:
+    id: "saved-code"
+- assertVisible: "Hi Maestro"

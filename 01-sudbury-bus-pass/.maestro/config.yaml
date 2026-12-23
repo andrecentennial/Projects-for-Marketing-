@@ -1,0 +1,7 @@
+# Maestro end-to-end flows: they tap through NorthRoute like a rider would.
+# Run all:  maestro test .maestro/
+# Needs a development or store build on a simulator/emulator (see docs/E2E-TESTING.md).
+flows:
+  - "*.yaml"
+excludeFlows:
+  - config.yaml

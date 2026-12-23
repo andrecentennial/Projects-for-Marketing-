@@ -24,11 +24,11 @@ const FARE_TYPES = ['Adult', 'Student', 'Senior', 'Concession'];
 
 // Password box with Show/Hide. isNew tells the phone's password manager to suggest a strong
 // one (iOS) and to save it; otherwise it offers the saved one.
-function PasswordField({ value, onChangeText, placeholder, isNew }) {
+function PasswordField({ value, onChangeText, placeholder, isNew, testID }) {
   const [shown, setShown] = useState(false);
   return (
     <View style={styles.pwRow}>
-      <TextInput style={[styles.input, styles.pwInput]} placeholder={placeholder} placeholderTextColor={colors.muted}
+      <TextInput testID={testID} style={[styles.input, styles.pwInput]} placeholder={placeholder} placeholderTextColor={colors.muted}
         value={value} onChangeText={onChangeText} secureTextEntry={!shown} maxLength={200}
         autoCapitalize="none" autoCorrect={false} accessibilityLabel={placeholder}
         textContentType={isNew ? 'newPassword' : 'password'} autoComplete={isNew ? 'new-password' : 'current-password'}
@@ -146,19 +146,19 @@ export default function OnboardingScreen({ onDone, resume = null }) {
     </Tap>
   );
   const emailField = (
-    <TextInput style={styles.input} placeholder={t('Email')} placeholderTextColor={colors.muted} maxLength={200}
+    <TextInput testID="email" style={styles.input} placeholder={t('Email')} placeholderTextColor={colors.muted} maxLength={200}
       value={email} onChangeText={setEmail} autoComplete="email" keyboardType="email-address"
       autoCapitalize="none" autoCorrect={false} textContentType="username" accessibilityLabel={t('Email')} />
   );
   const passwordField = (isNew) => (
-    <PasswordField value={password} onChangeText={setPassword} isNew={isNew}
+    <PasswordField testID="password" value={password} onChangeText={setPassword} isNew={isNew}
       placeholder={isNew ? t('New password (8+ characters)') : t('Password')} />
   );
   const strongEnough = password.length >= 8;
   const matches = password === password2;
   const confirmField = (
     <>
-      <TextInput style={styles.input} placeholder={t('Type the new password again')} placeholderTextColor={colors.muted}
+      <TextInput testID="password2" style={styles.input} placeholder={t('Type the new password again')} placeholderTextColor={colors.muted}
         value={password2} onChangeText={setPassword2} secureTextEntry maxLength={200} autoCapitalize="none" autoCorrect={false}
         textContentType="newPassword" autoComplete="new-password" accessibilityLabel={t('Type the new password again')} />
       {password2 && !matches ? <Text style={[type.small, { color: colors.warn, marginBottom: space.sm }]}>{t("The two passwords don't match.")}</Text> : null}
@@ -178,7 +178,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
         <BigButton label={t('Save it somewhere safe')} variant="secondary"
           onPress={() => Share.share({ message: t('NorthRoute recovery code for {email}: {code}', { email, code: pending.recoveryCode }) }).catch(() => {})} />
         <View style={{ flex: 1 }} />
-        <BigButton label={t("I've saved it")} onPress={done} />
+        <BigButton testID="saved-code" label={t("I've saved it")} onPress={done} />
       </Shell>
     );
   }
@@ -195,7 +195,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
         <Link label={t('Forgot password?')} onPress={() => go('forgot')} />
         <Link label={t('New here? Create an account')} onPress={() => go('signup')} />
         <View style={{ flex: 1 }} />
-        <BigButton label={busy ? t('Signing in…') : t('Sign in')} onPress={signIn} disabled={busy || !email || !password} />
+        <BigButton testID="sign-in" label={busy ? t('Signing in…') : t('Sign in')} onPress={signIn} disabled={busy || !email || !password} />
       </Shell>
     );
   }
@@ -210,7 +210,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
         {emailField}
         <Link label={t('Use my recovery code instead')} onPress={() => go('restore')} />
         <View style={{ flex: 1 }} />
-        <BigButton label={busy ? t('Sending…') : t('Email me a code')} onPress={sendCode} disabled={busy || !email} />
+        <BigButton testID="send-code" label={busy ? t('Sending…') : t('Email me a code')} onPress={sendCode} disabled={busy || !email} />
       </Shell>
     );
   }
@@ -221,7 +221,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
         <BackBar onBack={() => go('forgot')} label={t('Forgot password')} />
         <Text style={type.title}>{t('Choose a new password')}</Text>
         <Note />
-        <TextInput style={[styles.input, styles.otp]} placeholder="123456" placeholderTextColor={colors.muted} maxLength={6}
+        <TextInput testID="email-code" style={[styles.input, styles.otp]} placeholder="123456" placeholderTextColor={colors.muted} maxLength={6}
           value={code} onChangeText={(v) => setCode(v.replace(/\D/g, ''))} keyboardType="number-pad"
           textContentType="oneTimeCode" autoComplete="one-time-code" accessibilityLabel={t('6-digit code we sent you')} />
         {passwordField(true)}
@@ -262,9 +262,9 @@ export default function OnboardingScreen({ onDone, resume = null }) {
         {t('Create your account once. After this, Face ID opens your pass.')}
       </Text>
 
-      <TextInput style={styles.input} placeholder={t('Full name')} placeholderTextColor={colors.muted} maxLength={80}
+      <TextInput testID="name" style={styles.input} placeholder={t('Full name')} placeholderTextColor={colors.muted} maxLength={80}
         value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
-      <TextInput style={styles.input} placeholder={t('Email')} placeholderTextColor={colors.muted} maxLength={200}
+      <TextInput testID="email" style={styles.input} placeholder={t('Email')} placeholderTextColor={colors.muted} maxLength={200}
         value={email} onChangeText={setEmail} autoComplete="email" keyboardType="email-address"
         autoCapitalize="none" autoCorrect={false} textContentType="username" />
       {passwordField(true)}
@@ -285,7 +285,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
 
       <Link label={t('Already have an account? Sign in')} onPress={() => go('login')} />
       <View style={{ flex: 1 }} />
-      <BigButton label={busy ? t('Creating…') : t('Create account')} onPress={submit} disabled={busy || !name || !email || !strongEnough} />
+      <BigButton testID="create-account" label={busy ? t('Creating…') : t('Create account')} onPress={submit} disabled={busy || !name || !email || !strongEnough} />
     </Shell>
   );
 }

@@ -26,7 +26,7 @@ export default function LanguageScreen({ onDone, onBack = null }) {
           {LANGUAGES.map((l) => {
             const on = picked === l.code;
             return (
-              <Tap key={l.code} onPress={() => choose(l.code)} accessibilityRole="radio"
+              <Tap key={l.code} testID={`lang-${l.code}`} onPress={() => choose(l.code)} accessibilityRole="radio"
                 accessibilityState={{ selected: on }} accessibilityLabel={l.code === 'en' ? l.name : `${l.name}, ${l.english}`}
                 style={[styles.option, on && styles.optionOn]}>
                 <Text style={[styles.name, on && styles.nameOn]} maxFontSizeMultiplier={1.8}>{l.name}</Text>
@@ -41,7 +41,7 @@ export default function LanguageScreen({ onDone, onBack = null }) {
           </Text>
         ) : null}
       </ScrollView>
-      <BigButton label={t('Continue')} onPress={done} />
+      <BigButton testID="language-continue" label={t('Continue')} onPress={done} />
     </SafeAreaView>
   );
 }

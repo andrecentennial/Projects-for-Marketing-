@@ -1,0 +1,22 @@
+# Picking a language switches the whole screen at once.
+appId: com.andreblake.northroute
+tags: [language, smoke]
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "lang-es"
+    timeout: 90000
+- tapOn:
+    id: "lang-es"
+- assertVisible: "Elige tu idioma"
+- tapOn:
+    id: "lang-zh"
+- assertVisible: "选择你的语言"
+- tapOn:
+    id: "lang-fr"
+- assertVisible: "Choisissez votre langue"
+- tapOn:
+    id: "language-continue"
+- assertVisible: "Créer un compte"

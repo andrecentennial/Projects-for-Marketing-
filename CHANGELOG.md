@@ -2,6 +2,11 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Learned from other repos — 2026-12-23
+
+- **Tap-through tests (Maestro)** for NorthRoute: sign-up, wrong password, forgot password and the language switch, using stable `testID`s that don't change with wording or language. How to run them: `docs/E2E-TESTING.md`.
+- **`docs/USEFUL-REPOS.md`**: the repos and data sources that help each project, what was already applied (OWASP, Maestro, axe-core) and what's next (Greater Sudbury's live GTFS feeds for "next bus", NREL PVWatts to cross-check solar estimates, Weblate for community translations).
+
 ## NorthRoute sign-in checked against OWASP — 2026-12-23
 
 Checked against the OWASP Forgot Password and Password Storage cheat sheets, and fixed what fell short:

@@ -2,9 +2,10 @@ import { Pressable, Text, StyleSheet } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { colors, space } from '../theme';
 
-export default function BigButton({ label, onPress, variant = 'primary', disabled }) {
+export default function BigButton({ label, onPress, variant = 'primary', disabled, testID }) {
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       disabled={disabled}
