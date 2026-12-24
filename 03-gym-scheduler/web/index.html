@@ -23,6 +23,11 @@
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .cov { display: flex; gap: 12px; flex-wrap: wrap; }
     .cov label { display: flex; gap: 8px; align-items: center; background: var(--bg); padding: 6px 10px; border-radius: 10px; }
+    .cov fieldset.area { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+    .cov legend { font-weight: 700; padding: 0 4px; }
+    .cov label { display: inline-flex; align-items: center; gap: 6px; }
+    .cov input[type=time] { width: auto; min-height: 44px; }
+    .cov input { min-height: 44px; }
     .cov input { width: 64px; font: inherit; padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
     .problems li { margin-bottom: 6px; } .ok { color: var(--ok); font-weight: 700; } .bad { color: var(--accent); font-weight: 700; }
     .day h3 { margin: 18px 0 6px; } .role { margin: 10px 0 4px; font-weight: 700; color: var(--muted); font-size: 14px; }
@@ -72,6 +77,7 @@
 
     <section class="panel no-print" id="settings" hidden aria-labelledby="set-h">
       <h2 id="set-h">2. Minimum people on the floor in each area</h2>
+      <p class="muted" style="margin-top:0">Add a busy time (after-work rush, a class) if an area needs more people then. Leave it empty to skip.</p>
       <div class="cov" id="cov"></div>
       <div class="row" style="margin-top:14px"><button type="button" id="run">Plan breaks</button></div>
     </section>

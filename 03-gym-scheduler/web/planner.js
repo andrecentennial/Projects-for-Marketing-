@@ -94,8 +94,23 @@ const scoreLess = (a, b) => (a[0] !== b[0] ? a[0] < b[0] : a[1] !== b[1] ? a[1] 
 
 // options.keep: breaks already taken, kept exactly as they were (for re-planning mid-day).
 // options.notBefore: no new break may start before this minute (it's already past).
+// How many people an area needs between two minutes. minCoverage is one number for every area,
+// or per area either a number or { base, busy: [{ from: '17:00', to: '20:00', need: 2 }] }
+// for busy times of day (after-work rush, classes). A window touching a busy time needs the
+// higher number.
+const clock = (m) => { const d = new Date(m * 60000); return d.getUTCHours() * HOUR + d.getUTCMinutes(); };
+const hhmm = (t) => { const [h, mm] = String(t).split(':').map(Number); return h * HOUR + (mm || 0); };
+export function needAt(minCoverage, role, start, end = start + STEP) {
+  const rule = typeof minCoverage === 'object' ? minCoverage[role] ?? 1 : minCoverage;
+  if (typeof rule === 'number') return rule;
+  let n = rule.base ?? 1;
+  const a = clock(start), b = a + (end - start);
+  for (const busy of rule.busy || []) if (a < hhmm(busy.to) && hhmm(busy.from) < b) n = Math.max(n, busy.need);
+  return n;
+}
+
 export function planBreaks(shifts, minCoverage = 1, rules = DEFAULT_RULES, { keep = [], notBefore = -Infinity } = {}) {
-  const need = (role) => (typeof minCoverage === 'object' ? minCoverage[role] ?? 1 : minCoverage);
+  const need = (role, start, end) => needAt(minCoverage, role, start, end);
   const breaks = [...keep];
   // Index by area and by person so each slot only looks at what can affect it.
   // Shifts never cross midnight, so area + day is a safe bucket.
@@ -127,14 +142,14 @@ export function planBreaks(shifts, minCoverage = 1, rules = DEFAULT_RULES, { kee
         const roleBreaks = breaksByRole.get(bucket(shift.role, slot)) || [];
         const coverage = onFloor(shift.role, slot, slot + rule.minutes, shiftsByRole.get(bucket(shift.role, slot)) || [], [...roleBreaks, cand]);
         const clashes = roleBreaks.filter((b) => overlaps(b, slot, slot + rule.minutes)).length;
-        const score = [coverage < need(shift.role) ? 1 : 0, clashes, slot];
+        const score = [coverage < need(shift.role, slot, slot + rule.minutes) ? 1 : 0, clashes, slot];
         if (bestScore === null || scoreLess(score, bestScore)) { best = cand; bestScore = score; }
       }
       if (!best) { problems.push(`${shift.name} ${fmtDay(shift.start)}: no room for a ${rule.kind} break`); continue; }
       breaks.push(best);
       index(best);
       if (bestScore[0]) {
-        problems.push(`${fmtDay(shift.start)} ${fmtTime(best.start)}: ${shift.role} drops below ${need(shift.role)} on floor during ${shift.name}'s ${rule.kind} break — add coverage`);
+        problems.push(`${fmtDay(shift.start)} ${fmtTime(best.start)}: ${shift.role} drops below ${need(shift.role, best.start, best.start + rule.minutes)} on floor during ${shift.name}'s ${rule.kind} break — add coverage`);
       }
     }
   }
@@ -179,6 +194,66 @@ export function esaCheck(shifts, breaks) {
         out.push(`${s.name} ${fmtDay(s.start)}: works ${Math.floor(stretch / 60)}h ${pad(stretch % 60)}m in a row (${fmtTime(from)}–${fmtTime(m.start)}) without a 30-minute eating period. Ontario's ESA allows 5 hours at most: add a meal break.`);
       }
       from = m.start + m.minutes;
+    }
+  }
+  return out;
+}
+
+// Short-staffed before any break: times when fewer people are scheduled in an area than it
+// needs. Breaks can't fix this; only another shift can. Only checks hours someone in that area
+// works that day, so a closed area isn't reported.
+export function coverageGaps(shifts, minCoverage = 1) {
+  const out = [];
+  const groups = new Map();
+  for (const s of shifts) { const k = `${s.role}|${dayKey(s.start)}`; (groups.get(k) || groups.set(k, []).get(k)).push(s); }
+  for (const [k, ss] of [...groups].sort(([a], [b]) => cmp(a, b))) {
+    const role = k.split('|')[0];
+    const from = Math.min(...ss.map((s) => s.start)), to = Math.max(...ss.map((s) => s.end));
+    let gap = null;
+    const flush = (t) => { if (gap) { out.push(`${fmtDay(gap.start)} ${fmtTime(gap.start)}–${fmtTime(t)}: ${role} has ${gap.have} scheduled but needs ${gap.need} — add a shift`); gap = null; } };
+    for (let t = from; t < to; t += STEP) {
+      const have = new Set(ss.filter((s) => covers(s, t)).map((s) => s.employeeId)).size;
+      const n = needAt(minCoverage, role, t, t + STEP);
+      if (have < n) { if (gap && (gap.have !== have || gap.need !== n)) flush(t); gap ||= { start: t, have, need: n }; } else flush(t);
+    }
+    flush(to);
+  }
+  return out;
+}
+
+// Ontario ESA hours of work (ontario.ca, "Your guide to the Employment Standards Act"):
+// overtime after 44 hours in a work week (paid 1½×); more than 48 hours a week, or more than
+// 8 hours in a day (unless that's their regular workday), needs the employee's written
+// agreement; and at least 8 hours off between shifts unless the two shifts total 13 hours or
+// less. Weeks run Sunday to Saturday here; set yours if the workplace uses another.
+export function hoursCheck(shifts, { weekStartsOn = 0 } = {}) {
+  const out = [];
+  const byPerson = new Map();
+  for (const s of shifts) (byPerson.get(s.employeeId) || byPerson.set(s.employeeId, []).get(s.employeeId)).push(s);
+  const weekOf = (m) => { const d = new Date(m * 60000); const back = (d.getUTCDay() - weekStartsOn + 7) % 7; return dayKey(m - back * 24 * HOUR); };
+  const hm = (mins) => `${Math.floor(mins / 60)}h${mins % 60 ? ` ${pad(mins % 60)}m` : ''}`;
+  for (const ss of [...byPerson.values()].sort((a, b) => cmp(a[0].name, b[0].name))) {
+    const sorted = [...ss].sort((a, b) => a.start - b.start);
+    const weeks = new Map(), days = new Map();
+    for (const s of sorted) {
+      weeks.set(weekOf(s.start), (weeks.get(weekOf(s.start)) || 0) + (s.end - s.start));
+      days.set(dayKey(s.start), (days.get(dayKey(s.start)) || 0) + (s.end - s.start));
+    }
+    const name = sorted[0].name;
+    for (const [wk, mins] of weeks) {
+      if (mins > 48 * HOUR) out.push(`${name}, week of ${fmtDay(toMinutes(wk, '00:00'))}: ${hm(mins)} scheduled. Over 48 hours a week needs their written agreement (Ontario ESA), and every hour past 44 is overtime at 1½×.`);
+      else if (mins > 44 * HOUR) out.push(`${name}, week of ${fmtDay(toMinutes(wk, '00:00'))}: ${hm(mins)} scheduled, so ${hm(mins - 44 * HOUR)} is overtime at 1½× pay (Ontario ESA: after 44 hours a week).`);
+    }
+    for (const [day, mins] of days) {
+      if (mins > 8 * HOUR) out.push(`${name} ${fmtDay(toMinutes(day, '00:00'))}: ${hm(mins)} in one day. Over 8 hours needs their written agreement unless that's their regular workday (Ontario ESA).`);
+    }
+    for (let i = 1; i < sorted.length; i++) {
+      const a = sorted[i - 1], b = sorted[i];
+      const off = b.start - a.end;
+      const worked = (a.end - a.start) + (b.end - b.start);
+      if (off >= 0 && off < 8 * HOUR && worked > 13 * HOUR) {
+        out.push(`${name}: only ${hm(off)} off between ${fmtDay(a.start)} ${fmtTime(a.end)} and ${fmtDay(b.start)} ${fmtTime(b.start)}. Ontario's ESA needs 8 hours between shifts (unless both total 13 hours or less, or they agree in writing).`);
+      }
     }
   }
   return out;

@@ -1,4 +1,4 @@
-import { loadCsv, planBreaks, esaCheck, breaksCsv, fmtDay, fmtTime, dayKey } from './planner.js';
+import { loadCsv, planBreaks, esaCheck, coverageGaps, hoursCheck, breaksCsv, fmtDay, fmtTime, dayKey } from './planner.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, { ariaLabel, ...props } = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); if (ariaLabel) n.setAttribute('aria-label', ariaLabel); n.append(...kids.filter((k) => k != null)); return n; };
@@ -16,15 +16,28 @@ function useText(text) {
     return;
   }
   const roles = [...new Set(shifts.map((s) => s.role))].sort();
-  $('cov').replaceChildren(...roles.map((r) => el('label', {}, r, el('input', { type: 'number', min: 0, max: 20, value: 1, name: r, inputMode: 'numeric' }))));
+  // Per area: the usual minimum, plus an optional busy time (after-work rush, a class) that
+  // needs more people. Leave the busy time empty to skip it.
+  $('cov').replaceChildren(...roles.map((r) => el('fieldset', { className: 'area' },
+    el('legend', { textContent: r }),
+    el('label', {}, 'Usually', el('input', { type: 'number', min: 0, max: 20, value: 1, name: 'base', inputMode: 'numeric' })),
+    el('label', {}, 'Busy from', el('input', { type: 'time', name: 'from', step: 900 })),
+    el('label', {}, 'to', el('input', { type: 'time', name: 'to', step: 900 })),
+    el('label', {}, 'needs', el('input', { type: 'number', min: 0, max: 20, value: 2, name: 'need', inputMode: 'numeric' })))));
+  for (const [i, f] of [...$('cov').children].entries()) f.dataset.role = roles[i];
   $('settings').hidden = false;
   run();
 }
 
 function run() {
-  const need = Object.fromEntries([...$('cov').querySelectorAll('input')].map((i) => [i.name, Math.max(0, +i.value || 0)]));
+  const need = Object.fromEntries([...$('cov').querySelectorAll('fieldset')].map((f) => {
+    const v = (n) => f.querySelector(`[name=${n}]`).value;
+    const base = Math.max(0, +v('base') || 0);
+    const busy = v('from') && v('to') && v('from') < v('to') ? [{ from: v('from'), to: v('to'), need: Math.max(0, +v('need') || 0) }] : [];
+    return [f.dataset.role, { base, busy }];
+  }));
   plan = planBreaks(shifts, need);
-  plan.problems = [...plan.problems, ...esaCheck(shifts, plan.breaks)];
+  plan.problems = [...coverageGaps(shifts, need), ...plan.problems, ...esaCheck(shifts, plan.breaks), ...hoursCheck(shifts)];
   render();
 }
 
