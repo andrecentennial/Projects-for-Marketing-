@@ -4,8 +4,12 @@ Notable changes to the projects in this repository. Newest first. Dates are YYYY
 
 ## NorthRoute: fares and source link match the City — 2026-12-24
 
+- NorthRoute: "Which pass saves you money?" on the buy screen. Set days a week and rides a day; it picks the cheapest of single fares, ride cards, day passes, the 31-day pass or a mix, in all six languages.
+- Drecoszns: "Is my installer's quote fair?" on the website (price per watt, panel and inverter sizes, promised output, paperwork), linked from the app.
+- Quotie: practice sets (4 topics, 3 levels, scored, with a day streak kept on the device). Progress saves are skipped when the server has no database.
+- Gym scheduler: busy-hour staffing per area with a list of coverage gaps, and an Ontario hours check (overtime, written agreements, rest between shifts).
 - The City of Greater Sudbury moved its fares page to `/live/transit/fares-and-passes/`, so the monthly link check marked the old address dead. Updated in the app's content and website.
-- Starting example prices now match the City's adult fares on that page (single ride $4.00, day pass $11.50, 6-ride card $20.00, 31-day pass $100.50; they were $3.50, $10, $18 and $88). In the live demo database, the day pass, 6-ride card and 31-day pass were updated; the single ride is still $3.50 there until it's changed in the admin panel.
+- Starting example prices now match the City's adult fares on that page (single ride $4.00, day pass $11.50, 6-ride card $20.00, 31-day pass $100.50; they were $3.50, $10, $18 and $88). All four prices were also updated in the live demo database.
 
 ## NorthRoute: no errors while the server wakes — 2026-12-24
 

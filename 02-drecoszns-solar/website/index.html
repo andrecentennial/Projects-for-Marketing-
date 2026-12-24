@@ -413,8 +413,9 @@ import { parseJpsBill, checkJpsBill, solarWhatIf, monthlyKwh, fmt } from '../src
 <style>
 #quote{padding:10px 0 70px}
 #quote h2{font-size:clamp(32px,4.5vw,48px);font-weight:800;margin-bottom:10px}
-#quote form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px}
-#quote .optional{grid-column:1/-1;color:var(--muted);font-size:15px;margin:4px 0 -4px}
+#quote form{display:grid;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px}
+#quote fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+#quote legend{font-weight:800;margin-bottom:8px;padding:0}
 #quote .actions{grid-column:1/-1}
 #quote .q-btn{background:var(--green-text);color:light-dark(#fff,#0d1a12);border:0;font:inherit;font-weight:800;border-radius:999px;padding:12px 22px;min-height:48px;cursor:pointer;white-space:nowrap}
 #qerr{min-height:1.5em;font-weight:600;color:light-dark(#b00020,#ff8a80);margin:10px 0 0}
@@ -435,15 +436,18 @@ import { parseJpsBill, checkJpsBill, solarWhatIf, monthlyKwh, fmt } from '../src
   <h2 id="quote-h">Is my installer's quote fair?</h2>
   <p class="lead">Type in the numbers from a solar quote. We check the price, the panel count, the inverter and the promised output against the same figures as the calculator above, and tell you what to ask.</p>
   <form id="qform" novalidate>
-    <label>City <select id="q-region"></select></label>
-    <label>System size (kW) <input id="q-kw" inputmode="decimal" placeholder="e.g. 5.2" required></label>
-    <label>Total price <input id="q-price" inputmode="decimal" placeholder="e.g. 1,560,000" required></label>
-    <p class="optional">Optional, if the quote shows them:</p>
-    <label>Number of panels <input id="q-panels" inputmode="numeric"></label>
-    <label>Watts per panel <input id="q-watts" inputmode="numeric" placeholder="e.g. 430"></label>
-    <label>Inverter size (kW) <input id="q-inv" inputmode="decimal"></label>
-    <label>Battery included (kWh) <input id="q-bat" inputmode="decimal" placeholder="0 if none"></label>
-    <label>Promised output (kWh a month) <input id="q-out" inputmode="decimal"></label>
+    <fieldset><legend>The basics</legend>
+      <label>City <select id="q-region"></select></label>
+      <label>System size (kW) <input id="q-kw" inputmode="decimal" placeholder="e.g. 5.2" required></label>
+      <label>Total price <input id="q-price" inputmode="decimal" placeholder="e.g. 1,560,000" required></label>
+    </fieldset>
+    <fieldset><legend>If the quote shows them</legend>
+      <label>Number of panels <input id="q-panels" inputmode="numeric"></label>
+      <label>Watts per panel <input id="q-watts" inputmode="numeric" placeholder="e.g. 430"></label>
+      <label>Inverter size (kW) <input id="q-inv" inputmode="decimal"></label>
+      <label>Battery included (kWh) <input id="q-bat" inputmode="decimal" placeholder="0 if none"></label>
+      <label>Promised output (kWh a month) <input id="q-out" inputmode="decimal"></label>
+    </fieldset>
     <div class="actions"><button class="q-btn" type="submit">Check this quote</button></div>
   </form>
   <p id="qerr" role="alert"></p>
