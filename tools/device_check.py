@@ -135,6 +135,16 @@ async def use_pages(page, base: str) -> list[str]:
         await page.locator("#tray-button").tap()
         await text("#totals", "$29.38")
 
+    async def logo():  # the F in 87Fix turns into a 6 on the way down, and back again on the way up
+        letter = "document.querySelector('.morph .f').getAttribute('d')"
+        await page.wait_for_timeout(300)
+        start = await page.evaluate(letter)
+        await page.evaluate("scrollTo({ top: 900, behavior: 'instant' })")
+        await page.locator(".morph.small").wait_for(timeout=9000)
+        assert await page.evaluate(letter) != start, "the F didn't become a 6"
+        await page.locator(".morph").tap()
+        await page.wait_for_function(f"scrollY === 0 && {letter} === '{start}'", timeout=9000)
+
     async def shop():
         await page.locator(".card").first.tap()
         await page.locator(".buy").tap()
@@ -176,7 +186,7 @@ async def use_pages(page, base: str) -> list[str]:
         await page.locator('[data-q="2 + 3 × 4"]').tap()
         await text("#chat", "2 + 3")
 
-    for name, path, steps in [("chess", "09-web-projects/chess/", chess), ("restaurant order", "09-web-projects/jamaican-restaurant/", order), ("shop", "09-web-projects/kite-shop/", shop),
+    for name, path, steps in [("chess", "09-web-projects/chess/", chess), ("restaurant order", "09-web-projects/jamaican-restaurant/", order), ("87Fix logo", "09-web-projects/jamaican-restaurant/", logo), ("shop", "09-web-projects/kite-shop/", shop),
                               ("parking", "09-web-projects/parallel-parking/", park), ("solar system", "09-web-projects/solar-system/", solar), ("music", "09-web-projects/music-player/", music),
                               ("gallery", "09-web-projects/photo-gallery/", gallery), ("photo feed", "09-web-projects/photo-feed/", post), ("forensics", "10-ai-tools/failure-forensics/", forensics),
                               ("self-healing docs", "10-ai-tools/self-healing-docs/", heal), ("Quotie", "06-math-tutor-chatbot/public/", tutor)]:

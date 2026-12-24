@@ -10,6 +10,7 @@ Notable changes to the projects in this repository. Newest first. Dates are YYYY
 ## The Jamaican restaurant is now 87Fix — 2026-12-24
 
 - New name and logo. 876 is Jamaica's area code, and to fix a plate is to serve one. The F is drawn so its curve closes into a 6.
+- As you scroll, the logo shrinks into a bar at the top and the F morphs into a 6, so 87Fix becomes 876. Scrolling back up reverses it. People who ask for reduced motion see the still logo.
 
 ## Runs on any device — 2026-12-24
 

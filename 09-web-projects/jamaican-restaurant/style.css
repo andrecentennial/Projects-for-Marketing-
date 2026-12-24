@@ -14,6 +14,16 @@ h1 { font-size: clamp(48px, 18.5vw, 178px); line-height: .88; letter-spacing: -.
 @media (min-width: 900px) { .logo { font-size: clamp(120px, 16vw, 214px); } .hero { padding-top: 56px; } }
 .six { flex: none; width: auto; display: inline-block; vertical-align: baseline; max-width: none; height: .8em; margin: 0 .035em 0 .05em; overflow: visible; filter: drop-shadow(.035em .035em 0 #fff) drop-shadow(.035em .035em 0 var(--burnt)); }
 .six .f { fill: var(--sorrel); } .six .bowl { fill: var(--leaf); }
+/* logo.js lays this copy over the heading. As you scroll it shrinks into the corner and 87Fix becomes 876. */
+.morph { position: fixed; z-index: 3; top: 0; left: 0; display: block; font-family: "Bowlby One", Impact, sans-serif; white-space: nowrap; line-height: .95; letter-spacing: -.03em; color: var(--sorrel); text-decoration: none; text-shadow: .035em .035em 0 #fff, .07em .07em 0 var(--burnt); transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.morph.small { pointer-events: auto; }
+.morph.small:focus-visible { outline-offset: 6px; }
+.morph .ix { display: inline-block; transform-origin: 0 100%; }
+.morph .bowl { fill: none; stroke: var(--leaf); stroke-width: 29; }
+.topbar { position: fixed; z-index: 2; inset: 0 0 auto; height: 60px; background: var(--bonnet); border-bottom: 3px solid var(--burnt); opacity: 0; pointer-events: none; }
+@media (min-width: 700px) and (min-height: 500px) { .topbar { height: 84px; } }
+.has-morph .logo { opacity: 0; }
+@media print { .morph, .topbar { display: none; } .has-morph .logo { opacity: 1; } }
 .hero p { max-width: 36ch; font-size: 20px; }
 .hero .tag { font-size: 25px; font-weight: 700; line-height: 1.25; max-width: 24ch; margin-bottom: 14px; }
 #open-now { font-weight: 700; margin: 12px 0 20px; }
