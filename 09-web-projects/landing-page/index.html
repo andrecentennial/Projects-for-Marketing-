@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parcel Porch: pick up from a shop you already pass</title>
+  <meta name="description" content="Landing page for a concept service that lets corner shops hold your deliveries.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="home" href="../">All web projects</a>
+    <a class="cta small" href="#join">Join the list</a>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Your parcel waits at the corner shop.</h1>
+        <p>Parcel Porch sends deliveries to a shop near you. Walk in when it suits you, show a code, walk out.</p>
+        <a class="cta" href="#join">Join the list</a>
+      </div>
+      <div class="demo">
+        <button id="box" aria-describedby="box-help">
+          <svg viewBox="0 0 400 330" role="img" aria-label="A taped cardboard box">
+            <g id="note"><rect x="110" y="96" width="180" height="120" rx="6" fill="#fff"/><text x="200" y="142" text-anchor="middle" font-size="18" fill="#2b1a0c">Pickup code</text><text id="code" x="200" y="188" text-anchor="middle" font-size="42" font-weight="800" fill="#1b4dd6">4 8 1 7</text></g>
+            <path d="M50 130h300v180H50z" fill="#c08a52"/><path d="M50 130h300v26H50z" fill="#a8733d"/>
+            <path id="flap-l" d="M50 130h150v-44H72z" fill="#d6a46c"/><path id="flap-r" d="M350 130H200v-44h128z" fill="#cd9a61"/>
+            <path d="M180 156h40v154h-40z" fill="#e9cfa8"/>
+            <rect x="70" y="236" width="92" height="54" fill="#fff"/><path d="M80 246v34M87 246v34M97 246v34M102 246v34M112 246v34M122 246v34M126 246v34M137 246v34M147 246v34M152 246v34" stroke="#2b1a0c" stroke-width="4"/>
+          </svg>
+        </button>
+        <p id="box-help" role="status">Tap the box to see how pickup works.</p>
+      </div>
+    </section>
+
+    <section class="how">
+      <h2>Three steps, no waiting in</h2>
+      <ol>
+        <li><h3>Pick your shop</h3><p>Choose one on your way home. It gives you an address to use at checkout.</p></li>
+        <li><h3>Get a code</h3><p>When the parcel lands, we text you a four-digit code and the shop’s hours.</p></li>
+        <li><h3>Collect it</h3><p>Show the code at the counter. The shop holds it for seven days.</p></li>
+      </ol>
+    </section>
+
+    <section class="who">
+      <div class="tabs" role="tablist" aria-label="Who it’s for">
+        <button role="tab" id="tab-you" aria-controls="for-you" aria-selected="true">For you</button>
+        <button role="tab" id="tab-shop" aria-controls="for-shop" aria-selected="false" tabindex="-1">For shops</button>
+      </div>
+      <div role="tabpanel" id="for-you" aria-labelledby="tab-you" tabindex="0">
+        <h2>Stop planning your day around a van.</h2>
+        <p>No missed-delivery slips. No box sitting on the step while you’re at work or in class. Living in a building with no lobby stops being a problem.</p>
+      </div>
+      <div role="tabpanel" id="for-shop" aria-labelledby="tab-shop" tabindex="0" hidden>
+        <h2>Bring people through your door.</h2>
+        <p>Each pickup is someone standing at your counter. You choose how many parcels you hold and which days you take them, using the phone you already have.</p>
+      </div>
+    </section>
+
+    <section class="faq">
+      <h2>Questions</h2>
+      <details><summary>Can someone else collect for me?</summary><p>Yes. Forward them the code. Whoever has it can collect the parcel, so share it with care.</p></details>
+      <details><summary>What if I can’t get there in seven days?</summary><p>You could add three more days from the text message. After that the parcel goes back to the sender.</p></details>
+      <details><summary>Is there a size limit?</summary><p>The plan is anything one person can carry, up to 15 kg. Furniture still needs a truck.</p></details>
+    </section>
+
+    <section id="join">
+      <h2>Tell us where you’d use it</h2>
+      <form novalidate>
+        <label>Email<input name="email" type="email" autocomplete="email"></label>
+        <label>Postal code<input name="postal" autocomplete="postal-code" autocapitalize="characters" placeholder="M1G 3T8"></label>
+        <button class="cta">Join the list</button>
+        <p id="joined" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <footer>Parcel Porch is a concept for a web project, not a running service. The form checks what you type but doesn’t send it.</footer>
+</body>
+</html>

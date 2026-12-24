@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tag, Style, Script: a web basics quiz</title>
+  <meta name="description" content="A ten-question HTML, CSS and JavaScript quiz with a timer, explanations and a best score.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <a class="home" href="../">All web projects</a>
+
+    <section id="start">
+      <h1><span>Tag,</span> <span>Style,</span> <span>Script</span></h1>
+      <p>Ten questions on HTML, CSS and JavaScript. You get 20 seconds for each one.</p>
+      <p id="best"></p>
+      <button id="begin" class="big">Start the quiz</button>
+    </section>
+
+    <section id="play" hidden>
+      <div class="bar"><span id="where"></span><span id="score"></span></div>
+      <div class="clock" aria-hidden="true"><i id="time"></i></div>
+      <h2 id="question" tabindex="-1"></h2>
+      <div id="answers"></div>
+      <div id="feedback" role="status"></div>
+      <button id="next" class="big" hidden>Next question</button>
+    </section>
+
+    <section id="end" hidden>
+      <h2 id="result" tabindex="-1"></h2>
+      <p id="remark"></p>
+      <button id="again" class="big">Play again</button>
+      <h3>Your answers</h3>
+      <ol id="review"></ol>
+    </section>
+  </main>
+</body>
+</html>

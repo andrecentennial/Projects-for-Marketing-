@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Horizon: a photo wall</title>
+  <meta name="description" content="A photo gallery with filters, favourites, a full-screen viewer and your own uploads.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../shared/scenes.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="home" href="../">All web projects</a>
+    <h1>Horizon</h1>
+    <div class="tools">
+      <div class="filters" role="group" aria-label="Show">
+        <button data-filter="all" aria-pressed="true">All</button>
+        <button data-filter="sea" aria-pressed="false">Sea</button>
+        <button data-filter="hills" aria-pressed="false">Hills</button>
+        <button data-filter="city" aria-pressed="false">City</button>
+        <button data-filter="mine" aria-pressed="false">Mine</button>
+        <button data-filter="saved" aria-pressed="false">Saved</button>
+      </div>
+      <label class="add">Add your photos<input id="upload" type="file" accept="image/*" multiple></label>
+    </div>
+    <p id="status" role="status"></p>
+  </header>
+  <main id="wall"></main>
+
+  <dialog id="viewer" aria-label="Photo viewer">
+    <img id="big" alt="">
+    <div class="caption">
+      <p id="title"></p>
+      <button id="prev">Previous</button>
+      <button id="next">Next</button>
+      <button id="save"></button>
+      <button id="close">Close</button>
+    </div>
+  </dialog>
+</body>
+</html>

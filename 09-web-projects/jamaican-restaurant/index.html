@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pimento Yard: Jamaican kitchen</title>
+  <meta name="description" content="Pimento Yard, a sample Jamaican restaurant site with a menu, order tray and table booking.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Hind:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../">All web projects</a>
+    <nav aria-label="Main"><a href="#menu">Menu</a><a href="#story">The fire</a><a href="#book">Book</a></nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="words">
+        <h1>Pimento Yard</h1>
+        <p>Jerk smoked over pimento wood, oxtail cooked down till it falls, and a pot of rice and peas that never runs out.</p>
+        <p id="open-now"></p>
+        <div class="buttons"><a class="btn red" href="#menu">Order for pickup</a><a class="btn" href="#book">Book a table</a></div>
+      </div>
+      <svg class="plate" viewBox="0 0 520 520" role="img" aria-label="An enamel plate of jerk chicken, rice and peas, fried plantain and slaw">
+        <circle cx="260" cy="268" r="246" fill="#d99a00"/>
+        <circle cx="260" cy="256" r="246" fill="#fff"/><circle cx="260" cy="256" r="240" fill="none" stroke="#1746a2" stroke-width="11"/>
+        <circle cx="260" cy="256" r="186" fill="#eef1f4"/>
+        <g id="rice"></g>
+        <g id="slaw"></g>
+        <g id="chicken">
+          <path d="M262 236c40-58 128-62 156-14 22 40-6 96-62 112-44 12-92 2-108-30-10-22-2-46 14-68z" fill="#5a2411"/>
+          <path d="M276 240c34-42 104-46 126-12 14 28-10 66-54 78-36 10-72 2-84-18-8-16 0-32 12-48z" fill="#8a3b18"/>
+          <path d="M292 292l92-74M318 306l84-66M284 262l64-50" stroke="#2f1008" stroke-width="9" stroke-linecap="round"/>
+          <path d="M250 312l-40 34" stroke="#f5e6cf" stroke-width="18" stroke-linecap="round"/><circle cx="203" cy="343" r="13" fill="#f5e6cf"/><circle cx="214" cy="356" r="12" fill="#f5e6cf"/>
+        </g>
+        <g fill="#f2a516" stroke="#a75a08" stroke-width="5">
+          <ellipse cx="262" cy="392" rx="44" ry="20" transform="rotate(-14 262 392)"/><ellipse cx="318" cy="382" rx="44" ry="20" transform="rotate(-24 318 382)"/><ellipse cx="368" cy="354" rx="40" ry="19" transform="rotate(-38 368 354)"/>
+        </g>
+        <g><path d="M392 150c26-16 54 2 50 30-4 26-40 42-60 22-16-16-8-42 10-52z" fill="#d5201c"/><path d="M402 154c-2-16 6-26 18-30" stroke="#157347" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M398 170c6-8 14-10 22-8" stroke="#ff8d7d" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+      </svg>
+    </section>
+
+    <section id="menu">
+      <h2>Menu</h2>
+      <div class="filters" role="group" aria-label="Show">
+        <button data-show="all" aria-pressed="true">Everything</button>
+        <button data-show="mains" aria-pressed="false">Mains</button>
+        <button data-show="sides" aria-pressed="false">Sides</button>
+        <button data-show="sweet" aria-pressed="false">Drinks &amp; sweets</button>
+        <button data-show="plant" aria-pressed="false">No meat or fish</button>
+      </div>
+      <div id="dishes"></div>
+      <p class="small">Got an allergy? Ask us before you order. Everything shares one kitchen.</p>
+    </section>
+
+    <section id="story">
+      <div>
+        <h2>It starts with the wood</h2>
+        <p>Allspice grows on the pimento tree, and jerk cooks have long used its wood and leaves for the fire as well as its berries for the rub. The smoke does half the seasoning.</p>
+        <p>We marinate overnight in Scotch bonnet, scallion, thyme, ginger and pimento, then cook it low and covered.</p>
+      </div>
+      <ol>
+        <li><b>Night before</b> The meat goes into the marinade.</li>
+        <li><b>7 am</b> Fire lit. Peas on to boil for the rice.</li>
+        <li><b>9 am</b> Chicken on, lid down.</li>
+        <li><b>11 am</b> Doors open.</li>
+      </ol>
+    </section>
+
+    <section id="book">
+      <div>
+        <h2>Book a table</h2>
+        <h3>Hours</h3>
+        <table id="hours"><caption class="sr">Opening hours</caption><tbody></tbody></table>
+      </div>
+      <form id="booking" novalidate>
+        <label>Name<input name="name" autocomplete="name"></label>
+        <label>Phone<input name="phone" type="tel" autocomplete="tel"></label>
+        <div class="pair">
+          <label>Date<input name="date" type="date"></label>
+          <label>Time<select name="time"></select></label>
+        </div>
+        <label>People<select name="people"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+        <button class="btn red">Book table</button>
+        <p id="booked" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer><p>Pimento Yard is a made-up restaurant for a web design project. Orders and bookings aren’t sent anywhere.</p></footer>
+
+  <button id="tray-button" hidden></button>
+  <dialog id="tray" aria-labelledby="tray-title">
+    <h2 id="tray-title" tabindex="-1">Your order</h2>
+    <ul id="tray-items"></ul>
+    <dl id="totals"></dl>
+    <p id="tray-note" role="status"></p>
+    <div class="buttons"><button class="btn red" id="place">Place pickup order</button><button class="btn" id="tray-close">Keep looking</button></div>
+  </dialog>
+</body>
+</html>

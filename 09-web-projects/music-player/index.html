@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riddim Room: a music player</title>
+  <meta name="description" content="A music player whose songs are made live in your browser, with a queue, likes, search and shuffle.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="songs.js" defer></script>
+  <script src="synth.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <section class="now" aria-label="Now playing">
+      <a class="home" href="../">All web projects</a>
+      <canvas id="disc" width="640" height="640" aria-hidden="true"></canvas>
+      <h1 id="title"></h1>
+      <p id="style"></p>
+      <label class="sr" for="seek">Position in the song</label>
+      <input id="seek" type="range" min="0" max="1000" value="0">
+      <div class="times"><span id="at">0:00</span><span id="length"></span></div>
+      <div class="buttons">
+        <button id="prev">Back</button><button id="play">Play</button><button id="next">Next</button>
+      </div>
+      <div class="more">
+        <button id="shuffle" aria-pressed="false">Shuffle</button><button id="repeat" aria-pressed="false">Repeat song</button>
+        <label>Volume<input id="volume" type="range" min="0" max="100" value="70"></label>
+      </div>
+    </section>
+    <section class="library">
+      <h2>Riddim Room</h2>
+      <p>Your browser plays every note live. There are no audio files.</p>
+      <label class="sr" for="search">Search songs</label>
+      <input id="search" type="search" placeholder="Search songs or styles">
+      <div class="tabs" role="group" aria-label="Show"><button data-tab="all" aria-pressed="true">All songs</button><button data-tab="liked" aria-pressed="false">Liked</button><button data-tab="queue" aria-pressed="false">Up next</button></div>
+      <p id="empty" role="status"></p>
+      <ol id="list"></ol>
+    </section>
+  </main>
+</body>
+</html>

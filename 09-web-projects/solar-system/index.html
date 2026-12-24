@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solar system</title>
+  <meta name="description" content="An interactive solar system with real orbit times. Pick a planet, change the speed, zoom and tilt.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <canvas id="space" role="img" aria-label="Animated map of the Sun and eight planets. Use the planet buttons below to choose one."></canvas>
+  <header>
+    <a class="home" href="../">All web projects</a>
+    <h1>Solar system</h1>
+    <p id="date"></p>
+  </header>
+  <main>
+    <section id="facts" aria-live="polite">
+      <h2 id="name"></h2>
+      <p id="about"></p>
+      <dl id="numbers"></dl>
+    </section>
+    <div class="planets" role="group" aria-label="Planets"></div>
+    <div class="controls">
+      <button id="play"></button>
+      <label>Speed<input id="speed" type="range" min="0" max="100" value="45"></label>
+      <label>Zoom<input id="zoom" type="range" min="0" max="100" value="0"></label>
+      <label>Tilt<input id="tilt" type="range" min="12" max="90" value="38"></label>
+    </div>
+    <p class="note">Orbit times are real and positions are approximate. Sizes and distances are squeezed so everything fits.</p>
+  </main>
+</body>
+</html>

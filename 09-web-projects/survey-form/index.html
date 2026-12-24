@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commute survey</title>
+  <meta name="description" content="A short survey about getting to campus, with validation, autosave and a summary.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <a class="home" href="../">All web projects</a>
+    <h1>How do you get to campus?</h1>
+    <p class="lead">Three short steps. Your answers save on this device as you go.</p>
+
+    <ol class="route" aria-label="Progress">
+      <li>You</li><li>Your trip</li><li>Your ideas</li>
+    </ol>
+
+    <form id="survey" novalidate>
+      <section class="step">
+        <h2 tabindex="-1">About you</h2>
+        <div class="field">
+          <label for="name">First name</label>
+          <input id="name" name="name" autocomplete="given-name" required>
+          <p class="error" id="name-error"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+          <p class="error" id="email-error"></p>
+        </div>
+        <div class="field">
+          <label for="age">Age <span>(optional)</span></label>
+          <input id="age" name="age" type="number" inputmode="numeric" min="13" max="110">
+          <p class="error" id="age-error"></p>
+        </div>
+      </section>
+
+      <section class="step" hidden>
+        <h2 tabindex="-1">Your trip</h2>
+        <fieldset class="field" data-required-choice="mode">
+          <legend>How do you usually travel?</legend>
+          <div class="choices">
+            <label><input type="radio" name="mode" value="Bus or train"> Bus or train</label>
+            <label><input type="radio" name="mode" value="Car"> Car</label>
+            <label><input type="radio" name="mode" value="Bike"> Bike</label>
+            <label><input type="radio" name="mode" value="Walk"> Walk</label>
+          </div>
+          <p class="error" id="mode-error"></p>
+        </fieldset>
+        <div class="field">
+          <label for="minutes">One-way trip: <output id="minutes-out" for="minutes">30 minutes</output></label>
+          <input id="minutes" name="minutes" type="range" min="5" max="120" step="5" value="30">
+        </div>
+        <div class="field">
+          <label for="days">Days on campus each week</label>
+          <select id="days" name="days" required>
+            <option value="">Choose a number</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5 or more</option>
+          </select>
+          <p class="error" id="days-error"></p>
+        </div>
+      </section>
+
+      <section class="step" hidden>
+        <h2 tabindex="-1">Your ideas</h2>
+        <fieldset class="field">
+          <legend>What would make the trip better? Pick any.</legend>
+          <div class="choices">
+            <label><input type="checkbox" name="better" value="More frequent buses"> More frequent buses</label>
+            <label><input type="checkbox" name="better" value="Cheaper parking"> Cheaper parking</label>
+            <label><input type="checkbox" name="better" value="Safer bike lanes"> Safer bike lanes</label>
+            <label><input type="checkbox" name="better" value="More online classes"> More online classes</label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="comments">Anything else? <span id="count">0 of 300</span></label>
+          <textarea id="comments" name="comments" rows="4" maxlength="300"></textarea>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" id="back" hidden>Back</button>
+        <button type="submit" id="next" class="main">Next</button>
+      </div>
+    </form>
+
+    <section id="done" hidden>
+      <h2 tabindex="-1">Your answers</h2>
+      <p>This is a demo, so nothing was sent anywhere.</p>
+      <dl id="summary"></dl>
+      <div class="actions">
+        <button type="button" id="edit">Edit answers</button>
+        <button type="button" id="restart">Clear and start over</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -2,6 +2,12 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Web projects: fifteen small sites and games — 2026-12-23
+
+- **New folder `09-web-projects/`** in plain HTML, CSS and JavaScript, with an index page: survey form, quiz, photo gallery, countdown, login form, Jamaican restaurant, portfolio, online shop, landing page, solar system, chess, parallel parking, dashboard, photo feed and music player.
+- Chess rules are tested against published move counts, and a search proves every parking level can be finished.
+- All sixteen pages are in the accessibility and UX checks, and the tests run on every push.
+
 ## Drecoszns: check your JPS bill — 2026-12-23
 
 - **Upload a JPS bill (PDF) on the Drecoszns website** and it re-does every line of the maths: both energy blocks, customer charge, foreign-exchange adjustment, fuel and IPP charges, GCT, the government rebate and subsidy, and the amount to pay. Any line that doesn't add up is highlighted, with what it should be.

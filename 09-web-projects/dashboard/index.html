@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pimento Yard sales dashboard</title>
+  <meta name="description" content="A restaurant sales dashboard with filters, charts drawn in SVG, and a table view.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <a class="home" href="../">All web projects</a>
+    <div class="head">
+      <div><h1>Pimento Yard sales</h1><p>Sample data, made up for this project. It goes with the <a href="../jamaican-restaurant/">restaurant site</a>.</p></div>
+      <form class="filters">
+        <label>Period<select id="period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></label>
+        <label>Order type<select id="channel"><option value="all">All orders</option><option value="0">Dine in</option><option value="1">Pickup</option><option value="2">Delivery</option></select></label>
+      </form>
+    </div>
+
+    <dl id="tiles"></dl>
+
+    <section class="panel wide">
+      <h2 id="line-title"></h2>
+      <p class="sub">Drops to zero on Mondays, when the kitchen is closed.</p>
+      <div id="line" class="chart" tabindex="0" role="img"></div>
+    </section>
+    <section class="panel">
+      <h2>What sells most</h2>
+      <div id="bars"></div>
+    </section>
+    <section class="panel">
+      <h2>When orders come in</h2>
+      <p class="sub">Average orders in each hour.</p>
+      <div id="heat"></div>
+    </section>
+    <details class="panel wide">
+      <summary>See daily numbers as a table</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="Daily sales"><table id="table"></table></div>
+      <button id="csv">Download as CSV</button>
+    </details>
+  </main>
+  <div id="tip" role="status" hidden></div>
+</body>
+</html>

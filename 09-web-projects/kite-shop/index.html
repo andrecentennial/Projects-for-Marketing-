@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loft: a kite shop</title>
+  <meta name="description" content="A sample online shop with search, filters, product pages, a saved cart and a checkout.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="home" href="../">All web projects</a>
+    <button id="cart-button">Cart (0)</button>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Loft</h1>
+      <p>Kites for a light breeze, a stiff wind, and everything in between.</p>
+    </div>
+    <form class="tools" role="search">
+      <label>Search<input id="search" type="search" placeholder="delta, red, beginner"></label>
+      <label>Wind today<select id="wind"><option value="">Any wind</option><option value="light">Light, 8 to 15 km/h</option><option value="medium">Medium, 15 to 25 km/h</option><option value="strong">Strong, 25 to 40 km/h</option></select></label>
+      <label>Sort by<select id="sort"><option value="pick">Our picks</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label>
+    </form>
+    <p id="found" role="status"></p>
+    <div id="products"></div>
+  </main>
+  <footer>Loft is a made-up shop for a web project. Nothing here is for sale.</footer>
+
+  <dialog id="product" aria-labelledby="p-name"><div id="product-body"></div></dialog>
+  <dialog id="cart" aria-labelledby="cart-title">
+    <h2 id="cart-title" tabindex="-1">Cart</h2>
+    <div id="cart-body"></div>
+    <button class="plain" data-close>Keep shopping</button>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Latchkey: sign in</title>
+  <meta name="description" content="A sign-in and sign-up form with live checks, a password strength meter and clear errors.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="door" aria-hidden="true">
+      <svg viewBox="0 0 300 300">
+        <circle cx="150" cy="150" r="118" fill="#f6b73c"/>
+        <g id="key"><circle cx="150" cy="118" r="30" fill="#123c69"/><path d="M134 132h32l12 74h-56z" fill="#123c69"/></g>
+      </svg>
+    </div>
+    <div class="panel">
+      <a class="home" href="../">All web projects</a>
+      <h1 id="heading">Welcome back</h1>
+      <p class="demo">Practice form. Nothing you type is sent or saved, so please don’t use a real password.</p>
+
+      <form id="form" novalidate>
+        <div class="field" id="name-field" hidden>
+          <label for="name">Name</label>
+          <input id="name" autocomplete="name" aria-describedby="name-error">
+          <p class="error" id="name-error"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="username" aria-describedby="email-error">
+          <p class="error" id="email-error"></p>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="with-button">
+            <input id="password" type="password" autocomplete="current-password" aria-describedby="password-error strength">
+            <button type="button" id="peek" aria-pressed="false" aria-label="Show password">Show</button>
+          </div>
+          <p class="error" id="password-error"></p>
+          <div id="meter" hidden><i></i><i></i><i></i><i></i></div>
+          <p id="strength"></p>
+        </div>
+        <button class="main" id="submit">Sign in</button>
+        <p id="result" role="status"></p>
+      </form>
+      <p class="swap"><span id="swap-text">New here?</span> <button type="button" id="swap">Create an account</button></p>
+    </div>
+  </main>
+</body>
+</html>

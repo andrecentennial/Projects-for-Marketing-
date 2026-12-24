@@ -1,0 +1,52 @@
+:root { --ink: #1e1b4b; --sky: #dfe3ff; --red: #d92b20; --focus: #1e1b4b; }
+body { font-family: "Familjen Grotesk", system-ui, sans-serif; font-size: 17px; color: var(--ink); background: #fff; }
+header { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 8px 20px; background: #fff; }
+#cart-button { padding: 0 20px; border: 0; border-radius: 22px; background: var(--ink); color: #fff; font-weight: 700; }
+#cart-button:hover { filter: brightness(1.6); }
+main { padding: 0 20px 60px; max-width: 1400px; margin: 0 auto; }
+.intro { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 40px; margin: 10px 0 30px; }
+h1 { font-size: clamp(110px, 34vw, 330px); font-weight: 700; letter-spacing: -.08em; line-height: .74; margin-left: -.05em; padding-bottom: .1em; }
+.intro p { font-size: 22px; max-width: 22ch; line-height: 1.25; }
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tools label:first-child { grid-column: 1 / -1; }
+@media (min-width: 760px) { .tools { grid-template-columns: 2fr 1fr 1fr; } .tools label:first-child { grid-column: auto; } }
+label { font-weight: 500; min-width: 0; }
+input, select { display: block; width: 100%; min-height: 50px; margin-top: 4px; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; }
+#found { margin: 18px 0 10px; }
+#products { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 28px 14px; }
+@media (max-width: 599px) { #products { grid-template-columns: 1fr 1fr; gap: 24px 10px; } }
+.card { display: grid; align-content: start; border: 0; padding: 0; background: none; text-align: left; }
+.card .sky { background: var(--sky); border-radius: 14px; overflow: hidden; }
+.card svg, #product-body svg { width: 100%; aspect-ratio: 4 / 5; }
+.card svg g { transition: transform .35s ease-out; transform-origin: 50% 45%; }
+.card:hover { filter: none !important; }
+.card:hover svg .kite { transform: translateY(-14px) rotate(-5deg); }
+.card strong { font-size: 19px; margin-top: 10px; line-height: 1.2; }
+footer { padding: 28px 20px; background: var(--sky); text-align: center; }
+dialog { border: 0; border-radius: 20px; padding: 22px; color: var(--ink); width: min(860px, calc(100% - 20px)); max-height: 92dvh; }
+dialog::backdrop { background: rgb(30 27 75 / .6); }
+#cart { width: min(520px, calc(100% - 20px)); }
+h2 { font-size: 34px; letter-spacing: -.03em; margin-bottom: 10px; } h2:focus { outline: none; }
+.detail { display: grid; gap: 22px; }
+.detail .sky { background: var(--sky); border-radius: 14px; }
+@media (max-width: 699px) { .detail svg { aspect-ratio: 5 / 4 !important; } }
+@media (min-width: 700px) { .detail { grid-template-columns: 1fr 1fr; } }
+.detail p { margin-bottom: 14px; }
+.detail dl { margin-bottom: 18px; }
+.detail dl div, .sum div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 1px solid #a9a8c8; }
+.swatches { display: flex; gap: 10px; margin: 8px 0 18px; }
+.swatches label { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #a9a8c8; cursor: pointer; }
+.swatches label:has(:checked) { box-shadow: 0 0 0 4px var(--ink); }
+.swatches label:has(:focus-visible) { outline: 3px solid var(--red); outline-offset: 6px; }
+.swatches input { position: absolute; inset: 0; opacity: 0; min-height: 0; margin: 0; height: 100%; }
+.buy, .plain { width: 100%; min-height: 54px; border-radius: 27px; font-weight: 700; margin-top: 10px; }
+.buy { border: 0; background: var(--red); color: #fff; }
+.plain { border: 2px solid var(--ink); background: #fff; }
+.row { display: grid; grid-template-columns: 58px 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-top: 1px solid #a9a8c8; }
+.row .sky { background: var(--sky); border-radius: 8px; grid-row: span 2; }
+.qty { display: flex; align-items: center; gap: 6px; }
+.qty button { width: 44px; border: 2px solid var(--ink); border-radius: 50%; background: #fff; font-weight: 700; }
+.qty b { min-width: 24px; text-align: center; }
+.sum { margin: 10px 0; } .sum div:last-child { font-weight: 700; font-size: 22px; }
+#checkout { display: grid; gap: 12px; }
+.error { color: #b3170d; font-weight: 700; } .error:empty { display: none; }

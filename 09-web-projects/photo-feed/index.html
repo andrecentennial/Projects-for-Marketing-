@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Porchlight: a photo feed</title>
+  <meta name="description" content="A photo-sharing app with stories, likes, comments, filters and your own posts.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../shared/scenes.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="home" href="../">All web projects</a>
+    <h1>Porchlight</h1>
+  </header>
+  <main>
+    <section id="view-home">
+      <h2 class="sr">Home</h2>
+      <div id="stories" role="group" aria-label="Stories"></div>
+      <div id="feed"></div>
+    </section>
+    <section id="view-search" hidden>
+      <h2>Search</h2>
+      <label class="sr" for="query">Search people, captions and places</label>
+      <input id="query" type="search" placeholder="Try beach, city or a name">
+      <p id="matches" role="status"></p>
+      <div id="results" class="grid"></div>
+    </section>
+    <section id="view-new" hidden>
+      <h2>New post</h2>
+      <form id="compose">
+        <label class="drop"><span id="drop-text">Choose a photo</span><img id="preview" alt="Your photo" hidden><input id="file" type="file" accept="image/*"></label>
+        <fieldset id="looks" hidden><legend>Look</legend></fieldset>
+        <label>Caption<textarea id="caption" rows="3" maxlength="300"></textarea></label>
+        <p class="error" id="compose-error" role="alert"></p>
+        <button class="main">Share post</button>
+        <p>Posts stay on this device. Nothing is uploaded.</p>
+      </form>
+    </section>
+    <section id="view-you" hidden>
+      <h2>You</h2>
+      <p id="you-stats"></p>
+      <div class="tabs" role="group" aria-label="Show"><button data-tab="mine" aria-pressed="true">Your posts</button><button data-tab="saved" aria-pressed="false">Saved</button></div>
+      <p id="you-empty"></p>
+      <div id="you-grid" class="grid"></div>
+    </section>
+  </main>
+  <nav aria-label="Main">
+    <button data-view="home" aria-current="page">Home</button><button data-view="search">Search</button><button data-view="new">Post</button><button data-view="you">You</button>
+  </nav>
+  <dialog id="story" aria-label="Story">
+    <div class="ticks"></div>
+    <div class="who"><strong></strong><button id="story-close">Close</button></div>
+    <img alt="">
+    <div class="step"><button id="story-prev">Back</button><button id="story-next">Next</button></div>
+  </dialog>
+  <dialog id="single" aria-label="Post"><button class="shut">Close</button><div></div></dialog>
+</body>
+</html>

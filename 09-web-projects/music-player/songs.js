@@ -1,0 +1,10 @@
+// Each song is a recipe, not a recording. One bar is 16 steps; in the drum lines x is a hit
+// and . is a rest. Chords count scale steps from the key note (0 is home). All original.
+const SONGS = [
+  { id: 'verandah', title: 'Verandah Evening', style: 'One-drop reggae', colour: '#ffb400', ink: '#1e1400', bpm: 74, root: 45, scale: 'minor', chords: [0, 3, 0, 4], bars: 32, kick: '........x.......', snare: '........x.......', hat: 'x.x.x.x.x.x.x.xx', skank: '....x.......x...', bass: '0..0..2.4...2.0.', lead: 'organ' },
+  { id: 'streetlight', title: 'Streetlight Study', style: 'Lo-fi', colour: '#8f7bff', ink: '#0d0630', bpm: 82, root: 48, scale: 'major', chords: [3, 2, 1, 0], bars: 32, kick: 'x......x..x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', skank: 'x.........x.....', bass: '0.......0..4....', lead: 'bell' },
+  { id: 'lastbus', title: 'Last Bus Home', style: 'House', colour: '#ff5a4f', ink: '#240300', bpm: 122, root: 45, scale: 'minor', chords: [0, 5, 2, 6], bars: 48, kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.', skank: '..x..x..x..x..x.', bass: '..0...0...0..0..', lead: 'pluck' },
+  { id: 'roadmarch', title: 'Road March', style: 'Soca', colour: '#00c2a0', ink: '#00221c', bpm: 150, root: 48, scale: 'major', chords: [0, 3, 4, 0], bars: 56, kick: 'x...x...x...x...', snare: '...x..x....x..x.', hat: 'x.xxx.xxx.xxx.xx', skank: '..x...x...x...x.', bass: '0..4..0.0..4..2.', lead: 'steel' },
+  { id: 'snowday', title: 'Snow Day', style: 'Ambient', colour: '#a9d8f5', ink: '#06202f', bpm: 60, root: 50, scale: 'major', chords: [0, 4, 5, 3], bars: 24, kick: '................', snare: '................', hat: '................', skank: 'x...............', bass: '0...............', lead: 'bell' },
+  { id: 'bashment', title: 'Yard Bounce', style: 'Dancehall', colour: '#ff7ac0', ink: '#2b0018', bpm: 98, root: 43, scale: 'minor', chords: [0, 0, 5, 6], bars: 40, kick: 'x..x..x.x..x..x.', snare: '...x..x....x..x.', hat: 'x.x.x.x.x.x.x.x.', skank: '....x.......x...', bass: '0..0..4.0..0..2.', lead: 'pluck' },
+];

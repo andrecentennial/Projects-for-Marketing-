@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Andre Blake: project map</title>
+  <meta name="description" content="Andre Blake's projects drawn as a transit map. Pick a stop to read about it.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <a class="home" href="../">All web projects</a>
+    <div class="intro">
+      <h1>Andre Blake</h1>
+      <p>I’m a software engineering student at Centennial College. I build for the systems people use every day. Each line below is a kind of problem, and each stop is a project.</p>
+    </div>
+
+    <div class="filters" role="group" aria-label="Highlight projects that use">
+      <button data-skill="" aria-pressed="true">Whole map</button>
+      <button data-skill="React Native" aria-pressed="false">React Native</button>
+      <button data-skill="JavaScript" aria-pressed="false">JavaScript</button>
+      <button data-skill="Python" aria-pressed="false">Python</button>
+      <button data-skill="Luau" aria-pressed="false">Luau</button>
+    </div>
+
+    <div class="layout">
+      <div id="map"></div>
+      <article id="card" aria-live="polite"></article>
+    </div>
+
+    <section class="contact">
+      <h2>Get in touch</h2>
+      <p>The code for all of this is public. The quickest way to reach me is through GitHub.</p>
+      <a class="btn" href="https://github.com/andrecentennial">Open my GitHub</a>
+    </section>
+  </main>
+</body>
+</html>

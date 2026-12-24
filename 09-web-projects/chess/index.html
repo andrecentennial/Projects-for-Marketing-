@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess</title>
+  <meta name="description" content="Play chess against the computer or a friend. Every rule included, with undo and hints.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;800;900&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="engine.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="side">
+      <a class="home" href="../">All web projects</a>
+      <h1>Chess</h1>
+      <p id="status" role="status"></p>
+    </div>
+    <div class="table">
+      <div id="taken-top" class="taken"></div>
+      <div id="board" role="group" aria-label="Chess board. Arrow keys move between squares, Enter picks up and puts down."></div>
+      <div id="taken-bottom" class="taken"></div>
+    </div>
+    <div class="side">
+      <div class="buttons">
+        <button id="undo">Undo</button><button id="hint">Hint</button><button id="flip">Flip board</button>
+      </div>
+      <details>
+        <summary>Moves</summary>
+        <ol id="moves"></ol>
+      </details>
+      <form id="setup">
+        <label>Play against<select id="rival"><option value="1">Computer, easy</option><option value="2" selected>Computer, medium</option><option value="3">Computer, hard</option><option value="0">A friend on this device</option></select></label>
+        <label>Your colour<select id="colour"><option value="w">White</option><option value="b">Black</option></select></label>
+        <button class="main">New game</button>
+      </form>
+    </div>
+  </main>
+  <dialog id="promote" aria-label="Choose a piece for your pawn"><p>Your pawn becomes a</p><div></div></dialog>
+</body>
+</html>

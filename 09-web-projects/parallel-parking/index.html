@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parallel park</title>
+  <meta name="description" content="A parallel parking game with realistic steering. Fit the car between two others without touching them.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="physics.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <a class="home" href="../">All web projects</a>
+      <h1>Parallel park</h1>
+      <div class="levels" role="group" aria-label="Level"></div>
+    </div>
+    <div class="stage">
+      <canvas id="street" role="img" aria-label="Street seen from above, with a gap between two parked cars on the right"></canvas>
+      <div id="message" role="status"></div>
+    </div>
+    <div class="controls">
+      <p id="stats"></p>
+      <label for="wheel">Steering <output id="turn">straight</output></label>
+      <input id="wheel" type="range" min="-100" max="100" value="0">
+      <div class="pedals"><button id="reverse">Hold to reverse</button><button id="forward">Hold to go forward</button></div>
+      <div class="extra"><button id="straighten">Straighten wheel</button><button id="restart">Start again</button></div>
+      <p class="keys">Keyboard: arrow keys to drive and steer, R to start again.</p>
+    </div>
+  </main>
+</body>
+</html>

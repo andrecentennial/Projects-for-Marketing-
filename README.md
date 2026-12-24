@@ -13,6 +13,7 @@ Each folder is a standalone project with its own README, code, tests and website
 | 06 | [Quotie](06-math-tutor-chatbot/) | Step-by-step math help for high-schoolers: arithmetic, equations, percentages | JavaScript, Node | v1.0, live | [Tutor](https://mathbuddy-uscx.onrender.com) |
 | 07 | [Portfolio](07-portfolio-website/) | Andre's site showcasing all of the above | HTML/CSS | Live | [Visit](https://andrecentennial.github.io/Projects-for-Marketing-/07-portfolio-website/) |
 | 08 | [Creator Toolkit](08-creator-toolkit/) | Content Studio, Growth Tracker and a links page for promoting the projects | JavaScript (installable web apps) | Live | [Open](https://andrecentennial.github.io/Projects-for-Marketing-/08-creator-toolkit/) |
+| 09 | [Web projects](09-web-projects/) | Fifteen small sites and games, from a survey form to a Jamaican restaurant, chess and a music player | HTML, CSS, JavaScript | Live | [Open](https://andrecentennial.github.io/Projects-for-Marketing-/09-web-projects/) |
 
 More in this repo:
 

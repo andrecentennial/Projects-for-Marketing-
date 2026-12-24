@@ -1,0 +1,25 @@
+:root { --html: #ff6b4a; --css: #5db7ff; --js: #ffd93b; --ink: #1d1147; --focus: #1d1147; }
+body { font-family: Rubik, system-ui, sans-serif; font-size: 18px; color: var(--ink); background: var(--html); min-height: 100vh; transition: background-color .3s ease-out; }
+body[data-topic=CSS] { background: var(--css); }
+body[data-topic=JavaScript] { background: var(--js); }
+main { max-width: 680px; margin: 0 auto; padding: 12px 20px 60px; }
+h1 { font-size: clamp(64px, 21vw, 148px); font-weight: 900; letter-spacing: -.05em; line-height: .86; margin: 24px 0 28px; }
+h1 span { display: block; }
+#start p { max-width: 34ch; margin-bottom: 14px; font-weight: 500; }
+.big { width: 100%; min-height: 62px; margin-top: 14px; border: 0; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 700; font-size: 20px; }
+button.big:not(:disabled):hover { filter: brightness(1.5); }
+.bar { display: flex; justify-content: space-between; font-weight: 700; margin: 10px 0; }
+.clock { height: 12px; border-radius: 12px; background: #fff; overflow: hidden; }
+.clock i { display: block; height: 100%; background: var(--ink); transform-origin: left; }
+h2 { font-size: clamp(27px, 7vw, 40px); font-weight: 700; letter-spacing: -.02em; margin: 28px 0 22px; }
+h2:focus { outline: none; }
+#answers { display: grid; gap: 10px; }
+#answers button { display: flex; justify-content: space-between; gap: 12px; align-items: center; text-align: left; min-height: 60px; padding: 12px 18px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; font-weight: 500; opacity: 1; }
+#answers .right { background: #b8f5c5; }
+#answers .wrong { background: #ffd0d6; }
+#answers b { white-space: nowrap; }
+#feedback:not(:empty) { background: #fff; border-radius: 16px; padding: 16px 18px; margin-top: 14px; }
+h3 { margin: 40px 0 12px; font-size: 22px; }
+#review { display: grid; gap: 10px; }
+#review li { background: #fff; border-radius: 16px; padding: 14px 18px; }
+#review strong { display: block; }

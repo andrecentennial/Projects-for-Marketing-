@@ -1,0 +1,28 @@
+:root { --bg: #26323b; --ink: #f3f6f7; --focus: #ffd27a; }
+body { font-family: "Instrument Sans", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+header { padding: 10px 14px 6px; }
+h1 { font-size: clamp(56px, 17vw, 170px); font-weight: 700; letter-spacing: -.065em; line-height: .85; margin: 6px 0 22px -.04em; }
+.tools { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; }
+.filters { display: flex; flex-wrap: wrap; gap: 4px; }
+.filters button { border: 0; border-radius: 8px; background: none; padding: 0 13px; }
+.filters button:hover { background: #3b4a55; }
+.filters [aria-pressed=true] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.add { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 8px; font-weight: 600; cursor: pointer; }
+.add input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.add:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+#status { min-height: 24px; margin-top: 10px; }
+
+/* Rows fill the width; each photo grows in proportion to its shape. */
+#wall { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; }
+#wall button { flex: calc(var(--ratio) * 100) 1 calc(var(--ratio) * var(--row, 250px)); padding: 0; border: 0; background: #1b242b; border-radius: 3px; overflow: hidden; }
+#wall::after { content: ""; flex: 9999 1 0; }
+#wall img { width: 100%; height: 100%; aspect-ratio: var(--ratio); object-fit: cover; }
+@media (max-width: 600px) { #wall { --row: 145px; } }
+
+dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #141b20; color: var(--ink); }
+dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+#big { width: 100%; height: 100%; object-fit: contain; }
+.caption { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px max(12px, env(safe-area-inset-bottom)); }
+.caption p { flex: 1 1 100%; font-weight: 600; }
+.caption button { flex: 1; min-height: 48px; border: 0; border-radius: 8px; background: #3b4a55; color: var(--ink); font-weight: 600; }
+@media (min-width: 700px) { .caption p { flex: 1; align-self: center; } .caption button { flex: 0 0 auto; padding: 0 22px; } }
