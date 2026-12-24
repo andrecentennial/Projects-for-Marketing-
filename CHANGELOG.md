@@ -2,6 +2,11 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## NorthRoute: fares and source link match the City — 2026-12-24
+
+- The City of Greater Sudbury moved its fares page to `/live/transit/fares-and-passes/`, so the monthly link check marked the old address dead. Updated in the app's content and website.
+- Starting example prices now match the City's adult fares on that page (single ride $4.00, day pass $11.50, 6-ride card $20.00, 31-day pass $100.50; they were $3.50, $10, $18 and $88). In the live demo database, the day pass, 6-ride card and 31-day pass were updated; the single ride is still $3.50 there until it's changed in the admin panel.
+
 ## NorthRoute: no errors while the server wakes — 2026-12-24
 
 - On the free plan the server sleeps after 15 quiet minutes, and while it wakes Render's gateway answers **502 Bad Gateway**. Sign-up, sign-in and "Forgot password" were sent once, so the first person after a quiet spell got an error. Now any request the gateway bounces (it never reached NorthRoute, so it's safe) is sent again for up to about 50 seconds, and the launch screen keeps checking until the server is really up. NorthRoute's own errors are never retried, and a purchase keeps its key so it still can't charge twice. 5 new tests (27 total).

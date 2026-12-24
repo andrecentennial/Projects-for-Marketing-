@@ -9,12 +9,14 @@ import * as Sentry from '@sentry/node';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
-// Used only to fill an empty products collection. Prices are examples, not GOVA fares.
+// Used only to fill an empty products collection.
 export const DEFAULT_PRODUCTS = [
-  { _id: 'single', name: 'Single ride', priceCents: 350, rides: 1, days: null, active: true, sort: 1, demo: true },
-  { _id: 'day', name: 'Day pass', priceCents: 1000, rides: null, days: 1, active: true, sort: 2, demo: true },
-  { _id: 'six', name: '6-ride card', priceCents: 1800, rides: 6, days: null, active: true, sort: 3, demo: true },
-  { _id: 'month', name: '31-day pass', priceCents: 8800, rides: null, days: 31, active: true, sort: 4, demo: true },
+  // Starting prices match the City of Greater Sudbury's adult fares (greatersudbury.ca, checked
+  // Dec 24, 2026). The agency sets the real ones in the admin panel.
+  { _id: 'single', name: 'Single ride', priceCents: 400, rides: 1, days: null, active: true, sort: 1, demo: true },
+  { _id: 'day', name: 'Day pass', priceCents: 1150, rides: null, days: 1, active: true, sort: 2, demo: true },
+  { _id: 'six', name: '6-ride card', priceCents: 2000, rides: 6, days: null, active: true, sort: 3, demo: true },
+  { _id: 'month', name: '31-day pass', priceCents: 10050, rides: null, days: 31, active: true, sort: 4, demo: true },
 ];
 
 // Shown on a brand-new database so the app and admin panel have something to display.
