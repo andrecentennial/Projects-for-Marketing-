@@ -1,6 +1,7 @@
 import { answer, MathError } from '../engine/router.js';
 import { checkAnswer } from '../engine/check.js';
 import { needsSupport, SUPPORT } from '../engine/safety.js';
+import { TOPICS, LEVELS, makeSet, recordSet, setMessage } from '../engine/practice.js';
 
 const chat = document.getElementById('chat');
 const form = document.getElementById('ask');
@@ -36,8 +37,16 @@ const HOW = { arithmetic: 'using BEDMAS', equation: 'by doing the same thing to 
 
 // Anonymous practice tally, saved only when Quotie runs on its own server.
 // No names or problem text are sent, just the kind of problem.
-function recordProgress(kind) {
-  if (location.hostname.endsWith('github.io') || location.protocol === 'file:') return;
+// Only when the server says saving is switched on (it isn't without a database), so the
+// page never sends requests that are bound to fail.
+let saving = null;
+function savingOn() {
+  if (location.hostname.endsWith('github.io') || location.protocol === 'file:') return Promise.resolve(false);
+  saving ||= fetch('/api/health').then((r) => r.json()).then((h) => h.progress === true).catch(() => false);
+  return saving;
+}
+async function recordProgress(kind) {
+  if (!(await savingOn())) return;
   let id = null;
   try { id = localStorage.getItem('mb-device') || crypto.randomUUID(); localStorage.setItem('mb-device', id); } catch { return; }
   fetch('/api/progress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deviceId: id, kind }) }).catch(() => {});
@@ -60,8 +69,8 @@ function showSolution(r) {
 // Try it first: the student answers before seeing any working. Hints come as a ladder
 // (first what to do, then the working for that step), and the full solution is one tap
 // away only after a real attempt, so Quotie teaches instead of handing out answers.
-function tryItFirst(r) {
-  const el = bubble('bot', `Your turn: what's <b>${esc(r.problem)}</b>? Have a go first.
+function tryItFirst(r, { onDone, label } = {}) {
+  const el = bubble('bot', `${label ? `<div class="rule">${esc(label)}</div>` : ''}Your turn: what's <b>${esc(r.problem)}</b>? Have a go first.
     <form class="try"><input aria-label="Your answer to ${esc(r.problem)}" autocomplete="off" inputmode="text" placeholder="Your answer">
     <button>Check</button></form>
     <div class="try-feedback" aria-live="polite"></div><div class="steps"></div>
@@ -70,13 +79,14 @@ function tryItFirst(r) {
   const list = el.querySelector('.steps'), hintBtn = el.querySelector('.hint'), showBtn = el.querySelector('.show');
   let rung = 0, attempts = 0, done = false; // rung 2k = rule of step k shown, 2k+1 = its working shown
 
-  const finish = (celebrate) => {
+  const finish = (celebrate, correct = false) => {
     done = true;
     list.innerHTML = r.steps.map(stepHtml).join('') + answerHtml(r);
     form.querySelector('button').disabled = box.disabled = true;
     hintBtn.hidden = showBtn.hidden = true;
     if (celebrate) window.SC?.confetti(list.lastElementChild);
     el.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    onDone?.(correct);
   };
 
   hintBtn.onclick = () => {
@@ -100,7 +110,7 @@ function tryItFirst(r) {
     if (verdict === 'right') {
       feedback.innerHTML = `<span class="ok">✓ ${pick(['That’s it!', 'Spot on!', 'Correct, nice work!'])}</span> Here's the full working to check your method:`;
       recordProgress(`${r.kind}-solo`);
-      finish(rung === 0); // confetti only when solved without hints
+      finish(rung === 0, true); // confetti only when solved without hints
     } else if (verdict === 'close') {
       feedback.innerHTML = 'Very close! That’s a rounded decimal. Can you give the exact answer (a fraction works)?';
       showBtn.hidden = false;
@@ -157,6 +167,35 @@ function handle(text) {
     else bubble('bot', '<span class="error">Sorry, something went wrong with that one. Try writing it a different way.</span>');
   }
 }
+
+// Practice sets: five questions on one topic, one at a time, answered before any working.
+// The score and day streak stay on this device only.
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+let practiceState = null;
+try { practiceState = JSON.parse(localStorage.getItem('quotie-practice') || 'null'); } catch {}
+function startSet(topic, level) {
+  const set = makeSet(topic, level);
+  let right = 0;
+  bubble('bot', `<b>Practice: ${esc(TOPICS[topic])}</b> · ${esc(LEVELS[level])}. Five questions; answer each before you see the working.`);
+  const ask = (i) => {
+    if (i === set.questions.length) {
+      practiceState = recordSet(practiceState, { right, total: set.questions.length, today: today() });
+      try { localStorage.setItem('quotie-practice', JSON.stringify(practiceState)); } catch {}
+      const streak = practiceState.streak > 1 ? ` 🔥 ${practiceState.streak}-day streak.` : '';
+      const end = bubble('bot', `<b>${esc(setMessage(right, set.questions.length))}</b>${streak}`);
+      if (right === set.questions.length) window.SC?.confetti(end);
+      recordProgress(`practice-${topic}-${level}`);
+      return;
+    }
+    const q = set.questions[i];
+    tryItFirst({ ...q.solution, problem: q.solution.problem || q.question }, {
+      label: `Question ${i + 1} of ${set.questions.length}`,
+      onDone: (correct) => { if (correct) right += 1; setTimeout(() => ask(i + 1), 700); },
+    });
+  };
+  ask(0);
+}
+document.querySelectorAll('[data-topic]').forEach((b) => b.addEventListener('click', () => startSet(b.dataset.topic, Number(document.getElementById('level').value) || 1)));
 
 document.getElementById('talk')?.addEventListener('click', showSupport);
 

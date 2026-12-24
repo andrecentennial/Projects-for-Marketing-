@@ -76,7 +76,11 @@ SITES = {
             ("Practice tallies", "To show your progress, the page makes a random ID for this browser and "
              "sends it with the type of problem you solved and the time. That's all: no name, no problem "
              "text. They're stored in MongoDB Atlas (Amazon Web Services, United States, during testing) "
-             "and deleted automatically after 12 months. Clearing your browser's site data gives you a new ID."),
+             "and deleted automatically after 12 months. Clearing your browser's site data gives you a new ID. "
+             "Finishing a practice set adds the topic and level to that tally, nothing more."),
+            ("Practice set scores and streak", "Your scores and day streak for practice sets are kept only in "
+             "this browser, on your device. They're never sent anywhere, and clearing the browser's site data "
+             "removes them."),
             ("Error reports (Sentry)", "If the server hits an error, an automatic report goes to Sentry "
              "(United States) so we can fix it. It never includes what a student typed, a name, an email, a "
              "device ID or an IP address."),
