@@ -2,6 +2,12 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Fixed the failing checks — 2026-12-24
+
+- Parallel park measures the space it really has, so the pedals stay on screen on small iPhones even when the font loads late.
+- The Mac test now runs monthly or by hand. GitHub often had no free Mac and reported a failure without testing anything.
+- Browser downloads on GitHub that hang are stopped after 4 minutes and tried again.
+
 ## Features that make the money-makers worth paying for — 2026-12-24
 
 - NorthRoute: "Which pass saves you money?" on the buy screen. Set days a week and rides a day; it picks the cheapest of single fares, ride cards, day passes, the 31-day pass or a mix, in all six languages.

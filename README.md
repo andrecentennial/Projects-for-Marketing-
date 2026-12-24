@@ -41,7 +41,7 @@ Then open the README in whichever project folder you want to run.
 |---|---|---|
 | Websites, games and demos | Phones, tablets, computers and TVs with a browser from about 2022 on (Safari 15.4, Chrome 99, Firefox 98 or newer) | Nine screen sizes in Chrome, Safari's engine and Firefox: `python3 tools/device_check.py` |
 | Phone apps (01, 02) | iPhone, iPad and Android | Both apps are built for iPhone and Android |
-| Python tools (03, 04, 10) | Windows, Mac and Linux with Python 3.11 or newer | Tests run on all three |
+| Python tools (03, 04, 10) | Windows, Mac and Linux with Python 3.11 or newer | Tests run on Linux and Windows. Mac is tested monthly |
 | Roblox game (05) | Anything that runs Roblox | Scripts compile |
 
 ## About me

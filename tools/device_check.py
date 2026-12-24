@@ -17,7 +17,7 @@ import sys
 import threading
 from pathlib import Path
 
-from playwright.async_api import async_playwright
+from playwright.async_api import TimeoutError as PlaywrightTimeout, async_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from a11y_check import PAGES  # noqa: E402
@@ -152,8 +152,10 @@ async def use_pages(page, base: str) -> list[str]:
         await text("#cart-body", "$24.00")
 
     async def park():
-        box = await page.locator("#reverse").bounding_box()
-        assert box and box["y"] + box["height"] <= page.viewport_size["height"], "the pedals are below the screen"
+        try:  # the page measures again when its font arrives, so give it a moment to settle
+            await page.wait_for_function("document.querySelector('#reverse').getBoundingClientRect().bottom <= innerHeight", timeout=5000)
+        except PlaywrightTimeout:
+            raise AssertionError("the pedals are below the screen") from None
         await page.locator("#reverse").dispatch_event("pointerdown", {"pointerId": 1})
         await text("#stats", "1 change")
 

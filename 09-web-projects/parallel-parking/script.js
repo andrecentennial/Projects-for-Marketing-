@@ -7,10 +7,13 @@ const phone = matchMedia('(max-width: 799px)');
 const sideways = matchMedia('(orientation: landscape) and (max-height: 500px)');
 const viewHeight = () => {
   if (!sideways.matches && !phone.matches) return STREET.height;
-  const room = sideways.matches ? innerHeight - 16 : innerHeight - 330; // what's left after the title and pedals
-  return Math.max(7, Math.min(sideways.matches ? STREET.height : 11.5, room / canvas.clientWidth * STREET.width));
+  // Upright: the screen, minus everything from the top of the page to the bottom of the pedals.
+  const others = $('reverse').getBoundingClientRect().bottom + scrollY - canvas.getBoundingClientRect().height;
+  const room = sideways.matches ? innerHeight - 16 : innerHeight - others - 10;
+  return Math.max(5.5, Math.min(sideways.matches ? STREET.height : 11.5, room / canvas.clientWidth * STREET.width));
 };
-const viewTop = () => Math.max(0, Math.min(STREET.height - viewHeight(), Parking.centre(car)[1] - viewHeight() * 0.55));
+let shownHeight = STREET.height; // metres of street on screen, set by resize()
+const viewTop = () => Math.max(0, Math.min(STREET.height - shownHeight, Parking.centre(car)[1] - shownHeight * 0.55));
 
 let level = 0, car, steer, pedal, state, held, moves, seconds, lastDirection, marks;
 const keys = new Set();
@@ -26,9 +29,10 @@ function reset() {
 function resize() {
   const ratio = Math.min(devicePixelRatio || 1, 2);
   const wide = canvas.clientWidth;
-  canvas.style.height = `${wide * viewHeight() / STREET.width}px`;
+  shownHeight = viewHeight();
+  canvas.style.height = `${wide * shownHeight / STREET.width}px`;
   canvas.width = wide * ratio;
-  canvas.height = wide * ratio * viewHeight() / STREET.width;
+  canvas.height = wide * ratio * shownHeight / STREET.width;
 }
 const rounded = (x, y, w, h, r, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); };
 
@@ -157,5 +161,9 @@ LEVELS.forEach(({ name }, i) => {
   document.querySelector('.levels').append(button);
 });
 addEventListener('resize', resize);
+// The title or buttons can change height when the font arrives or a line wraps. Resizing waits for the next
+// frame, because Safari reports an error if the layout changes while it is being measured.
+const watcher = new ResizeObserver(() => requestAnimationFrame(resize));
+for (const part of ['.top', '.controls']) watcher.observe(document.querySelector(part));
 resize(); reset();
 requestAnimationFrame(frame);
