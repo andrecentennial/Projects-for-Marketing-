@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from a11y_check import PAGES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+VERBOSE = "--verbose" in sys.argv
 
 # name: width, height, touch
 DEVICES = {
@@ -64,33 +65,48 @@ COLOURS = "() => [...document.querySelectorAll('body, body *')].map((e) => { con
 PRETEND_OLD = """(() => { const real = CSS.supports.bind(CSS); CSS.supports = (...q) => !/light-dark|:has/.test(q.join()) && real(...q); })()"""
 
 
+async def limited(work, seconds: int, name: str) -> list[str]:
+    """Runs one check with a time limit and a second try. Names the page if it freezes twice."""
+    for turn in (1, 2):
+        print(f"  start {name}" if VERBOSE else "", end="\n" if VERBOSE else "", flush=True)
+        try:
+            return await asyncio.wait_for(work(), seconds)
+        except asyncio.TimeoutError:
+            print(f"  {name} froze for {seconds} seconds (try {turn})", flush=True)
+    return [f"{name}: froze twice"]
+
+
 async def older_browsers(browser, base: str) -> list[str]:
     """Pretends to be a browser without light-dark() and :has(). Every colour should come out the same."""
-    problems = []
+    async def compare(path, scheme):
+        problems, seen = [], []
+        for old in (False, True):
+            context = await browser.new_context(color_scheme=scheme, reduced_motion="reduce", viewport={"width": 390, "height": 844})
+            page = await context.new_page()
+            if old:
+                await page.add_init_script(PRETEND_OLD)
+            await page.goto(base + path, wait_until="load")
+            helped = "older-browsers.js" in await page.content()
+            if old and helped:
+                for _ in range(40):
+                    if await page.evaluate("document.documentElement.dataset.olderBrowser === 'ready'"):
+                        break
+                    await page.wait_for_timeout(150)
+                else:
+                    problems.append(f"{path} ({scheme}): the older-browser help never finished")
+            await page.wait_for_timeout(250)
+            seen.append(await page.evaluate(COLOURS))
+            await context.close()
+        wrong = sum(a != b for a, b in zip(*seen))
+        if wrong or len(seen[0]) != len(seen[1]):
+            problems.append(f"{path} ({scheme}): {wrong} colours differ in an older browser")
+        return problems
+
+    found = []
     for path in PAGES:
         for scheme in ("light", "dark"):
-            seen = []
-            for old in (False, True):
-                context = await browser.new_context(color_scheme=scheme, reduced_motion="reduce", viewport={"width": 390, "height": 844})
-                page = await context.new_page()
-                if old:
-                    await page.add_init_script(PRETEND_OLD)
-                await page.goto(base + path, wait_until="load")
-                helped = "older-browsers.js" in await page.content()
-                if old and helped:
-                    for _ in range(40):
-                        if await page.evaluate("document.documentElement.dataset.olderBrowser === 'ready'"):
-                            break
-                        await page.wait_for_timeout(150)
-                    else:
-                        problems.append(f"{path} ({scheme}): the older-browser help never finished")
-                await page.wait_for_timeout(250)
-                seen.append(await page.evaluate(COLOURS))
-                await context.close()
-            wrong = sum(a != b for a, b in zip(*seen))
-            if wrong or len(seen[0]) != len(seen[1]):
-                problems.append(f"{path} ({scheme}): {wrong} colours differ in an older browser")
-    return problems
+            found += await limited(lambda: compare(path, scheme), 45, f"{path} ({scheme}, older version)")
+    return found
 
 
 async def use_pages(page, base: str) -> list[str]:
@@ -99,8 +115,10 @@ async def use_pages(page, base: str) -> list[str]:
 
     async def attempt(name, path, steps):
         try:
-            await page.goto(base + path, wait_until="load")
-            await steps()
+            async def work():
+                await page.goto(base + path, wait_until="load")
+                await steps()
+            await asyncio.wait_for(work(), 60)
         except Exception as error:  # noqa: BLE001 - report every kind of failure the same way
             problems.append(f"{name}: {re.sub(chr(10) + '.*', '', str(error))[:140] or type(error).__name__}")
 
@@ -180,23 +198,26 @@ async def main(engines: list[str]) -> int:
             browser = await getattr(p, engine).launch()
             busy = asyncio.Semaphore(4)
 
+            async def open_page(path, device):
+                width, height, touch = DEVICES[device]
+                context = await browser.new_context(viewport={"width": width, "height": height}, has_touch=touch, reduced_motion="reduce")
+                page, problems = await context.new_page(), []
+                page.on("pageerror", lambda e: problems.append(f"script error: {str(e)[:140]}"))
+                try:
+                    await page.goto(base + path, wait_until="load", timeout=30000)
+                    await page.wait_for_timeout(300)
+                    problems += await page.evaluate(CHECK)
+                except Exception as error:  # noqa: BLE001
+                    problems.append(f"didn't load: {str(error)[:120]}")
+                await context.close()
+                return problems
+
             async def visit(path, device):
                 nonlocal failed
-                width, height, touch = DEVICES[device]
                 async with busy:
-                    context = await browser.new_context(viewport={"width": width, "height": height}, has_touch=touch, reduced_motion="reduce")
-                    page, problems = await context.new_page(), []
-                    page.on("pageerror", lambda e: problems.append(f"script error: {str(e)[:140]}"))
-                    try:
-                        await page.goto(base + path, wait_until="load", timeout=30000)
-                        await page.wait_for_timeout(300)
-                        problems += await page.evaluate(CHECK)
-                    except Exception as error:  # noqa: BLE001
-                        problems.append(f"didn't load: {str(error)[:120]}")
-                    for problem in problems:
+                    for problem in await limited(lambda: open_page(path, device), 60, f"{path} on {device}"):
                         failed += 1
                         print(f"[{engine}, {device}] {path}: {problem}", flush=True)
-                    await context.close()
 
             await asyncio.gather(*(visit(path, device) for path in PAGES for device in DEVICES))
             for device in ("small phone", "phone", "phone on its side"):
@@ -219,4 +240,4 @@ async def main(engines: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(main(sys.argv[1:] or ["chromium"])))
+    sys.exit(asyncio.run(main([a for a in sys.argv[1:] if not a.startswith("-")] or ["chromium"])))
