@@ -9,7 +9,13 @@ h2 { font-size: clamp(38px, 10vw, 76px); margin-bottom: 22px; }
 .hero { display: grid; gap: 20px; padding-block: 14px 56px; overflow: hidden; }
 /* Sign-painter lettering: a hard offset shade, like a hand-painted shop front. */
 h1 { font-size: clamp(48px, 18.5vw, 178px); line-height: .88; letter-spacing: -.02em; color: var(--sorrel); text-shadow: .035em .035em 0 #fff, .07em .07em 0 var(--burnt); margin-bottom: 30px; }
+/* The F in 87Fix: a red F, with a green curve that closes it into a 6, so it also reads 876. */
+.logo { white-space: nowrap; font-size: clamp(62px, 24.5vw, 200px); line-height: .95; letter-spacing: -.03em; }
+@media (min-width: 900px) { .logo { font-size: clamp(120px, 16vw, 214px); } .hero { padding-top: 56px; } }
+.six { flex: none; width: auto; display: inline-block; vertical-align: baseline; max-width: none; height: .8em; margin: 0 .035em 0 .05em; overflow: visible; filter: drop-shadow(.035em .035em 0 #fff) drop-shadow(.035em .035em 0 var(--burnt)); }
+.six .f { fill: var(--sorrel); } .six .bowl { fill: var(--leaf); }
 .hero p { max-width: 36ch; font-size: 20px; }
+.hero .tag { font-size: 25px; font-weight: 700; line-height: 1.25; max-width: 24ch; margin-bottom: 14px; }
 #open-now { font-weight: 700; margin: 12px 0 20px; }
 .plate { width: min(112%, 620px); max-width: none; justify-self: center; }
 @media (min-width: 900px) { .hero { grid-template-columns: 1.1fr 1fr; align-items: center; } .plate { width: 118%; justify-self: start; } h1 { font-size: clamp(90px, 11.5vw, 170px); } }

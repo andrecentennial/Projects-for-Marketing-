@@ -11,7 +11,7 @@ Fifteen small sites and games in plain HTML, CSS and JavaScript. No frameworks, 
 | Beginner | [Photo gallery](photo-gallery/) | Flexbox rows, filters, `<dialog>`, reading files from the device |
 | Beginner | [Countdown](countdown/) | Dates, `setInterval`, a canvas confetti finish |
 | Beginner | [Login form](login-form/) | Accessible errors, show/hide password, a strength meter |
-| Intermediate | [Jamaican restaurant](jamaican-restaurant/) | "Pimento Yard": menu filters, an order with tax, opening hours, booking |
+| Intermediate | [Jamaican restaurant](jamaican-restaurant/) | "87Fix" (876 is Jamaica's area code, and the F doubles as a 6): menu filters, an order with tax, opening hours, booking |
 | Intermediate | [Portfolio](portfolio/) | A page built from one list of data, drawn as a transit map |
 | Intermediate | [Online shop](kite-shop/) | "Loft" kites: search, sorting, a saved cart, SVG products |
 | Intermediate | [Landing page](landing-page/) | "Parcel Porch": tabs, FAQ, a small animation, tidying form input |

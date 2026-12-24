@@ -2,6 +2,10 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## The Jamaican restaurant is now 87Fix — 2026-12-24
+
+- New name and logo. 876 is Jamaica's area code, and to fix a plate is to serve one. The F is drawn so its curve closes into a 6.
+
 ## Runs on any device — 2026-12-24
 
 - **New check on every push:** `tools/device_check.py` opens every page at nine screen sizes (folded phone to 4K) in Chrome, Safari's engine and Firefox, then plays, orders, shops and parks by touch. The Python and JavaScript projects are also tested on Windows and Mac, and both phone apps are built for iPhone and Android.
