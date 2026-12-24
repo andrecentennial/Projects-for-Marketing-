@@ -2,6 +2,10 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Portfolio: AI tools and web projects added — 2026-12-23
+
+- The main portfolio now has cards and case studies for `10-ai-tools` and `09-web-projects`.
+
 ## AI tools: five Python tools for running AI in production — 2026-12-23
 
 - **New folder `10-ai-tools/`**: semantic cache, LLM cost autopilot (a proxy for the Claude API), model regression detector, failure forensics and self-healing docs. Standard library only.
