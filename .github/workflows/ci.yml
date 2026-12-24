@@ -44,11 +44,7 @@ jobs:
           node-version: 22
       - run: npm install --no-save axe-core@4
         working-directory: /tmp
-      - name: Install the browser   # the download sometimes hangs, so give up after 4 minutes and try again
-        run: |
-          pip install playwright
-          for try in 1 2 3; do timeout -k 10 240 python -m playwright install --with-deps chromium && exit 0; done
-          exit 1
+      - run: tools/install_browser.sh chromium
       - run: python3 tools/a11y_check.py /tmp/node_modules/axe-core/axe.min.js
       - name: UX principles (hit areas, feedback, timing, Hick, Miller, Doherty, Postel, Jakob)
         run: python3 tools/ux_check.py
@@ -116,11 +112,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Install the browser   # the download sometimes hangs, so give up after 4 minutes and try again
-        run: |
-          pip install playwright
-          for try in 1 2 3; do timeout -k 10 240 python -m playwright install --with-deps ${{ matrix.browser }} && exit 0; done
-          exit 1
+      - run: tools/install_browser.sh ${{ matrix.browser }}
       - run: python3 tools/device_check.py ${{ matrix.browser }}
 
   computers:
