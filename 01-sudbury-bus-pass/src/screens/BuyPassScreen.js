@@ -8,6 +8,7 @@ import { api, PRODUCTS } from '../services/api';
 import { buyPass } from '../services/payments';
 import { colors, space, type } from '../theme';
 import { t, fare, money } from '../lib/i18n';
+import FareAdvisor from '../components/FareAdvisor';
 
 
 // One key per purchase attempt: the same product bought again after a failure or a double tap
@@ -61,6 +62,8 @@ export default function BuyPassScreen({ session, onClose }) {
       <BackBar onBack={onClose} />
       <Text style={type.title}>{t('Buy a pass')}</Text>
       <Text style={[type.small, { marginBottom: space.lg }]}>{t('{fare} fare', { fare: fare(session.fareType) })} · {t('prices are examples')}{demo ? ` · ${t('demo mode, no payment')}` : ''}</Text>
+
+      <FareAdvisor products={products} onChoose={setSelected} />
 
       {products.map((p) => (
         <Tap key={p.id} onPress={() => setSelected(p.id)}

@@ -113,8 +113,8 @@ export const api = {
 
 // Shown only if the server can't be reached. Real prices come from the server.
 export const PRODUCTS = [
-  { id: 'single', name: 'Single ride', priceCents: 350 },
-  { id: 'day', name: 'Day pass', priceCents: 1000 },
-  { id: 'six', name: '6-ride card', priceCents: 1800 },
-  { id: 'month', name: '31-day pass', priceCents: 8800 },
+  { id: 'single', name: 'Single ride', priceCents: 400, rides: 1, days: null },
+  { id: 'day', name: 'Day pass', priceCents: 1150, rides: null, days: 1 },
+  { id: 'six', name: '6-ride card', priceCents: 2000, rides: 6, days: null },
+  { id: 'month', name: '31-day pass', priceCents: 10050, rides: null, days: 31 },
 ];

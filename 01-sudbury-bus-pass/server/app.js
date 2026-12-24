@@ -452,7 +452,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
 
   app.get('/api/products', async (req, res) => {
     const list = await products.find({ active: true }).sort({ sort: 1 }).toArray();
-    res.json({ demo: demoMode, products: list.map(({ _id, name, priceCents }) => ({ id: _id, name, priceCents })) });
+    res.json({ demo: demoMode, products: list.map(({ _id, name, priceCents, rides = null, days = null }) => ({ id: _id, name, priceCents, rides, days })) });
   });
 
   app.get('/api/notices', async (req, res) => {
