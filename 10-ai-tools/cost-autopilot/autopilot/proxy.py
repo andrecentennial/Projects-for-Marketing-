@@ -170,7 +170,7 @@ def main() -> None:
     args = parser.parse_args()
     if not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("Set ANTHROPIC_API_KEY first.")
-    service = Service(json.loads(Path(args.config).read_text()), db=args.db)
+    service = Service(json.loads(Path(args.config).read_text(encoding="utf-8")), db=args.db)
     print(f"Autopilot is running at http://127.0.0.1:{args.port}")
     ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(service)).serve_forever()  # this computer only: it spends your money
 

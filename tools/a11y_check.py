@@ -76,4 +76,4 @@ async def run(axe_js: str) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(run(Path(sys.argv[1]).read_text())))
+    sys.exit(asyncio.run(run(Path(sys.argv[1]).read_text(encoding="utf-8"))))

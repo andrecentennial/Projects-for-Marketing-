@@ -18,6 +18,7 @@ STYLE = (
     "blockquote{background:#fff4d6;border-radius:10px;padding:12px 14px;margin:0}"
     "table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid #d9dbe0;"
     "padding:6px 8px;text-align:left;vertical-align:top}a{color:inherit}"
+    "body{overflow-wrap:anywhere}@media(max-width:360px){table{font-size:13px}th,td{padding:6px 4px}}"
     "nav a{display:inline-block;padding:12px 0}"
     "@media(prefers-color-scheme:dark){body{background:#121316;color:#eceef2}"
     "blockquote{background:#3a3320}th,td{border-color:#33363d}}"

@@ -1,7 +1,7 @@
 import { loadCsv, planBreaks, esaCheck, breaksCsv, fmtDay, fmtTime, dayKey } from './planner.js';
 
 const $ = (id) => document.getElementById(id);
-const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k != null)); return n; };
+const el = (tag, { ariaLabel, ...props } = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); if (ariaLabel) n.setAttribute('aria-label', ariaLabel); n.append(...kids.filter((k) => k != null)); return n; };
 let shifts = [];
 let plan = null;
 

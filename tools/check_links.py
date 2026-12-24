@@ -34,7 +34,7 @@ def urls() -> dict[str, list[str]]:
             found.setdefault(obj, []).append(where)
 
     for f in [*ROOT.glob("0*/website/content.json"), ROOT / "08-creator-toolkit" / "links" / "links.json"]:
-        walk(json.loads(f.read_text()), str(f.relative_to(ROOT)))
+        walk(json.loads(f.read_text(encoding="utf-8")), str(f.relative_to(ROOT)))
     return found
 
 

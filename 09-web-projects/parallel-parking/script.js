@@ -4,7 +4,12 @@ const canvas = $('street');
 const ctx = canvas.getContext('2d');
 // Phones show part of the street and the view follows the car, so the controls stay on screen.
 const phone = matchMedia('(max-width: 799px)');
-const viewHeight = () => (phone.matches ? 11.5 : STREET.height);
+const sideways = matchMedia('(orientation: landscape) and (max-height: 500px)');
+const viewHeight = () => {
+  if (!sideways.matches && !phone.matches) return STREET.height;
+  const room = sideways.matches ? innerHeight - 16 : innerHeight - 330; // what's left after the title and pedals
+  return Math.max(7, Math.min(sideways.matches ? STREET.height : 11.5, room / canvas.clientWidth * STREET.width));
+};
 const viewTop = () => Math.max(0, Math.min(STREET.height - viewHeight(), Parking.centre(car)[1] - viewHeight() * 0.55));
 
 let level = 0, car, steer, pedal, state, held, moves, seconds, lastDirection, marks;

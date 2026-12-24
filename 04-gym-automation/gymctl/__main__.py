@@ -23,7 +23,7 @@ RUN_LOG = HERE / "runs.local.jsonl"
 
 def log_run(entry: dict, path: Path = RUN_LOG):
     entry = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **entry}
-    with path.open("a") as f:
+    with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
 
 
@@ -59,7 +59,7 @@ def main():
         print(f"Removed {args.name}.")
         return
     if args.cmd == "log":
-        lines = RUN_LOG.read_text().splitlines() if RUN_LOG.exists() else []
+        lines = RUN_LOG.read_text(encoding="utf-8").splitlines() if RUN_LOG.exists() else []
         for line in lines[-50:]:
             e = json.loads(line)
             print(f"{e['at']}  {e.get('operator', '-'):<12} {e['preset']:<20} {e['result']}")
@@ -71,8 +71,8 @@ def main():
         print(facts.render(facts.load()))
         return
 
-    layout = json.loads((HERE / "gym_layout.json").read_text())
-    presets = json.loads((HERE / "presets.json").read_text())
+    layout = json.loads((HERE / "gym_layout.json").read_text(encoding="utf-8"))
+    presets = json.loads((HERE / "presets.json").read_text(encoding="utf-8"))
 
     if args.cmd == "list":
         for name, pr in presets.items():

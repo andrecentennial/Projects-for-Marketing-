@@ -121,7 +121,7 @@ def main() -> None:
             r["hit_rate"], r["wrong"] = round(r["hit_rate"], 4), round(r["wrong"], 4)
         data = {"requests": len(stream), "fixed": fixed, "verified": verified, "questions": questions, "owner": owner, "near": pairs, "learning": learning}
         out = Path(__file__).resolve().parent.parent / "demo.js"
-        out.write_text("// Written by: python -m semcache.bench --web\nconst DEMO = " + json.dumps(data, separators=(",", ":")) + ";\n")
+        out.write_text("// Written by: python -m semcache.bench --web\nconst DEMO = " + json.dumps(data, separators=(",", ":")) + ";\n", encoding="utf-8")
         print("Wrote", out.name)
 
 

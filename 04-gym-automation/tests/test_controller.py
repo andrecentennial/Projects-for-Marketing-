@@ -5,8 +5,8 @@ from pathlib import Path
 from gymctl import Controller, SafetyStop, SimulatedDriver, plan_moves
 
 ROOT = Path(__file__).resolve().parent.parent
-LAYOUT = json.loads((ROOT / "gym_layout.json").read_text())
-PRESETS = json.loads((ROOT / "presets.json").read_text())
+LAYOUT = json.loads((ROOT / "gym_layout.json").read_text(encoding="utf-8"))
+PRESETS = json.loads((ROOT / "presets.json").read_text(encoding="utf-8"))
 IDS = [d["id"] for d in LAYOUT["devices"]]
 KIND = {d["id"]: d["kind"] for d in LAYOUT["devices"]}
 
@@ -141,7 +141,7 @@ class OperatorPinTests(unittest.TestCase):
         from gymctl.auth import Operators
         ops = Operators(self.path)
         ops.add("Jordan", "4826")
-        self.assertNotIn("4826", self.path.read_text())
+        self.assertNotIn("4826", self.path.read_text(encoding="utf-8"))
         self.assertTrue(Operators(self.path).check("jordan", "4826"))
         self.assertFalse(Operators(self.path).check("jordan", "4827"))
         self.assertFalse(Operators(self.path).check("nobody", "4826"))

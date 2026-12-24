@@ -15,3 +15,8 @@ button:disabled { opacity: .6; cursor: default; }
 .muted { color: var(--muted); font-size: 15px; margin: 6px 0 0; } .small { margin-top: 28px; }
 .err { color: light-dark(#b3261e, #ff8a80); font-weight: 600; margin: 14px 0 0; }
 .ok { color: var(--accent); font-weight: 800; font-size: 20px; }
+/* Browsers from before 2024 don't know light-dark(), so they get the same colours the long way. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root { --bg: #f4f7fb; --panel: #fff; --ink: #0b1220; --muted: #4a586e; --line: #d5dde8; --accent: #0b7d72; } button { color: #fff; } .err { color: #b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0b1220; --panel: #131c2e; --ink: #f4f7fb; --muted: #a3b1c6; --line: #2a3858; --accent: #2ec4b6; } button { color: #0b1220; } .err { color: #ff8a80; } }
+}

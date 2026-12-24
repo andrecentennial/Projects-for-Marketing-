@@ -299,7 +299,7 @@ def app_checks(findings):
         for f in files:
             if not f.exists() or "content" in f.parts:
                 continue
-            src = f.read_text()
+            src = f.read_text(encoding="utf-8")
             rel = str(f.relative_to(ROOT))
             styles = style_blocks(src)
             add = lambda p, sev, msg: findings.append({"page": rel, "size": "app", "principle": p, "severity": sev, "detail": msg})
@@ -370,7 +370,7 @@ async def main(argv):
     print("Judgment calls to review by eye: " + ", ".join(f"{k} {PRINCIPLES[k]}" for k in JUDGMENT) + ".")
     print(f"{fails} failure(s), {warns} warning(s)." if findings else "Every measurable principle passes.")
     if "--json" in argv:
-        Path(argv[argv.index("--json") + 1]).write_text(json.dumps(findings, indent=2))
+        Path(argv[argv.index("--json") + 1]).write_text(json.dumps(findings, indent=2), encoding="utf-8")
     return 1 if fails else 0
 
 

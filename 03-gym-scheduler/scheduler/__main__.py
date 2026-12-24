@@ -41,7 +41,7 @@ def main() -> None:
         print("  - " + msg)
 
     if args.out:
-        with open(args.out, "w", newline="") as f:
+        with open(args.out, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(["Name", "Employee XRefCode", "Area", "Break", "Start", "End"])
             for b in sorted(plan.breaks, key=lambda b: b.start):

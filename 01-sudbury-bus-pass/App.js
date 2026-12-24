@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
-import { BackHandler } from 'react-native';
+import { BackHandler, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StripeProvider } from '@stripe/stripe-react-native';
 import { getSession, getPendingCode, getSavedLanguage } from './src/services/session';
@@ -75,6 +75,9 @@ function App() {
             title="NorthRoute" tagline={t('Your bus pass, ready when you are')} label={t('NorthRoute is loading')}
             colors={{ bg: '#0B1220', text: '#F4F7FB', soft: '#93A1B8' }} />
         )}
+        {/* On tablets, foldables and Chromebooks, keep the pass in one comfortable column instead of stretching it. */}
+        <View style={{ flex: screen === 'loading' ? 0 : 1, backgroundColor: '#0B1220' }}>
+        <View style={{ flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
         <Fragment key={langKey}>
         {screen === 'language' && (
           <LanguageScreen onDone={(code) => { setSavedLang(code); setLangKey(code); setScreen('onboarding'); }} />
@@ -105,6 +108,8 @@ function App() {
             onSignedOut={() => { setSession(null); setScreen('onboarding'); }} />
         )}
         </Fragment>
+        </View>
+        </View>
       </StripeProvider>
     </SafeAreaProvider>
   );

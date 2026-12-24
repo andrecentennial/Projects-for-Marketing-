@@ -8,7 +8,7 @@ h2 { font-size: clamp(38px, 10vw, 76px); margin-bottom: 22px; }
 
 .hero { display: grid; gap: 20px; padding-block: 14px 56px; overflow: hidden; }
 /* Sign-painter lettering: a hard offset shade, like a hand-painted shop front. */
-h1 { font-size: clamp(60px, 18.5vw, 178px); line-height: .88; letter-spacing: -.02em; color: var(--sorrel); text-shadow: .035em .035em 0 #fff, .07em .07em 0 var(--burnt); margin-bottom: 30px; }
+h1 { font-size: clamp(48px, 18.5vw, 178px); line-height: .88; letter-spacing: -.02em; color: var(--sorrel); text-shadow: .035em .035em 0 #fff, .07em .07em 0 var(--burnt); margin-bottom: 30px; }
 .hero p { max-width: 36ch; font-size: 20px; }
 #open-now { font-weight: 700; margin: 12px 0 20px; }
 .plate { width: min(112%, 620px); max-width: none; justify-self: center; }

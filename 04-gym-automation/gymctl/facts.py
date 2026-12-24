@@ -14,7 +14,7 @@ CONTENT = Path(__file__).resolve().parent / "content.json"
 
 def load(path: Path = CONTENT) -> dict:
     try:
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return {}
 

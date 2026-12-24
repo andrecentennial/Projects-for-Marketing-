@@ -76,7 +76,7 @@ def main() -> None:
         data = {"plans": plans, "targets": {str(t): run("autopilot", target=t / 100) for t in (80, 85, 90, 95, 97, 99)}, "tasks": {t: [v[0], v[1], v[2]] for t, v in TASKS.items()},
                 "prices": {m: [prices.models[m]["input"], prices.models[m]["output"]] for m in (HAIKU, SONNET, OPUS)}, "checked": prices.checked, "source": prices.source}
         out = Path(__file__).resolve().parent.parent / "demo.js"
-        out.write_text("// Written by: python -m autopilot.simulate --web\nconst DEMO = " + json.dumps(data, separators=(",", ":")) + ";\n")
+        out.write_text("// Written by: python -m autopilot.simulate --web\nconst DEMO = " + json.dumps(data, separators=(",", ":")) + ";\n", encoding="utf-8")
         print("Wrote", out.name)
 
 

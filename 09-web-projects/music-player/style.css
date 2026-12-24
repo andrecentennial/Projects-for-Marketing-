@@ -37,3 +37,13 @@ h2 { font-size: 34px; font-weight: 800; letter-spacing: -.045em; margin-bottom: 
   #disc { width: min(34vw, 42vh); margin: 0 auto 18px 0; }
   .library { padding: 60px 44px; }
 }
+/* A phone on its side: the record on the left, the controls beside it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  main { display: block; }
+  .now { position: static; height: auto; display: grid; grid-template-columns: min(34vw, 62vh) minmax(0, 1fr); column-gap: 28px; padding: 6px 20px 14px; align-items: center; }
+  .now .home { position: static; min-height: 36px; }
+  .now > * { grid-column: 2; } .now > .home { grid-column: 1 / -1; }
+  #disc { grid-column: 1; grid-row: 2 / 8; width: 100%; margin: 0; align-self: start; }
+  h1 { font-size: 30px; } #seek { margin-top: 0; } .buttons { margin: 4px 0 8px; } .now #play { min-height: 50px; }
+  .library { padding: 20px 20px 50px; }
+}

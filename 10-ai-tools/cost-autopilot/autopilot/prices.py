@@ -8,7 +8,7 @@ class PriceList:
     """Prices live in prices.json, with the date they were checked, because they change."""
 
     def __init__(self, path: str | Path | None = None):
-        data = json.loads(Path(path or Path(__file__).with_name("prices.json")).read_text())
+        data = json.loads(Path(path or Path(__file__).with_name("prices.json")).read_text(encoding="utf-8"))
         self.models, self.checked, self.source = data["models"], data["checked"], data["source"]
 
     def cost(self, model: str, usage: dict) -> float:

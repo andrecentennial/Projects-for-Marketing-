@@ -39,3 +39,9 @@ select { width: 100%; min-height: 50px; margin-top: 4px; padding: 0 10px; border
 dialog { border: 0; border-radius: 10px; padding: 18px; background: #fff4e3; color: #3d0f1b; font-weight: 800; text-align: center; }
 dialog::backdrop { background: rgb(40 8 16 / .6); }
 dialog button { width: 66px; height: 66px; border: 0; border-radius: 6px; background: var(--dark); }
+/* A phone on its side: the whole board on the right, everything else on the left. */
+@media (orientation: landscape) and (max-height: 500px) {
+  main { grid-template-columns: minmax(0, 1fr) minmax(0, calc(100vh - 82px)); grid-template-rows: auto 1fr; gap: 6px 24px; padding: 6px 14px 20px; max-width: none; }
+  .table { grid-column: 2; grid-row: 1 / 3; } .taken { min-height: 28px; }
+  h1 { font-size: 34px; } #status { font-size: 19px; }
+}

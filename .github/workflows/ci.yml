@@ -99,6 +99,72 @@ jobs:
       - run: python -m unittest -v
         working-directory: ${{ matrix.project }}
 
+  devices:
+    name: Every device (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]   # Chrome and Edge, Safari's engine, Firefox
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && python -m playwright install --with-deps ${{ matrix.browser }}
+      - run: python3 tools/device_check.py ${{ matrix.browser }}
+
+  computers:
+    name: Tools run on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]   # Linux is covered by the jobs above
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Python tools
+        run: |
+          failed=0
+          for p in 03-gym-scheduler 04-gym-automation 10-ai-tools/semantic-cache 10-ai-tools/cost-autopilot 10-ai-tools/regression-detector 10-ai-tools/failure-forensics 10-ai-tools/self-healing-docs; do
+            echo "== $p"; (cd "$p" && python -m unittest) || failed=1
+          done
+          exit $failed
+      - name: JavaScript projects
+        run: |
+          failed=0
+          for p in 01-sudbury-bus-pass 02-drecoszns-solar 03-gym-scheduler 06-math-tutor-chatbot 08-creator-toolkit 09-web-projects; do
+            echo "== $p"; (cd "$p" && node --test tests/*.test.js) || failed=1
+          done
+          exit $failed
+
+  phone-apps:
+    name: App builds for iPhone and Android (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [01-sudbury-bus-pass, 02-drecoszns-solar]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci && npx expo export --platform ios --platform android
+        working-directory: ${{ matrix.app }}
+        env:
+          CI: 1
+          EXPO_NO_TELEMETRY: 1
+
   docker:
     name: Server images build and start
     runs-on: ubuntu-latest

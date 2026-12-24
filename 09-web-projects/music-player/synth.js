@@ -11,6 +11,7 @@ const Synth = (() => {
 
   function wake() { // browsers only allow sound after a tap, so this runs on Play
     if (!ctx) {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: play even when the silent switch is on
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       const squash = ctx.createDynamicsCompressor();
       master = ctx.createGain(); analyser = ctx.createAnalyser();

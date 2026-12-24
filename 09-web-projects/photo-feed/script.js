@@ -30,7 +30,10 @@ const posts = () => [...state.mine, ...SAMPLES];
 
 // ---------- A post ----------
 const el = (tag, props = {}, ...children) => { // builds elements with textContent, so typed HTML can't run
-  const node = Object.assign(document.createElement(tag), props);
+  const { ariaLabel, ariaHidden, ...rest } = props;
+  const node = Object.assign(document.createElement(tag), rest);
+  if (ariaLabel) node.setAttribute('aria-label', ariaLabel); // older Firefox ignores the .ariaLabel shortcut
+  if (ariaHidden) node.setAttribute('aria-hidden', ariaHidden);
   node.append(...children);
   return node;
 };

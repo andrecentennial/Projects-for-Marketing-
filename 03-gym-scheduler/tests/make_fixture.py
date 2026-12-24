@@ -21,5 +21,5 @@ def build() -> dict:
 
 
 if __name__ == "__main__":
-    (ROOT / "tests" / "fixtures" / "sample_plan.json").write_text(json.dumps(build(), indent=1) + "\n")
+    (ROOT / "tests" / "fixtures" / "sample_plan.json").write_text(json.dumps(build(), indent=1) + "\n", encoding="utf-8")
     print("wrote tests/fixtures/sample_plan.json")

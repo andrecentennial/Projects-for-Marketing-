@@ -57,17 +57,17 @@ def main() -> int:
     check = "--check" in sys.argv
     stale = []
     for project, targets in TARGETS.items():
-        content = json.loads((ROOT / project / "website" / "content.json").read_text())
+        content = json.loads((ROOT / project / "website" / "content.json").read_text(encoding="utf-8"))
         for t in targets:
             path = ROOT / project / t
             want = render(content, t)
-            if path.exists() and path.read_text() == want:
+            if path.exists() and path.read_text(encoding="utf-8") == want:
                 continue
             if check:
                 stale.append(str(path.relative_to(ROOT)))
             else:
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(want)
+                path.write_text(want, encoding="utf-8")
                 print("updated", path.relative_to(ROOT))
     if stale:
         print("Out of date (run python3 tools/sync_content.py):\n  " + "\n  ".join(stale))

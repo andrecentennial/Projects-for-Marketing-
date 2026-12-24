@@ -20,7 +20,12 @@
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; } .row > * { flex: 1 1 160px; }
     .kpis { display: flex; gap: 12px; flex-wrap: wrap; } .kpis div { background: var(--bg); border-radius: 10px; padding: 10px 14px; min-width: 120px; } .kpis b { display: block; font-size: 24px; }
     .err { color: #c0392b; font-weight: 600; } .scroll { overflow-x: auto; }
-  </style>
+/* Browsers from before 2024 don't know light-dark(), so they get the same colours the long way. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root { --bg: #f4f7f7; --panel: #fff; --ink: #0c1416; --muted: #4d6365; --line: #d9e4e3; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0c1416; --panel: #13201f; --ink: #e8f3f2; --muted: #9fb7b6; --line: #24393a; } }
+}
+</style>
 </head>
 <body>
   <main>

@@ -79,6 +79,7 @@ def head_block(folder: str, c: dict, title: str) -> str:
         '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
         f'<meta property="og:image:alt" content="{e(seo["name"])}: {e(seo["description"])}">',
         '<meta name="twitter:card" content="summary_large_image">',
+        '<script src="../../shared/older-browsers.js" defer></script>',
         f'<link rel="stylesheet" href="../../shared/site-content.css">',
         '<link rel="stylesheet" href="../../shared/motion.css">',
         '<link rel="icon" type="image/png" href="favicon.png">',
@@ -139,8 +140,8 @@ def replace_block(page: str, start: str, end: str, block: str, anchor: str) -> s
 
 def render(folder: str) -> tuple[Path, str]:
     page_path = ROOT / folder / "website" / "index.html"
-    c = json.loads((ROOT / folder / "website" / "content.json").read_text())
-    page = page_path.read_text()
+    c = json.loads((ROOT / folder / "website" / "content.json").read_text(encoding="utf-8"))
+    page = page_path.read_text(encoding="utf-8")
     title = re.search(r"<title>(.*?)</title>", page, re.S).group(1).strip()
     page = re.sub(r'\n?<meta name="description" content="[^"]*">', "", page) if "<!-- seo:start" not in page else page
     page = replace_block(page, "<!-- seo:start", "<!-- seo:end -->", head_block(folder, c, html.unescape(title)), "</head>")
@@ -158,7 +159,7 @@ def render(folder: str) -> tuple[Path, str]:
 
 def og_image(folder: str) -> None:
     from PIL import Image, ImageDraw, ImageFont  # only needed when making images
-    c = json.loads((ROOT / folder / "website" / "content.json").read_text())
+    c = json.loads((ROOT / folder / "website" / "content.json").read_text(encoding="utf-8"))
     accent = c.get("theme", {}).get("accent", "#5b5bd6")
     W, H = 1200, 630
     img = Image.new("RGB", (W, H), "#121318")
@@ -204,11 +205,11 @@ def main() -> int:
     for content in sorted(ROOT.glob("0*/website/content.json")):
         folder = content.parent.parent.name
         path, page = render(folder)
-        if path.read_text() != page:
+        if path.read_text(encoding="utf-8") != page:
             if check:
                 stale.append(str(path.relative_to(ROOT)))
             else:
-                path.write_text(page)
+                path.write_text(page, encoding="utf-8")
                 print("baked", path.relative_to(ROOT))
         if not check:
             og_image(folder)

@@ -127,7 +127,7 @@ class Simulation(unittest.TestCase):
         self.assertGreater(auto["good"], opus["good"] - 0.01)
 
     def test_example_settings_load(self):
-        with open("autopilot.example.json") as f:
+        with open("autopilot.example.json", encoding="utf-8") as f:
             Service(json.load(f), send=lambda b: (200, reply("x")))
 
 

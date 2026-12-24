@@ -27,13 +27,13 @@ class Operators:
     def __init__(self, path: Path, clock=time.time):
         self.path = Path(path)
         self.clock = clock
-        self.data = json.loads(self.path.read_text()) if self.path.exists() else {}
+        self.data = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
 
     def __bool__(self):
         return bool(self.data)
 
     def _save(self):
-        self.path.write_text(json.dumps(self.data, indent=2))
+        self.path.write_text(json.dumps(self.data, indent=2), encoding="utf-8")
         try:
             os.chmod(self.path, 0o600)
         except OSError:

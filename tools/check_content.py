@@ -34,7 +34,7 @@ def check(path: Path) -> tuple[list, list]:
     errors, warnings = [], []
     name = str(path.relative_to(ROOT))
     try:
-        c = json.loads(path.read_text())
+        c = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
         return [f"{name}: invalid JSON ({e})"], []
 
