@@ -283,6 +283,14 @@ function App() {
               <Text style={{ color: C.onDeep, marginTop: 8 }}>
                 Estimates only. Get a quote from a certified installer before buying.
               </Text>
+              <Tap onPress={() => Linking.openURL(SITE + '#quote')} accessibilityRole="link" hitSlop={8}
+                accessibilityHint="Opens the Drecoszns website" style={{ marginTop: 8, minHeight: 44, justifyContent: 'center' }}>
+                <Text style={{ color: C.onDeep, fontWeight: '700', textDecorationLine: 'underline' }}>Got a quote? Check if it's fair ›</Text>
+              </Tap>
+              <Tap onPress={() => Linking.openURL(SITE + '#bill')} accessibilityRole="link" hitSlop={8}
+                accessibilityHint="Opens the Drecoszns website" style={{ minHeight: 44, justifyContent: 'center' }}>
+                <Text style={{ color: C.onDeep, fontWeight: '700', textDecorationLine: 'underline' }}>Check a JPS bill (PDF) ›</Text>
+              </Tap>
             </View></Appear>
           )}
 

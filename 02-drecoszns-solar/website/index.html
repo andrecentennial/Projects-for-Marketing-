@@ -96,7 +96,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 </style>
 <header class="hero">
   <div class="wrap">
-    <div class="top"><b><span aria-hidden="true">☀</span> Drecoszns</b><span><a href="#bill">Check a JPS bill</a> · <a href="#calc">Try the calculator</a></span></div>
+    <div class="top"><b><span aria-hidden="true">☀</span> Drecoszns</b><span><a href="#bill">Check a JPS bill</a> · <a href="#quote">Check a quote</a> · <a href="#calc">Calculator</a></span></div>
     <div class="hgrid">
       <div class="pad">
         <h1>Solar for <em>every season.</em></h1>
@@ -407,6 +407,89 @@ import { parseJpsBill, checkJpsBill, solarWhatIf, monthlyKwh, fmt } from '../src
     $('calc').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     $('kwh').focus({ preventScroll: true });
   });
+}
+</script>
+
+<style>
+#quote{padding:10px 0 70px}
+#quote h2{font-size:clamp(32px,4.5vw,48px);font-weight:800;margin-bottom:10px}
+#quote form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px}
+#quote .optional{grid-column:1/-1;color:var(--muted);font-size:15px;margin:4px 0 -4px}
+#quote .actions{grid-column:1/-1}
+#quote .q-btn{background:var(--green-text);color:light-dark(#fff,#0d1a12);border:0;font:inherit;font-weight:800;border-radius:999px;padding:12px 22px;min-height:48px;cursor:pointer;white-space:nowrap}
+#qerr{min-height:1.5em;font-weight:600;color:light-dark(#b00020,#ff8a80);margin:10px 0 0}
+#qout{display:grid;gap:12px;margin-top:18px}
+#qout[hidden]{display:none}
+#qout .verdict{border-radius:16px;padding:14px 16px;font-weight:700}
+#qout .verdict.ok{background:light-dark(#e6f4ec,#13281e);color:var(--green-text)}
+#qout .verdict.warn{background:light-dark(#fff4e0,#2b2210);color:light-dark(#7a4b00,#f0c45c)}
+#qout .verdict.bad{background:light-dark(#fdecea,#2d1614);color:light-dark(#8c1d18,#ffb4ab)}
+.qcheck{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--green-text);border-radius:14px;padding:12px 14px}
+.qcheck.warn{border-left-color:light-dark(#c98500,#f0c45c)}
+.qcheck.bad{border-left-color:light-dark(#b3261e,#ff8a80)}
+.qcheck b{display:block}
+.qcheck p{margin:4px 0 0}
+.qcheck .ask{color:var(--muted);font-size:15px}
+</style>
+<section id="quote" aria-labelledby="quote-h"><div class="wrap">
+  <h2 id="quote-h">Is my installer's quote fair?</h2>
+  <p class="lead">Type in the numbers from a solar quote. We check the price, the panel count, the inverter and the promised output against the same figures as the calculator above, and tell you what to ask.</p>
+  <form id="qform" novalidate>
+    <label>City <select id="q-region"></select></label>
+    <label>System size (kW) <input id="q-kw" inputmode="decimal" placeholder="e.g. 5.2" required></label>
+    <label>Total price <input id="q-price" inputmode="decimal" placeholder="e.g. 1,560,000" required></label>
+    <p class="optional">Optional, if the quote shows them:</p>
+    <label>Number of panels <input id="q-panels" inputmode="numeric"></label>
+    <label>Watts per panel <input id="q-watts" inputmode="numeric" placeholder="e.g. 430"></label>
+    <label>Inverter size (kW) <input id="q-inv" inputmode="decimal"></label>
+    <label>Battery included (kWh) <input id="q-bat" inputmode="decimal" placeholder="0 if none"></label>
+    <label>Promised output (kWh a month) <input id="q-out" inputmode="decimal"></label>
+    <div class="actions"><button class="q-btn" type="submit">Check this quote</button></div>
+  </form>
+  <p id="qerr" role="alert"></p>
+  <div id="qout" hidden aria-live="polite">
+    <div id="q-verdict" class="verdict"></div>
+    <div id="q-checks" style="display:grid;gap:10px"></div>
+    <p id="q-paper" class="qcheck"></p>
+  </div>
+</div></section>
+<script type="module">
+import { checkQuote } from '../src/lib/quoteCheck.js';
+import { REGIONS } from '../src/lib/regions.js';
+{
+  const $ = (id) => document.getElementById(id);
+  $('q-region').replaceChildren(...Object.entries(REGIONS).map(([id, r]) => Object.assign(document.createElement('option'), { value: id, textContent: r.label })));
+  const n = (id) => { const v = $(id).value.replace(/[^\d.]/g, ''); return v ? Number(v) : undefined; };
+  const card = (c) => {
+    const d = document.createElement('div');
+    d.className = `qcheck ${c.level}`;
+    const b = document.createElement('b'); b.textContent = `${c.level === 'ok' ? '✓' : c.level === 'warn' ? '!' : '✗'} ${c.title}`;
+    const p = document.createElement('p'); p.textContent = c.detail;
+    d.append(b, p);
+    if (c.ask) { const a = document.createElement('p'); a.className = 'ask'; a.textContent = `Ask: ${c.ask}`; d.append(a); }
+    return d;
+  };
+  const run = (scroll) => {
+    $('qerr').textContent = '';
+    let r;
+    try {
+      r = checkQuote({ regionId: $('q-region').value, systemKw: n('q-kw'), price: n('q-price'), panels: n('q-panels'), panelWatts: n('q-watts'), inverterKw: n('q-inv'), batteryKwh: n('q-bat'), promisedKwhPerMonth: n('q-out') });
+    } catch (err) { $('qerr').textContent = err.message; $('qout').hidden = true; return; }
+    $('q-verdict').className = `verdict ${r.verdict}`;
+    $('q-verdict').textContent = r.summary;
+    $('q-checks').replaceChildren(...r.checks.map(card));
+    $('q-paper').textContent = r.paperwork;
+    $('qout').hidden = false;
+    if (scroll) $('qout').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  };
+  $('qform').addEventListener('submit', (e) => { e.preventDefault(); run(true); });
+  // Once checked, any change re-checks, so the results never describe old numbers.
+  $('qform').addEventListener('input', () => { if (!$('qout').hidden) run(false); });
+  $('qform').addEventListener('change', () => { if (!$('qout').hidden) run(false); });
+  // Keep the city in step with the calculator's country choice.
+  const syncCountry = () => { const want = $('jm')?.getAttribute('aria-pressed') === 'true' ? 'JM-' : 'CA-'; if (!$('q-region').value.startsWith(want)) { $('q-region').value = Object.keys(REGIONS).find((k) => k.startsWith(want)); if (!$('qout').hidden) run(false); } };
+  syncCountry();
+  $('jm')?.addEventListener('click', () => setTimeout(syncCountry)); $('ca')?.addEventListener('click', () => setTimeout(syncCountry));
 }
 </script>
 
