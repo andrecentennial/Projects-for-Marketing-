@@ -180,4 +180,5 @@ export const PA = {
   "Type the new password again": "ਨਵਾਂ ਪਾਸਵਰਡ ਦੁਬਾਰਾ ਲਿਖੋ",
   "The two passwords don't match.": "ਦੋਵੇਂ ਪਾਸਵਰਡ ਮੇਲ ਨਹੀਂ ਖਾਂਦੇ।",
   "Save new password": "ਨਵਾਂ ਪਾਸਵਰਡ ਸੰਭਾਲੋ",
+  "NorthRoute is starting up. Try again in a moment.": "NorthRoute ਸ਼ੁਰੂ ਹੋ ਰਿਹਾ ਹੈ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
 };

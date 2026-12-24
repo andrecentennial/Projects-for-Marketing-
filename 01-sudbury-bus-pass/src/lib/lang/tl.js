@@ -180,4 +180,5 @@ export const TL = {
   "Type the new password again": "I-type ulit ang bagong password",
   "The two passwords don't match.": "Hindi magkatugma ang dalawang password.",
   "Save new password": "I-save ang bagong password",
+  "NorthRoute is starting up. Try again in a moment.": "Nagsisimula pa ang NorthRoute. Subukan ulit maya-maya.",
 };

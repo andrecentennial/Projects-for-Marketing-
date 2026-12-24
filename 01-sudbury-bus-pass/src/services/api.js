@@ -4,25 +4,36 @@
 export const DEFAULT_API_URL = 'https://rideeasy-api.onrender.com';
 const BASE = (process.env.EXPO_PUBLIC_API_URL || DEFAULT_API_URL).replace(/\/+$/, '');
 
-// The free server sleeps after 15 minutes idle and takes up to a minute to wake. Pinging it when
-// the app opens means it's usually awake by the time someone taps Continue. Errors are ignored.
-export function wakeServer() {
-  // Resolves true once the server answers (false if it can't be reached); never throws.
-  try {
-    return fetch(`${BASE}/api/health`).then((r) => r.ok).catch(() => false);
-  } catch {
-    return Promise.resolve(false);
+// The free server sleeps after 15 quiet minutes, and its gateway answers 502 while it wakes (up
+// to about a minute). The app starts this when it opens and keeps asking until the server is
+// really up, so it's usually awake by the time someone taps Continue. Never throws.
+export async function wakeServer() {
+  const until = Date.now() + config.wakeLimitMs;
+  while (Date.now() < until) {
+    try {
+      const r = await fetch(`${BASE}/api/health`);
+      if (r.ok) return true;
+    } catch { /* offline or still waking */ }
+    await new Promise((res) => setTimeout(res, config.wakePollMs));
   }
+  return false;
 }
 
 // Bad connection: every request gives up after 15 s instead of hanging, and reads are tried
-// once more (a sleeping server or a weak signal often answers the second time). Writes are not
-// retried here; purchases carry their own key so a retry can't charge twice.
-export const config = { timeoutMs: 15_000, retryDelayMs: 1_500 };
+// once more (a weak signal often answers the second time). Writes are not retried for that,
+// and purchases carry their own key so a retry can't charge twice.
+// Sleeping server: Render's gateway answers 502/503/504 while the server wakes. Those requests
+// never reached NorthRoute, so any request (sign-up included) is safely sent again, a few times.
+export const config = {
+  timeoutMs: 15_000, retryDelayMs: 1_500,
+  wakeDelaysMs: [2_000, 4_000, 8_000, 15_000, 20_000], // about 50 s in all: a full cold start
+  wakeLimitMs: 60_000, wakePollMs: 2_000,
+};
 
 export class ApiError extends Error {
-  constructor(message, { status = 0, offline = false, code = '' } = {}) {
+  constructor(message, { status = 0, offline = false, code = '', gateway = false } = {}) {
     super(message);
+    this.gateway = gateway; // true: the hosting gateway answered, the server itself never saw it
     this.code = code;       // a stable reason from the server, e.g. NO_PASSWORD
     this.status = status;   // HTTP status, 0 when the server never answered
     this.offline = offline; // true: no connection / timed out
@@ -49,18 +60,30 @@ async function once(path, { token, method, body }) {
     clearTimeout(timer);
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(typeof data.error === 'string' ? data.error : `Request failed (${res.status})`, { status: res.status, code: typeof data.code === 'string' ? data.code : '' });
+  if (!res.ok) {
+    const ours = typeof data.error === 'string'; // NorthRoute's own errors always carry { error }
+    const gateway = !ours && [502, 503, 504].includes(res.status);
+    throw new ApiError(ours ? data.error : gateway ? 'NorthRoute is starting up. Try again in a moment.' : `Request failed (${res.status})`,
+      { status: res.status, code: typeof data.code === 'string' ? data.code : '', gateway });
+  }
   return data;
 }
 
 async function request(path, { token, method = 'GET', body } = {}) {
-  try {
-    return await once(path, { token, method, body });
-  } catch (e) {
-    const retryable = method === 'GET' && (e.offline || e.status >= 500);
-    if (!retryable) throw e;
-    await new Promise((r) => setTimeout(r, config.retryDelayMs));
-    return once(path, { token, method, body });
+  let readRetried = false;
+  for (let wake = 0; ; ) {
+    try {
+      return await once(path, { token, method, body });
+    } catch (e) {
+      if (e.gateway && wake < config.wakeDelaysMs.length) {
+        await new Promise((r) => setTimeout(r, config.wakeDelaysMs[wake++]));
+        continue;
+      }
+      const retryable = method === 'GET' && !readRetried && (e.offline || e.status >= 500);
+      if (!retryable) throw e;
+      readRetried = true;
+      await new Promise((r) => setTimeout(r, config.retryDelayMs));
+    }
   }
 }
 

@@ -180,4 +180,5 @@ export const ES = {
   "Type the new password again": "Escribe de nuevo la nueva contraseña",
   "The two passwords don't match.": "Las dos contraseñas no coinciden.",
   "Save new password": "Guardar la nueva contraseña",
+  "NorthRoute is starting up. Try again in a moment.": "NorthRoute se está iniciando. Inténtalo de nuevo en un momento.",
 };

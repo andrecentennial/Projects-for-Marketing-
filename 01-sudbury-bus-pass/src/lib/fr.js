@@ -193,4 +193,5 @@ export const FR = {
   "Type the new password again": "Retapez le nouveau mot de passe",
   "The two passwords don't match.": "Les deux mots de passe ne correspondent pas.",
   "Save new password": "Enregistrer le nouveau mot de passe",
+  "NorthRoute is starting up. Try again in a moment.": "NorthRoute démarre. Réessayez dans un instant.",
 };

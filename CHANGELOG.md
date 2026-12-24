@@ -2,6 +2,11 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## NorthRoute: no errors while the server wakes — 2026-12-24
+
+- On the free plan the server sleeps after 15 quiet minutes, and while it wakes Render's gateway answers **502 Bad Gateway**. Sign-up, sign-in and "Forgot password" were sent once, so the first person after a quiet spell got an error. Now any request the gateway bounces (it never reached NorthRoute, so it's safe) is sent again for up to about 50 seconds, and the launch screen keeps checking until the server is really up. NorthRoute's own errors are never retried, and a purchase keeps its key so it still can't charge twice. 5 new tests (27 total).
+- Quotie: the server's package name and the v2.0 release notes said "Mathbuddy"; now "Quotie". The web address stays `mathbuddy-uscx.onrender.com`, since a free Render address can't be renamed (a custom domain like quotie.ca would replace it).
+
 ## The Jamaican restaurant is now 87Fix — 2026-12-24
 
 - New name and logo. 876 is Jamaica's area code, and to fix a plate is to serve one. The F is drawn so its curve closes into a 6.

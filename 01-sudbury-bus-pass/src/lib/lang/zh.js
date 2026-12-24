@@ -180,4 +180,5 @@ export const ZH = {
   "Type the new password again": "再次输入新密码",
   "The two passwords don't match.": "两次输入的密码不一致。",
   "Save new password": "保存新密码",
+  "NorthRoute is starting up. Try again in a moment.": "NorthRoute 正在启动。请稍后再试。",
 };
