@@ -2,6 +2,12 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## AI tools: five Python tools for running AI in production — 2026-12-23
+
+- **New folder `10-ai-tools/`**: semantic cache, LLM cost autopilot (a proxy for the Claude API), model regression detector, failure forensics and self-healing docs. Standard library only.
+- Each has tests, a README with its limits, and an interactive demo page fed by the tool's own output.
+- The self-healing docs tool checks the READMEs of all five on every push.
+
 ## Web projects: fifteen small sites and games — 2026-12-23
 
 - **New folder `09-web-projects/`** in plain HTML, CSS and JavaScript, with an index page: survey form, quiz, photo gallery, countdown, login form, Jamaican restaurant, portfolio, online shop, landing page, solar system, chess, parallel parking, dashboard, photo feed and music player.

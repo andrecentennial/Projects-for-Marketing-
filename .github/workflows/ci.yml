@@ -90,7 +90,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        project: [03-gym-scheduler, 04-gym-automation]
+        project: [03-gym-scheduler, 04-gym-automation, 10-ai-tools/semantic-cache, 10-ai-tools/cost-autopilot, 10-ai-tools/regression-detector, 10-ai-tools/failure-forensics, 10-ai-tools/self-healing-docs]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

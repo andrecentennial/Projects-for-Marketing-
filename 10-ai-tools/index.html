@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Five AI engineering tools by Andre Blake</title>
+  <meta name="description" content="Small, tested Python tools for running AI in production: semantic cache, cost autopilot, regression detector, failure forensics and self-healing docs.">
+  <link rel="icon" type="image/png" href="../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="shared/base.css">
+  <link rel="stylesheet" href="shared/tool.css">
+  <style>
+    :root { --deep: #16181d; --pale: #eef0f3; }
+    .top { background: #ffd35c; color: var(--ink); --focus: #16181d; } h1 { max-width: 11ch; }
+    main { padding-inline: 0; padding-block: 0; max-width: none; }
+    .tool { display: block; color: #fff; text-decoration: none; background: var(--c); padding: 34px max(20px, calc((100vw - 1120px) / 2)); --focus: #fff; }
+    .tool:focus-visible { outline-offset: -6px; }
+    .tool strong { display: block; font-size: clamp(36px, 9vw, 76px); font-weight: 800; letter-spacing: -.045em; line-height: 1; margin-bottom: 10px; text-decoration: underline transparent 4px; text-underline-offset: 8px; transition: text-decoration-color .15s ease-out; }
+    .tool:hover strong { text-decoration-color: #ffd35c; } .tool span { font-size: 19px; display: block; max-width: 48ch; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../07-portfolio-website/">Andre Blake’s portfolio</a>
+    <h1>Tools that keep AI honest</h1>
+    <p>Five small Python tools for the problems you meet after the demo works: cost, quality drops, mystery failures and stale docs. Each one has a demo you can play with.</p>
+  </header>
+  <main>
+    <a class="tool" href="semantic-cache/" style="--c:#00545a"><strong>Semantic cache</strong><span>Never pay twice for the same question. Learns when an old answer is safe to reuse.</span></a>
+    <a class="tool" href="cost-autopilot/" style="--c:#14532d"><strong>Cost autopilot</strong><span>Sends each request to the cheapest model that has proven it can do the job.</span></a>
+    <a class="tool" href="regression-detector/" style="--c:#7a1f3d"><strong>Regression detector</strong><span>Tells a real drop in quality from bad luck when you change a model or prompt.</span></a>
+    <a class="tool" href="failure-forensics/" style="--c:#1d2a56"><strong>Failure forensics</strong><span>Finds the step that broke an AI pipeline, not just the step where it showed.</span></a>
+    <a class="tool" href="self-healing-docs/" style="--c:#4a2380"><strong>Self-healing docs</strong><span>Spots docs that no longer match the code, and repairs the safe ones.</span></a>
+  </main>
+  <footer><a href="https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/10-ai-tools">Code on GitHub</a></footer>
+</body>
+</html>

@@ -32,6 +32,8 @@ PAGES = [
     "09-web-projects/parallel-parking/", "09-web-projects/photo-feed/", "09-web-projects/photo-gallery/",
     "09-web-projects/portfolio/", "09-web-projects/quiz/", "09-web-projects/solar-system/",
     "09-web-projects/survey-form/",
+    "10-ai-tools/", "10-ai-tools/semantic-cache/", "10-ai-tools/cost-autopilot/",
+    "10-ai-tools/regression-detector/", "10-ai-tools/failure-forensics/", "10-ai-tools/self-healing-docs/",
     "legal/terms.html",
     "03-gym-scheduler/website/privacy.html", "04-gym-automation/website/privacy.html", "05-roblox-games/website/privacy.html",
     "06-math-tutor-chatbot/website/privacy.html", "07-portfolio-website/privacy.html", "08-creator-toolkit/privacy.html",

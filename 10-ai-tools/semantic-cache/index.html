@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semantic cache for LLM APIs</title>
+  <meta name="description" content="See which questions a semantic cache would answer again, and why a single similarity cut-off gets some wrong.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/tool.css">
+  <style>
+    :root { --deep: #00545a; --pale: #dff1ee; }
+    #near li { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    #near .track { grid-column: 1 / -1; position: relative; height: 10px; border-radius: 10px; background: #e6e9ec; }
+    #near .track i { display: block; height: 100%; border-radius: 10px; background: var(--deep); }
+    #near .track b { position: absolute; top: -5px; width: 3px; height: 20px; background: var(--ink); }
+    #near .why { grid-column: 1 / -1; font-size: 16px; }
+    .try { display: grid; gap: 22px; margin-top: 18px; } @media (min-width: 900px) { .try { grid-template-columns: 1fr 1.4fr; gap: 56px; } }
+  </style>
+  <script src="demo.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../">All AI tools</a>
+    <h1>Never pay twice for the same question</h1>
+    <p>People ask the same thing in different words. This cache spots that and reuses the answer, but only once it has learned that reuse is safe.</p>
+  </header>
+  <main>
+    <section>
+      <h2>Try a cut-off</h2>
+      <p>The usual semantic cache reuses an answer when two questions score above one number. Pick a question, move the number, and look for wrong reuse.</p>
+      <div class="try">
+        <div>
+          <label>Someone asks<select id="question"></select></label>
+          <p style="margin-top:20px"><label for="cut">Reuse above <output id="cut-out"></output></label></p>
+          <input id="cut" type="range" min="50" max="95" step="5" value="70">
+          <p id="score" role="status"></p>
+        </div>
+        <ul id="near" aria-label="Closest saved questions"></ul>
+      </div>
+    </section>
+    <section>
+      <h2>Savings against mistakes</h2>
+      <p>Each dot is a full run of 3,000 simulated questions. Further right means more answers reused. Higher up means more of them wrong.</p>
+      <div id="chart"></div>
+      <p class="note">A perfectly tuned cut-off does well, but you’d have to label your own traffic to find it, and one step off costs a lot. This cache asks for an error limit instead, and stayed under all three.</p>
+      <details><summary class="go" style="margin-top:14px">See the numbers</summary><div class="scroll"><table id="table"></table></div></details>
+    </section>
+    <section>
+      <h2>How trust builds</h2>
+      <p>A saved question starts out untrusted. Each time reuse would have been right, the cache rechecks a little less.</p>
+      <p style="margin-top:14px"><label for="seen">After <output id="seen-out"></output> right answers in a row</label></p>
+      <input id="seen" type="range" min="0" max="60" step="2" value="0">
+      <p id="trust" role="status"></p>
+    </section>
+    <section>
+      <h2>Use it</h2>
+      <pre tabindex="0">from semcache import SemanticCache
+
+cache = SemanticCache("cache.db", max_error=0.02)
+answer, result = cache.ask(question, call_my_llm, scope="support-v3")</pre>
+      <p class="note">The scores here come from a simple built-in word matcher. For real traffic you’d plug in a trained embedding model. The method follows <a href="https://arxiv.org/abs/2502.03771">vCache</a>, a 2026 paper from UC Berkeley and others.</p>
+    </section>
+  </main>
+  <footer><a href="https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/10-ai-tools/semantic-cache">Code and instructions</a><a href="../">All AI tools</a></footer>
+</body>
+</html>

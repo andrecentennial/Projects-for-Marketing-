@@ -1,0 +1,12 @@
+{
+  "usual": "claude-opus-5-6",
+  "cheaper": ["claude-haiku-5-5", "claude-sonnet-5-6"],
+  "target": 0.95,
+  "trial_share": 0.1,
+  "daily_budget": 20,
+  "tasks": {
+    "sort-ticket": {"one_of": ["billing", "bug", "how-to", "other"]},
+    "extract-invoice": {"json_with": ["vendor", "date", "total"]},
+    "summarise-call": {"length": [20, 150]}
+  }
+}

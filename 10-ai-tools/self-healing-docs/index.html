@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-healing technical documentation</title>
+  <meta name="description" content="Change the code, watch the docs go stale, then heal them.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/tool.css">
+  <style>
+    :root { --deep: #4a2380; --pale: #efe7fa; }
+    #doc { white-space: pre-wrap; overflow-wrap: anywhere; margin: 16px 0; padding: 18px; border: 2px solid var(--deep); border-radius: 10px; line-height: 1.7; }
+    #doc mark { padding: 2px 4px; border-radius: 4px; color: inherit; background: #ffd5d8; text-decoration: underline wavy var(--bad) 1.5px; text-underline-offset: 4px; }
+    #doc mark.healed { background: #c9efd4; text-decoration: none; } #doc mark.person { background: #ffe39a; text-decoration: underline 2px #8a5a00; }
+    #change li { padding: 10px 0; border-bottom: 1px solid var(--line); } #change del { color: var(--bad); } #change ins { color: var(--good); text-decoration: none; font-weight: 600; }
+    #found li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  </style>
+  <script src="demo.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../">All AI tools</a>
+    <h1>Docs that keep up with the code</h1>
+    <p>This compares your docs with your code, repairs whatever has one safe answer, and hands the rest to a person.</p>
+  </header>
+  <main>
+    <section>
+      <h2>The code changed</h2>
+      <p>Someone tidied up a small weather app. Nobody touched the README.</p>
+      <ul id="change">
+        <li><del>fetch_forecast</del> became <ins>get_forecast</ins></li>
+        <li><del>send_alert(phone, message)</del> became <ins>send_alert(phone, text, channel)</ins></li>
+        <li><del>MAX_CITIES = 5</del> became <ins>MAX_CITIES = 20</ins></li>
+        <li><del>--quiet</del> became <ins>--silent</ins>, and <del>WEATHER_KEY</del> became <ins>FORECAST_API_KEY</ins></li>
+        <li><del>setup.md</del> moved to <ins>docs/setup.md</ins></li>
+      </ul>
+    </section>
+    <section>
+      <h2>Now the README is wrong</h2>
+      <p id="state" role="status"></p>
+      <p style="margin-top:16px"><button class="go" id="heal">Heal the docs</button></p>
+      <div id="doc" class="mono"></div>
+      <h3 id="found-title"></h3>
+      <ul id="found"></ul>
+    </section>
+    <section>
+      <h2>Use it</h2>
+      <pre tabindex="0">python -m docheal remember .
+python -m docheal check .
+python -m docheal heal . --write</pre>
+      <p>It reads your code without running it. Put <code>check</code> in your build and stale docs can’t slip through. It already checks the docs for all five tools here.</p>
+    </section>
+  </main>
+  <footer><a href="https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/10-ai-tools/self-healing-docs">Code and instructions</a><a href="../">All AI tools</a></footer>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM cost autopilot</title>
+  <meta name="description" content="Watch an autopilot move LLM requests to cheaper models once they have proven they can do the job.">
+  <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/tool.css">
+  <style>
+    :root { --deep: #14532d; --pale: #e3f3df; }
+    #mix { display: grid; gap: 18px; margin-top: 18px; } #mix .bar { display: flex; gap: 2px; height: 34px; margin-top: 6px; }
+    #mix i { display: block; min-width: 2px; border-radius: 3px; } .h { background: #257de0; } .s { background: #f2a600; } .o { background: #6b7280; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; } .legend i { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin-right: 8px; vertical-align: -2px; }
+    .big { font-size: clamp(38px, 9vw, 72px); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; margin-top: 12px; }
+  </style>
+  <script src="demo.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../">All AI tools</a>
+    <h1>The cheapest model that can do the job</h1>
+    <p>This proxy gives cheaper models a small share of your requests, checks their work, and hands over the rest only when they’ve earned it.</p>
+  </header>
+  <main>
+    <section>
+      <h2>Set the bar</h2>
+      <p>How often must a cheaper model’s answer pass your checks before it gets the traffic?</p>
+      <p style="margin-top:14px"><label for="target">At least <output id="target-out"></output> of the time</label></p>
+      <input id="target" type="range" min="0" max="5" value="3">
+      <p class="big" id="saved" role="status"></p>
+      <p id="detail"></p>
+      <div id="mix"></div>
+      <div class="legend"><span><i class="h"></i>Haiku 5.5</span><span><i class="s"></i>Sonnet 5.6</span><span><i class="o"></i>Opus 5.6, the usual model</span></div>
+    </section>
+    <section>
+      <h2>Cost as requests come in</h2>
+      <p>The autopilot begins at full price, then bends away as cheaper models prove themselves.</p>
+      <div id="chart"></div>
+      <div class="scroll"><table id="table"></table></div>
+      <p class="note" id="honest"></p>
+    </section>
+    <section>
+      <h2>Use it</h2>
+      <pre tabindex="0">export ANTHROPIC_API_KEY=...
+python -m autopilot.proxy --config autopilot.json</pre>
+      <p>Point your app at the proxy and name the task in a header. If a cheaper answer fails its check, the request goes to your usual model before anyone sees it.</p>
+    </section>
+  </main>
+  <footer><a href="https://github.com/andrecentennial/Projects-for-Marketing-/tree/main/10-ai-tools/cost-autopilot">Code and instructions</a><a href="../">All AI tools</a></footer>
+</body>
+</html>

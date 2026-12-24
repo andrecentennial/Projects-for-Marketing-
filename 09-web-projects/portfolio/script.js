@@ -14,6 +14,9 @@ const LINES = [
   { name: 'Play', colour: '#c2255c', stops: [
     { name: 'Bandit Breaker', about: 'An anime-style Roblox RPG where combat rewards skill instead of fast clicking.', skills: ['Luau', 'Rojo'], url: '05-roblox-games/website/' },
   ] },
+  { name: 'Running AI', colour: '#0f7c8a', stops: [
+    { name: 'AI tools', about: 'Five Python tools for AI in production: a semantic cache, a cost autopilot, a regression detector, failure forensics and self-healing docs.', skills: ['Python', 'JavaScript'], url: '10-ai-tools/' },
+  ] },
   { name: 'School and sharing', colour: '#6b3fd4', stops: [
     { name: 'Quotie', about: 'Step-by-step help for high-school math: arithmetic, equations and percentages.', skills: ['JavaScript', 'Node'], url: '06-math-tutor-chatbot/website/' },
     { name: 'Creator Toolkit', about: 'Installable web apps for planning posts and tracking which ones work.', skills: ['JavaScript'], url: '08-creator-toolkit/' },

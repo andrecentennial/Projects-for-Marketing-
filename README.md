@@ -14,6 +14,7 @@ Each folder is a standalone project with its own README, code, tests and website
 | 07 | [Portfolio](07-portfolio-website/) | Andre's site showcasing all of the above | HTML/CSS | Live | [Visit](https://andrecentennial.github.io/Projects-for-Marketing-/07-portfolio-website/) |
 | 08 | [Creator Toolkit](08-creator-toolkit/) | Content Studio, Growth Tracker and a links page for promoting the projects | JavaScript (installable web apps) | Live | [Open](https://andrecentennial.github.io/Projects-for-Marketing-/08-creator-toolkit/) |
 | 09 | [Web projects](09-web-projects/) | Fifteen small sites and games, from a survey form to a Jamaican restaurant, chess and a music player | HTML, CSS, JavaScript | Live | [Open](https://andrecentennial.github.io/Projects-for-Marketing-/09-web-projects/) |
+| 10 | [AI tools](10-ai-tools/) | Running AI in production: semantic cache, cost autopilot, regression detector, failure forensics, self-healing docs | Python, JavaScript | Working tools + tests, demos live | [Open](https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/) |
 
 More in this repo:
 
