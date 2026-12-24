@@ -9,7 +9,8 @@ function draw() {
   const target = TARGETS[$('target').value], run = DEMO.targets[target];
   $('target-out').textContent = `${target}%`;
   $('target').setAttribute('aria-valuetext', `${target}%`);
-  $('saved').textContent = `${percent(1 - run.cost / opus.cost)} saved`;
+  const saved = `${percent(1 - run.cost / opus.cost)} saved`;
+  if (window.SC) SC.tick($('saved'), saved, 450); else $('saved').textContent = saved; // the number rolls to its new value
   $('detail').textContent = `${money(run.cost)} instead of ${money(opus.cost)} for 10,000 simulated requests, with ${percent(run.good, 1)} good answers (${percent(opus.good, 1)} on Opus alone).`;
   $('mix').innerHTML = Object.entries(run.mix).map(([task, counts]) => {
     const total = Object.values(counts).reduce((a, b) => a + b), [h, s, o] = Object.values(counts).map((n) => n / total);
@@ -22,11 +23,11 @@ function draw() {
 function chart(run) {
   const W = Math.max(320, $('chart').clientWidth), H = 320, left = 46, right = 132, top = 14, bottom = 34;
   const x = (i) => left + (i / 50) * (W - left - right), y = (v) => top + (1 - v / 140) * (H - top - bottom);
-  const lines = [['Always Opus', opus, '#6b7280'], ['Always Sonnet', DEMO.plans['Always Sonnet'], '#a3a9b5'], ['Always Haiku', DEMO.plans['Always Haiku'], '#a3a9b5'], ['Autopilot', run, '#14532d']];
+  const lines = [['Always Opus', opus, '#8b93a1'], ['Always Sonnet', DEMO.plans['Always Sonnet'], '#a3a9b5'], ['Always Haiku', DEMO.plans['Always Haiku'], '#a3a9b5'], ['Autopilot', run, 'var(--tone)']];
   const ends = lines.map(([name, r]) => ({ name, y: y(r.line.at(-1)) })).sort((a, b) => a.y - b.y);
   ends.forEach((e, i) => { if (i && e.y - ends[i - 1].y < 20) e.y = ends[i - 1].y + 20; }); // keep labels apart
   $('chart').innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Line chart of total cost over 10,000 requests. Final costs are in the table below.">
-    ${[0, 40, 80, 120].map((v) => `<path d="M${left} ${y(v)}H${W - right}" stroke="#e3e5e9"/><text x="${left - 8}" y="${y(v) + 5}" text-anchor="end">$${v}</text>`).join('')}
+    ${[0, 40, 80, 120].map((v) => `<path d="M${left} ${y(v)}H${W - right}" stroke="var(--line)"/><text x="${left - 8}" y="${y(v) + 5}" text-anchor="end">$${v}</text>`).join('')}
     ${[0, 5000, 10000].map((v) => `<text x="${x(v / 200)}" y="${H - 8}" text-anchor="${v ? 'middle' : 'start'}">${v.toLocaleString()}</text>`).join('')}
     ${lines.map(([name, r, colour]) => `<path d="M${[0, ...r.line].map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('L')}" fill="none" stroke="${colour}" stroke-width="${name === 'Autopilot' ? 4 : 2}" stroke-linejoin="round"/>`).join('')}
     ${ends.map((e) => `<text class="${e.name === 'Autopilot' ? 'strong' : ''}" x="${W - right + 8}" y="${e.y + 5}">${e.name}</text>`).join('')}</svg>`;

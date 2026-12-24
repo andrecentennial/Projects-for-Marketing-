@@ -31,12 +31,12 @@ button { font: inherit; border: 0; border-radius: 10px; padding: 10px 14px; curs
 button:not(:disabled):active { transform: scale(.97); }
 .ask { position: sticky; bottom: 0; background: var(--bg); padding-top: 8px; }
 .row { display: flex; gap: 8px; }
-.row input { flex: 1; font-size: 1.1rem; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--brand-soft); background: var(--card); color: var(--ink); }
+.row input { flex: 1; min-width: 0; font-size: 1.1rem; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--brand-soft); background: var(--card); color: var(--ink); }
 .row input:focus-visible { outline: 3px solid var(--brand); }
 .row button, .next { background: var(--brand); color: white; font-weight: 600; transition: filter .15s ease-out, transform .1s ease-out; }
 .row button:hover, .next:hover, .try button:hover { filter: brightness(1.12); }
 .keys { display: flex; gap: 6px; margin-top: 8px; }
-.keys button { flex: 1; font-size: 1.1rem; }
+.keys button { flex: 1; min-width: 0; padding-inline: 4px; font-size: 1.1rem; }
 .toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--muted); font-size: .9rem; margin-bottom: 6px; }
 button:active { transform: scale(.97); }
 

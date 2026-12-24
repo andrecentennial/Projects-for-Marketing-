@@ -1,4 +1,8 @@
-:root { --teal: #00594f; --ink: #0c2b27; --mint: #d7efe6; --stop: #ffb000; --bad: #a8201a; --focus: #0c2b27; }
+:root {
+  color-scheme: light dark;
+  --teal: light-dark(#00594f, #6fd6bf); --on-teal: light-dark(#fff, #06201c); --ink: light-dark(#0c2b27, #e3f4ee); --mint: light-dark(#d7efe6, #08201c); --paper: light-dark(#fff, #113029);
+  --rail: light-dark(#a5cfc1, #2f5a50); --edge: light-dark(#5b7a73, #83aba0); --stop: #ffb000; --bad: light-dark(#a8201a, #ffa79f); --focus: var(--ink);
+}
 body { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 17px; color: var(--ink); background: var(--mint); }
 main { max-width: 620px; margin: 0 auto; padding: 12px 20px 64px; }
 h1 { font-size: clamp(38px, 10vw, 62px); font-weight: 800; letter-spacing: -.03em; margin: 12px 0 14px; }
@@ -9,30 +13,31 @@ h2:focus { outline: none; }
 /* The progress bar is a bus route: finished stops fill in. */
 .route { display: flex; justify-content: space-between; position: relative; margin: 34px 0 26px; font-size: 15px; font-weight: 600; }
 .route::before { content: ""; position: absolute; top: 10px; left: 0; right: 0; height: 8px; border-radius: 8px;
-  background: linear-gradient(to right, var(--teal) calc(var(--progress, 0) * 1%), #a5cfc1 0); }
+  background: linear-gradient(to right, var(--teal) calc(var(--progress, 0) * 1%), var(--rail) 0); }
 .route li { position: relative; padding-top: 34px; }
-.route li::before { content: ""; position: absolute; top: 0; left: 0; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 7px solid #a5cfc1; }
+.route li::before { content: ""; position: absolute; top: 0; left: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--paper); border: 7px solid var(--rail); }
 .route li:nth-child(2) { text-align: center; } .route li:nth-child(2)::before { left: calc(50% - 14px); }
 .route li:last-child { text-align: right; } .route li:last-child::before { left: auto; right: 0; }
 .route li.passed::before { border-color: var(--teal); background: var(--teal); }
 .route li[aria-current]::before { border-color: var(--teal); background: var(--stop); }
 
-form, #done { background: #fff; padding: 28px 24px; border-radius: 6px 6px 28px 28px; border-top: 10px solid var(--teal); }
+form, #done { background: var(--paper); padding: 28px 24px; border-radius: 6px 6px 28px 28px; border-top: 10px solid var(--teal); }
 .field { margin-bottom: 22px; }
 label, legend { font-weight: 600; }
 label span { font-weight: 400; }
-.field > input:not([type=range]), select, textarea { width: 100%; min-height: 50px; margin-top: 6px; padding: 10px 14px; background: #fff; border: 2px solid #5b7a73; border-radius: 8px; }
+.field > input:not([type=range]), select, textarea { width: 100%; min-height: 50px; margin-top: 6px; padding: 10px 14px; background: var(--paper); border: 2px solid var(--edge); border-radius: 8px; }
 [type=range] { width: 100%; height: 44px; accent-color: var(--teal); }
 [aria-invalid=true] { border-color: var(--bad) !important; }
 .error { color: var(--bad); font-weight: 600; font-size: 15px; }
 .error:not(:empty) { margin-top: 6px; }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
-.choices label { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; border: 2px solid #5b7a73; border-radius: 8px; font-weight: 400; cursor: pointer; }
-.choices label:has(:checked) { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 600; }
+.choices label { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; border: 2px solid var(--edge); border-radius: 8px; font-weight: 400; cursor: pointer; }
+.choices label:has(:checked) { background: var(--teal); border-color: var(--teal); color: var(--on-teal); font-weight: 600; }
 .choices input { width: 20px; height: 20px; accent-color: var(--stop); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
-.actions button { min-height: 52px; padding: 0 24px; border-radius: 26px; border: 2px solid var(--teal); background: #fff; font-weight: 600; }
-.actions .main { background: var(--teal); color: #fff; flex: 1; }
+.actions button { min-height: 52px; padding: 0 24px; border-radius: 26px; border: 2px solid var(--teal); background: var(--paper); font-weight: 600; }
+.actions .main { background: var(--teal); color: var(--on-teal); flex: 1; }
 dl { margin: 20px 0; }
-dl div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid #b9d3ca; overflow-wrap: anywhere; }
+dl div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rail); overflow-wrap: anywhere; }
 dt { font-weight: 600; }
+#done .sc-check { width: 1.1em; height: 1.1em; color: var(--teal); }

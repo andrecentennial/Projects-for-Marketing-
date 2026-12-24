@@ -5,21 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fifteen web projects by Andre Blake</title>
   <meta name="description" content="Fifteen small sites and games in plain HTML, CSS and JavaScript: a Jamaican restaurant, chess, a solar system, a music player and more.">
+  <meta name="theme-color" content="#1f4fd8">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fifteen web projects by Andre Blake">
+  <meta property="og:description" content="Fifteen small sites and games in plain HTML, CSS and JavaScript: a Jamaican restaurant, chess, a solar system, a music player and more.">
+  <meta property="og:url" content="https://andrecentennial.github.io/Projects-for-Marketing-/09-web-projects/">
+  <meta property="og:image" content="https://andrecentennial.github.io/Projects-for-Marketing-/09-web-projects/og.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="../07-portfolio-website/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="../shared/motion.css">
+  <script src="../shared/motion.js" defer></script>
   <link rel="stylesheet" href="shared/base.css">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-cards=".tilt" data-nav="Beginner#beginner|Intermediate#intermediate|Advanced#advanced" data-nav-brand="Web projects">
   <header>
     <a class="home" href="../07-portfolio-website/">Andre Blake’s portfolio</a>
     <h1>Fifteen web projects</h1>
     <p>Small sites and games in plain HTML, CSS and JavaScript. No frameworks and nothing to install, so you can open any file and read how it works.</p>
   </header>
   <main>
-    <section>
+    <section id="beginner">
       <h2>Beginner</h2>
       <ul>
         <li><a href="survey-form/"><img src="thumbs/survey-form.webp" width="390" height="500" alt="" loading="lazy"><strong>Survey form</strong><span>Steps, checks and autosave</span></a></li>
@@ -29,7 +39,7 @@
         <li><a href="login-form/"><img src="thumbs/login-form.webp" width="390" height="500" alt="" loading="lazy"><strong>Login form</strong><span>Clear errors, strength meter</span></a></li>
       </ul>
     </section>
-    <section>
+    <section id="intermediate">
       <h2>Intermediate</h2>
       <ul>
         <li><a href="jamaican-restaurant/"><img src="thumbs/jamaican-restaurant.webp" width="390" height="500" alt="" loading="lazy"><strong>Jamaican restaurant</strong><span>Menu, order and booking</span></a></li>
@@ -38,7 +48,7 @@
         <li><a href="landing-page/"><img src="thumbs/landing-page.webp" width="390" height="500" alt="" loading="lazy"><strong>Landing page</strong><span>A parcel pickup idea</span></a></li>
       </ul>
     </section>
-    <section>
+    <section id="advanced">
       <h2>Advanced</h2>
       <ul>
         <li><a href="solar-system/"><img src="thumbs/solar-system.webp" width="390" height="500" alt="" loading="lazy"><strong>Solar system</strong><span>Real orbit times</span></a></li>

@@ -37,11 +37,23 @@ function render() {
     img.src = photo.src;
     img.alt = photo.title;
     button.append(img);
-    button.addEventListener('click', () => { show(i); $('viewer').showModal(); });
+    button.addEventListener('click', () => grow(img, () => { show(i); $('viewer').showModal(); }));
     return button;
   }));
   const empty = { saved: 'Nothing saved yet. Open a photo and tap Save.', mine: 'No photos of yours yet. Tap “Add your photos”. They stay on this device.' };
   $('status').textContent = shown.length ? `${shown.length} ${shown.length === 1 ? 'photo' : 'photos'}` : empty[filter];
+}
+
+// The tapped photo grows into the viewer, where the browser supports view transitions.
+function grow(from, change) {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { change(); return; }
+  from.style.viewTransitionName = 'photo';
+  const move = document.startViewTransition(() => {
+    from.style.viewTransitionName = '';
+    change();
+    $('big').style.viewTransitionName = 'photo';
+  });
+  move.finished.finally(() => { $('big').style.viewTransitionName = ''; });
 }
 
 function show(i) {

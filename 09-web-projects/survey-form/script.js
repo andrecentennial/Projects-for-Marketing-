@@ -65,7 +65,11 @@ function show(index, focus = true) {
   document.querySelector('.route').style.setProperty('--progress', Math.min(100, index * 50));
   document.getElementById('back').hidden = index === 0;
   document.getElementById('next').textContent = index === steps.length - 1 ? 'See my answers' : 'Next';
-  if (finished) summarise();
+  if (finished) {
+    summarise();
+    const heading = done.querySelector('h2');
+    heading.innerHTML = `${window.SC ? SC.check() : ''}Your answers`;
+  }
   if (focus) (finished ? done : steps[index]).querySelector('h2').focus();
 }
 

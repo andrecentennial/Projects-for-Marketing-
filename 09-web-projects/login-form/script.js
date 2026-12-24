@@ -72,6 +72,7 @@ $('form').addEventListener('submit', (e) => {
   $('result').textContent = '';
   if (bad.length) { $(bad[0]).focus(); return; }
   $('result').textContent = signingUp ? 'All good. On a real site, your account would be created now.' : 'All good. On a real site, you would be signed in now.';
+  if (window.SC) $('result').insertAdjacentHTML('afterbegin', SC.check());
   $('password').value = '';
   drawMeter();
 });

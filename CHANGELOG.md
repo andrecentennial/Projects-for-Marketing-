@@ -2,6 +2,14 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Web projects and AI tools: modern UI pass — 2026-12-23
+
+- Both folders now use the shared interaction layer (`shared/motion.css` and `motion.js`) that the older sites have.
+- Automatic dark mode on the AI tools, the web projects index, survey, login, shop, portfolio and music player.
+- Section tabs within thumb reach on phones for the AI tools, the web projects index, the restaurant and the landing page.
+- Sliding highlights on filters, numbers that roll to their new value, check marks and confetti when something succeeds, photos that grow into the viewer, fades between pages, and link previews for sharing.
+- Fixed: Quotie's chat page no longer scrolls sideways on 320 px phones.
+
 ## Portfolio: AI tools and web projects added — 2026-12-23
 
 - The main portfolio now has cards and case studies for `10-ai-tools` and `09-web-projects`.

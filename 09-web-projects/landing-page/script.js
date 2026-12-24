@@ -47,4 +47,5 @@ document.querySelector('form').addEventListener('submit', (e) => {
   if (!code) return say('Enter a Canadian postal code like M1G 3T8.', postal);
   postal.value = code;
   say(`Looks good. A live version would add ${code} to the map. Nothing was sent.`);
+  if (window.SC) $('joined').insertAdjacentHTML('afterbegin', SC.check());
 });

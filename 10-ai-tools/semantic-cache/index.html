@@ -5,17 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Semantic cache for LLM APIs</title>
   <meta name="description" content="See which questions a semantic cache would answer again, and why a single similarity cut-off gets some wrong.">
+  <meta name="theme-color" content="#00545a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Semantic cache for LLM APIs">
+  <meta property="og:description" content="See which questions a semantic cache would answer again, and why a single similarity cut-off gets some wrong.">
+  <meta property="og:url" content="https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/semantic-cache/">
+  <meta property="og:image" content="https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/og.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../../shared/motion.css">
+  <script src="../../shared/motion.js" defer></script>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool.css">
   <style>
     :root { --deep: #00545a; --pale: #dff1ee; }
     #near li { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-    #near .track { grid-column: 1 / -1; position: relative; height: 10px; border-radius: 10px; background: #e6e9ec; }
-    #near .track i { display: block; height: 100%; border-radius: 10px; background: var(--deep); }
+    #near .track { grid-column: 1 / -1; position: relative; height: 10px; border-radius: 10px; background: var(--line); }
+    #near .track i { display: block; height: 100%; border-radius: 10px; background: var(--tone); }
     #near .track b { position: absolute; top: -5px; width: 3px; height: 20px; background: var(--ink); }
     #near .why { grid-column: 1 / -1; font-size: 16px; }
     .try { display: grid; gap: 22px; margin-top: 18px; } @media (min-width: 900px) { .try { grid-template-columns: 1fr 1.4fr; gap: 56px; } }
@@ -23,14 +33,14 @@
   <script src="demo.js" defer></script>
   <script src="script.js" defer></script>
 </head>
-<body>
+<body data-cards=".tilt" data-nav="Try it#try|Results#results|Use it#use" data-nav-brand="Semantic cache">
   <header class="top">
     <a class="home" href="../">All AI tools</a>
     <h1>Never pay twice for the same question</h1>
     <p>People ask the same thing in different words. This cache spots that and reuses the answer, but only once it has learned that reuse is safe.</p>
   </header>
   <main>
-    <section>
+    <section id="try">
       <h2>Try a cut-off</h2>
       <p>The usual semantic cache reuses an answer when two questions score above one number. Pick a question, move the number, and look for wrong reuse.</p>
       <div class="try">
@@ -43,7 +53,7 @@
         <ul id="near" aria-label="Closest saved questions"></ul>
       </div>
     </section>
-    <section>
+    <section id="results">
       <h2>Savings against mistakes</h2>
       <p>Each dot is a full run of 3,000 simulated questions. Further right means more answers reused. Higher up means more of them wrong.</p>
       <div id="chart"></div>
@@ -57,7 +67,7 @@
       <input id="seen" type="range" min="0" max="60" step="2" value="0">
       <p id="trust" role="status"></p>
     </section>
-    <section>
+    <section id="use">
       <h2>Use it</h2>
       <pre tabindex="0">from semcache import SemanticCache
 

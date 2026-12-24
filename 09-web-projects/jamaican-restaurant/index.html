@@ -5,18 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pimento Yard: Jamaican kitchen</title>
   <meta name="description" content="Pimento Yard, a sample Jamaican restaurant site with a menu, order tray and table booking.">
+  <meta name="theme-color" content="#ffc20e">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pimento Yard: Jamaican kitchen">
+  <meta property="og:description" content="Pimento Yard, a sample Jamaican restaurant site with a menu, order tray and table booking.">
+  <meta property="og:url" content="https://andrecentennial.github.io/Projects-for-Marketing-/09-web-projects/jamaican-restaurant/">
+  <meta property="og:image" content="https://andrecentennial.github.io/Projects-for-Marketing-/09-web-projects/og.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Hind:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="../../shared/motion.css">
+  <script src="../../shared/motion.js" defer></script>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
-<body>
+<body data-cards=".tilt" data-nav="Menu#menu|The fire#story|Book#book" data-nav-brand="Pimento Yard">
   <header class="top">
     <a class="home" href="../">All web projects</a>
-    <nav aria-label="Main"><a href="#menu">Menu</a><a href="#story">The fire</a><a href="#book">Book</a></nav>
   </header>
 
   <main>
@@ -48,7 +57,7 @@
 
     <section id="menu">
       <h2>Menu</h2>
-      <div class="filters" role="group" aria-label="Show">
+      <div class="filters" data-seg role="group" aria-label="Show">
         <button data-show="all" aria-pressed="true">Everything</button>
         <button data-show="mains" aria-pressed="false">Mains</button>
         <button data-show="sides" aria-pressed="false">Sides</button>

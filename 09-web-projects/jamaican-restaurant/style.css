@@ -1,13 +1,10 @@
 /* Colours from the plate: Scotch bonnet yellow, sorrel red, enamel blue, burnt pimento brown. */
-:root { --bonnet: #ffc20e; --sorrel: #b0102f; --enamel: #1746a2; --burnt: #2a1208; --leaf: #0f5c38; --focus: #1746a2; }
-html { scroll-padding-top: 12px; }
+:root { --pill: #2a1208; --sc-ink: #2a1208; --sc-panel: #fff; --sc-accent: #b0102f; --bonnet: #ffc20e; --sorrel: #b0102f; --enamel: #1746a2; --burnt: #2a1208; --leaf: #0f5c38; --focus: #1746a2; }
 body { font-family: Hind, system-ui, sans-serif; font-size: 18px; color: var(--burnt); background: var(--bonnet); }
 h1, h2 { font-family: "Bowlby One", Impact, sans-serif; font-weight: 400; }
 h2 { font-size: clamp(38px, 10vw, 76px); margin-bottom: 22px; }
 .top, section { padding-inline: max(20px, calc((100vw - 1180px) / 2)); }
 .top { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 20px; padding-top: 8px; }
-.top nav { display: flex; gap: 20px; }
-.top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: inherit; text-underline-offset: 4px; }
 
 .hero { display: grid; gap: 20px; padding-block: 14px 56px; overflow: hidden; }
 /* Sign-painter lettering: a hard offset shade, like a hand-painted shop front. */
@@ -19,12 +16,13 @@ h1 { font-size: clamp(60px, 18.5vw, 178px); line-height: .88; letter-spacing: -.
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 4px 24px 0; border: 3px solid var(--burnt); border-radius: 4px; background: #fff; color: var(--burnt); font-weight: 700; text-decoration: none; box-shadow: 4px 4px 0 var(--burnt); }
 .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--burnt); }
+.btn.sc-idle { animation: none; }
 .btn.red { background: var(--sorrel); color: #fff; }
 
 #menu { background: #fff; padding-block: 60px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.filters button { padding: 3px 16px 0; border: 2px solid var(--burnt); border-radius: 4px; background: #fff; font-weight: 500; }
-.filters [aria-pressed=true] { background: var(--burnt); color: #fff; }
+.filters button { padding: 3px 16px 0; border: 2px solid var(--burnt); border-radius: 4px; background: none; font-weight: 500; }
+.filters [aria-pressed=true] { color: #fff; }
 #dishes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); column-gap: 56px; }
 .dish { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; align-items: center; padding: 18px 0; border-bottom: 2px solid var(--burnt); }
 .dish h3 { font-size: 23px; font-weight: 700; }
@@ -65,3 +63,5 @@ dialog h2 { font-size: 36px; margin-bottom: 12px; } dialog h2:focus { outline: n
 #totals div { display: flex; justify-content: space-between; }
 #totals div:last-child { font-weight: 700; font-size: 22px; }
 #tray-note:not(:empty) { margin-bottom: 14px; font-weight: 700; }
+/* On phones the section tabs sit at the bottom, so the order button floats above them. */
+@media (max-width: 700px) { #tray-button { bottom: calc(80px + env(safe-area-inset-bottom)); } }

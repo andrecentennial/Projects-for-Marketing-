@@ -131,6 +131,7 @@ $('place').addEventListener('click', () => {
   order.clear();
   drawTray();
   $('tray-note').textContent = `Thanks! This is a demo, so no order was sent. It would have been ${money(total)}, paid at pickup.`;
+  if (window.SC) $('tray-note').insertAdjacentHTML('afterbegin', SC.check());
 });
 
 // ---------- Booking ----------
@@ -157,6 +158,7 @@ form.addEventListener('submit', (e) => {
   if (problem) { $('booked').textContent = problem[1]; problem[0].focus(); return; }
   const when = new Date(`${date.value}T12:00`).toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
   $('booked').textContent = `Table for ${people.value} on ${when} at ${time.value}, under ${name.value.trim()}. This is a demo, so nothing was booked.`;
+  if (window.SC) $('booked').insertAdjacentHTML('afterbegin', SC.check());
 });
 
 garnish(); drawMenu(); drawTray(); drawHours(); drawTimes();

@@ -91,6 +91,7 @@ function update(dt) {
 
 function finish() {
   state = 'done';
+  if (window.SC) SC.confetti(canvas);
   const gap = Math.max(0, Math.round(Parking.curbGap(car) * 100));
   const id = `parking-best-${level}`;
   let best = null;

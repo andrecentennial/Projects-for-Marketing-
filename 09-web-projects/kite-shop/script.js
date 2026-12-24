@@ -111,7 +111,7 @@ function change(key, by) {
 
 function drawCart() {
   const { count, subtotal, shipping, total } = sums();
-  $('cart-button').textContent = `Cart (${count})`;
+  if (window.SC) SC.tick($('cart-button'), `Cart (${count})`, 300); else $('cart-button').textContent = `Cart (${count})`;
   if (!count) { $('cart-body').innerHTML = '<p>Nothing in here yet. Pick a kite and it will show up.</p>'; return; }
   $('cart-body').innerHTML = `${Object.entries(cart).map(([key, n]) => {
     const [id, colour] = key.split('|');
@@ -143,7 +143,7 @@ function checkout() {
     if (problem) { e.target.querySelector('.error').textContent = problem[1]; problem[0].focus(); return; }
     cart = {};
     change('', 0);
-    $('cart-title').textContent = 'Demo order finished';
+    $('cart-title').innerHTML = `${window.SC ? SC.check() : ''}Demo order finished`;
     $('cart-body').innerHTML = '<p>The whole flow works. No order was placed and your details weren’t kept.</p>';
     $('cart-title').focus();
   });

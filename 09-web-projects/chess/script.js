@@ -100,6 +100,7 @@ function commit(move) {
   picked = null; hinted = null;
   over = Chess.result(pos, keys);
   render();
+  if (over?.winner && (rival() === 0 || over.winner === mine()) && window.SC) SC.confetti($('board'));
   computerTurn();
 }
 

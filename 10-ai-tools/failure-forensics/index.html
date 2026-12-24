@@ -5,34 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Failure forensics for AI pipelines</title>
   <meta name="description" content="Play detective: find the step that broke an AI pipeline, then see how the tool traced it and test the repair.">
+  <meta name="theme-color" content="#1d2a56">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Failure forensics for AI pipelines">
+  <meta property="og:description" content="Play detective: find the step that broke an AI pipeline, then see how the tool traced it and test the repair.">
+  <meta property="og:url" content="https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/failure-forensics/">
+  <meta property="og:image" content="https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/og.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../../shared/motion.css">
+  <script src="../../shared/motion.js" defer></script>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool.css">
   <style>
     :root { --deep: #1d2a56; --pale: #e6eaf8; }
-    #said { font-size: 20px; margin: 14px 0; padding: 16px 20px; border-radius: 10px; background: var(--pale); }
+    #said { font-size: 20px; margin: 14px 0; padding: 16px 20px; border-radius: 10px; background: var(--wash); }
     #steps { position: relative; display: grid; gap: 10px; margin: 18px 0; }
     #steps li { border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
-    #steps li > button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border: 0; background: #fff; text-align: left; font-weight: 700; font-size: 18px; }
+    #steps li > button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border: 0; background: var(--bg); text-align: left; font-weight: 700; font-size: 18px; }
     #steps span { font-weight: 400; font-size: 16px; color: var(--soft); text-align: right; } #steps dl { padding: 0 16px 14px; } #steps dt { font-weight: 700; font-size: 15px; } #steps dd { overflow-wrap: anywhere; margin-bottom: 8px; }
-    #steps .path { border-color: #e0a100; } #steps .cause { border-color: var(--bad); } #steps .cause > button { background: var(--bad); color: #fff; } #steps .cause > button span { color: #fff; } #steps .path > button { background: #fff3cf; } #steps .path > button span { color: var(--ink); }
+    #steps .path { border-color: #e0a100; } #steps .cause { border-color: var(--bad); } #steps .cause > button { background: #b3202a; color: #fff; } #steps .cause > button span { color: #fff; } #steps .path > button { background: light-dark(#fff3cf, #4d3d0c); } #steps .path > button span { color: var(--ink); }
     #finding:not(:empty) { padding: 20px 22px; border-radius: 10px; background: var(--deep); color: #fff; --focus: #fff; } #finding strong { display: block; font-size: 26px; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 8px; } #finding p + p { margin-top: 8px; }
     #finding button { margin-top: 14px; padding: 8px 18px; border: 0; border-radius: 8px; background: #ffd35c; color: var(--ink); font-weight: 700; }
   </style>
   <script src="demo.js" defer></script>
   <script src="script.js" defer></script>
 </head>
-<body>
+<body data-cards=".tilt" data-nav="Investigate#try|How#results|Use it#use" data-nav-brand="Failure forensics">
   <header class="top">
     <a class="home" href="../">All AI tools</a>
     <h1>Which step did it?</h1>
     <p>When an AI pipeline gives a bad answer, the mistake usually happened steps earlier. Look at the evidence, pick a suspect, then see what the tool found.</p>
   </header>
   <main>
-    <section>
+    <section id="try">
       <h2>Investigate a failure</h2>
       <label>Case<select id="case"></select></label>
       <p style="margin-top:18px">A customer wrote: “<span id="asked"></span>” The assistant replied:</p>
@@ -42,12 +52,12 @@
       <div id="finding" role="status"></div>
       <p id="tally" class="note"></p>
     </section>
-    <section>
+    <section id="results">
       <h2>How it works it out</h2>
       <p>It checks every step against rules, such as “did a number appear from nowhere?” and “was an error ignored?” Then it follows the data backwards from the final answer. The cause is the earliest problem that the answer depended on and that nothing later put right.</p>
       <p class="note">It names the cause correctly in all 27 test runs, but I planted those faults and wrote the rules, so that shows the tool works and isn’t a score for real pipelines. The approach follows <a href="https://www.microsoft.com/en-us/research/blog/systematic-debugging-for-ai-agents-introducing-the-agentrx-framework">AgentRx</a> from Microsoft Research.</p>
     </section>
-    <section>
+    <section id="use">
       <h2>Use it</h2>
       <pre tabindex="0">@rec.step("get_order", kind="tool", needs={"order_id": str})
 def get_order(order_id): ...

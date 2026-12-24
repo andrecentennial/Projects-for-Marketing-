@@ -5,39 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Model regression detector</title>
   <meta name="description" content="Upgrade a model or prompt in this demo and see whether it really got worse, including drops the average hides.">
+  <meta name="theme-color" content="#7a1f3d">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Model regression detector">
+  <meta property="og:description" content="Upgrade a model or prompt in this demo and see whether it really got worse, including drops the average hides.">
+  <meta property="og:url" content="https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/regression-detector/">
+  <meta property="og:image" content="https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/og.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../../shared/motion.css">
+  <script src="../../shared/motion.js" defer></script>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool.css">
   <style>
     :root { --deep: #7a1f3d; --pale: #f9e4ea; }
-    #verdict { margin: 20px 0; padding: 20px 22px; border-radius: 10px; background: var(--pale); } #verdict strong { display: block; font-size: 30px; letter-spacing: -.03em; line-height: 1.15; margin-bottom: 8px; }
+    #verdict { margin: 20px 0; padding: 20px 22px; border-radius: 10px; background: var(--wash); } #verdict strong { display: block; font-size: 30px; letter-spacing: -.03em; line-height: 1.15; margin-bottom: 8px; }
     #verdict.fail { background: var(--deep); color: #fff; } #verdict li { margin-top: 4px; }
     #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(24px, 1fr)); gap: 4px; margin: 16px 0; }
-    #grid span, #grid button { display: grid; place-items: center; height: 24px; min-height: 0; padding: 0; border: 0; border-radius: 5px; background: #e3e5e9; font-weight: 800; font-size: 15px; line-height: 1; }
-    #grid button { background: var(--bad); color: #fff; } #grid .fixed { background: #b9e3c6; color: #0a4a28; } #grid [aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 1px; }
+    #grid span, #grid button { display: grid; place-items: center; height: 24px; min-height: 0; padding: 0; border: 0; border-radius: 5px; background: light-dark(#e3e5e9, #343a46); font-weight: 800; font-size: 15px; line-height: 1; }
+    #grid button { background: #b3202a; color: #fff; } #grid .fixed { background: light-dark(#b9e3c6, #1c5a39); color: light-dark(#0a4a28, #d8f5e4); } #grid [aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 1px; }
     @media (max-width: 699px) { #grid { grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); } #grid span, #grid button { height: 36px; } }
-    #answer { min-height: 130px; } .two { display: grid; gap: 12px; margin-top: 10px; } .two > div { background: var(--pale); border-radius: 8px; padding: 12px 16px; overflow-wrap: anywhere; } @media (min-width: 700px) { .two { grid-template-columns: 1fr 1fr; } }
+    #answer { min-height: 130px; } .two { display: grid; gap: 12px; margin-top: 10px; } .two > div { background: var(--wash); border-radius: 8px; padding: 12px 16px; overflow-wrap: anywhere; } @media (min-width: 700px) { .two { grid-template-columns: 1fr 1fr; } }
   </style>
   <script src="demo.js" defer></script>
   <script src="script.js" defer></script>
 </head>
-<body>
+<body data-cards=".tilt" data-nav="Try it#try|Groups#results|Use it#use" data-nav-brand="Regression detector">
   <header class="top">
     <a class="home" href="../">All AI tools</a>
     <h1>Worse, or just unlucky?</h1>
     <p>Change a model or a prompt and scores always wobble. This tells a real drop from bad luck, and finds the ones an average hides.</p>
   </header>
   <main>
-    <section>
+    <section id="try">
       <h2>Ship it?</h2>
       <p>Three changes to a practice support assistant. The starting version passes 91% of its test questions.</p>
-      <div class="picks" role="group" aria-label="Change to test">
-        <button data-run="after-small-edit">A small prompt edit</button>
-        <button data-run="after-upgrade">A newer model</button>
-        <button data-run="after-bad-prompt">A rewritten prompt</button>
+      <div class="picks" data-seg role="group" aria-label="Change to test">
+        <button data-run="after-small-edit" aria-pressed="false">A small prompt edit</button>
+        <button data-run="after-upgrade" aria-pressed="true">A newer model</button>
+        <button data-run="after-bad-prompt" aria-pressed="false">A rewritten prompt</button>
       </div>
       <div id="verdict" role="status"></div>
       <h3 id="grid-title"></h3>
@@ -45,13 +55,13 @@
       <div id="grid"></div>
       <div id="answer"></div>
     </section>
-    <section>
+    <section id="results">
       <h2>Group by group</h2>
       <p id="range"></p>
       <div class="scroll" tabindex="0" role="region" aria-label="Results by group"><table id="groups"></table></div>
       <p class="note">The p-value is how often luck alone would produce a drop this big if nothing had really changed. Under 5% counts as a real drop. It comes from McNemar’s exact test, with Holm’s correction for checking several groups. The practice answers are written by a script, not by a real model.</p>
     </section>
-    <section>
+    <section id="use">
       <h2>Use it</h2>
       <pre tabindex="0">python -m regress compare cases.jsonl before.jsonl after.jsonl</pre>
       <p>It exits with an error when something got worse, so it can stop a deploy on its own.</p>

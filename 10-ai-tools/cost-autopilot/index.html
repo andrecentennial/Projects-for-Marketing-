@@ -5,10 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LLM cost autopilot</title>
   <meta name="description" content="Watch an autopilot move LLM requests to cheaper models once they have proven they can do the job.">
+  <meta name="theme-color" content="#14532d">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LLM cost autopilot">
+  <meta property="og:description" content="Watch an autopilot move LLM requests to cheaper models once they have proven they can do the job.">
+  <meta property="og:url" content="https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/cost-autopilot/">
+  <meta property="og:image" content="https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/og.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../../shared/motion.css">
+  <script src="../../shared/motion.js" defer></script>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool.css">
   <style>
@@ -21,31 +31,31 @@
   <script src="demo.js" defer></script>
   <script src="script.js" defer></script>
 </head>
-<body>
+<body data-cards=".tilt" data-nav="Try it#try|Results#results|Use it#use" data-nav-brand="Cost autopilot">
   <header class="top">
     <a class="home" href="../">All AI tools</a>
     <h1>The cheapest model that can do the job</h1>
     <p>This proxy gives cheaper models a small share of your requests, checks their work, and hands over the rest only when they’ve earned it.</p>
   </header>
   <main>
-    <section>
+    <section id="try">
       <h2>Set the bar</h2>
       <p>How often must a cheaper model’s answer pass your checks before it gets the traffic?</p>
       <p style="margin-top:14px"><label for="target">At least <output id="target-out"></output> of the time</label></p>
       <input id="target" type="range" min="0" max="5" value="3">
-      <p class="big" id="saved" role="status"></p>
-      <p id="detail"></p>
+      <p class="big" id="saved"></p>
+      <p id="detail" role="status"></p>
       <div id="mix"></div>
       <div class="legend"><span><i class="h"></i>Haiku 5.5</span><span><i class="s"></i>Sonnet 5.6</span><span><i class="o"></i>Opus 5.6, the usual model</span></div>
     </section>
-    <section>
+    <section id="results">
       <h2>Cost as requests come in</h2>
       <p>The autopilot begins at full price, then bends away as cheaper models prove themselves.</p>
       <div id="chart"></div>
       <div class="scroll"><table id="table"></table></div>
       <p class="note" id="honest"></p>
     </section>
-    <section>
+    <section id="use">
       <h2>Use it</h2>
       <pre tabindex="0">export ANTHROPIC_API_KEY=...
 python -m autopilot.proxy --config autopilot.json</pre>

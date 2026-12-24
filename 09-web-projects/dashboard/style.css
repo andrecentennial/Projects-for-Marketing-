@@ -33,7 +33,7 @@ svg text { fill: var(--soft); font-size: 13px; }
 #heat b:hover { outline: 2px solid var(--ink); }
 #heat span { text-align: center; } #heat .day { text-align: left; }
 .key { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; margin-top: 10px; } .key b { width: 26px; height: 14px !important; } .key span { margin: 0 6px; }
-summary { min-height: 40px; display: flex; align-items: center; font-weight: 700; }
+summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; }
 summary::before { content: "+"; width: 22px; } [open] > summary::before { content: "−"; }
 .scroll { max-height: 340px; overflow: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }

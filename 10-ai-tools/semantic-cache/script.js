@@ -23,14 +23,14 @@ function drawChart(cut) {
   const x = (v) => left + (v - 0.3) / 0.7 * (W - left - right), y = (v) => top + (1 - v / 0.29) * (H - top - bottom);
   const line = DEMO.fixed.map((r) => `${x(r.hit_rate)} ${y(r.wrong)}`).join('L');
   $('chart').innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Chart of share answered from cache against wrong answers. The numbers are in the table below.">
-    ${[0, 0.05, 0.1, 0.15, 0.2].map((v) => `<path d="M${left} ${y(v)}H${W - right}" stroke="#e3e5e9"/><text x="${left - 8}" y="${y(v) + 5}" text-anchor="end">${percent(v)}</text>`).join('')}
+    ${[0, 0.05, 0.1, 0.15, 0.2].map((v) => `<path d="M${left} ${y(v)}H${W - right}" stroke="var(--line)"/><text x="${left - 8}" y="${y(v) + 5}" text-anchor="end">${percent(v)}</text>`).join('')}
     ${[0.4, 0.6, 0.8, 1].map((v) => `<text x="${x(v)}" y="${H - 24}" text-anchor="middle">${percent(v)}</text>`).join('')}
     <text x="${left}" y="${H - 4}">Answered from cache</text>
-    <path d="M${line}" fill="none" stroke="#9aa1ad" stroke-width="2"/>
-    ${DEMO.fixed.map((r) => { const on = Math.abs(r.threshold - cut) < 0.001; return `<circle cx="${x(r.hit_rate)}" cy="${y(r.wrong)}" r="${on ? 9 : 5}" fill="${on ? '#16181d' : '#9aa1ad'}" stroke="#fff" stroke-width="2"><title>Cut-off ${r.threshold}: ${percent(r.hit_rate)} reused, ${percent(r.wrong, 1)} wrong</title></circle>`; }).join('')}
-    ${DEMO.verified.map((r) => `<circle cx="${x(r.hit_rate)}" cy="${y(r.wrong)}" r="7" fill="#00545a" stroke="#fff" stroke-width="2"><title>This cache, ${percent(r.max_error)} limit: ${percent(r.hit_rate)} reused, ${percent(r.wrong, 1)} wrong</title></circle>`).join('')}
-    <circle cx="${left + 12}" cy="${top + 8}" r="6" fill="#9aa1ad"/><text class="strong" x="${left + 26}" y="${top + 13}">One fixed cut-off</text>
-    <circle cx="${left + 12}" cy="${top + 32}" r="6" fill="#00545a"/><text class="strong" x="${left + 26}" y="${top + 37}">This cache, three limits</text></svg>`;
+    <path d="M${line}" fill="none" stroke="#8b93a1" stroke-width="2"/>
+    ${DEMO.fixed.map((r) => { const on = Math.abs(r.threshold - cut) < 0.001; return `<circle cx="${x(r.hit_rate)}" cy="${y(r.wrong)}" r="${on ? 9 : 5}" fill="${on ? 'var(--ink)' : '#8b93a1'}" stroke="var(--bg)" stroke-width="2"><title>Cut-off ${r.threshold}: ${percent(r.hit_rate)} reused, ${percent(r.wrong, 1)} wrong</title></circle>`; }).join('')}
+    ${DEMO.verified.map((r) => `<circle cx="${x(r.hit_rate)}" cy="${y(r.wrong)}" r="7" fill="var(--tone)" stroke="var(--bg)" stroke-width="2"><title>This cache, ${percent(r.max_error)} limit: ${percent(r.hit_rate)} reused, ${percent(r.wrong, 1)} wrong</title></circle>`).join('')}
+    <circle cx="${left + 12}" cy="${top + 8}" r="6" fill="#8b93a1"/><text class="strong" x="${left + 26}" y="${top + 13}">One fixed cut-off</text>
+    <circle cx="${left + 12}" cy="${top + 32}" r="6" fill="var(--tone)"/><text class="strong" x="${left + 26}" y="${top + 37}">This cache, three limits</text></svg>`;
 }
 
 $('table').innerHTML = `<tr><th>Method</th><th>From cache</th><th>Wrong</th></tr>${DEMO.fixed.map((r) => `<tr><td>Cut-off ${r.threshold.toFixed(2)}</td><td>${percent(r.hit_rate, 1)}</td><td>${percent(r.wrong, 2)}</td></tr>`).join('')}${DEMO.verified.map((r) => `<tr><td><b>This cache, ${percent(r.max_error)} limit</b></td><td>${percent(r.hit_rate, 1)}</td><td>${percent(r.wrong, 2)}</td></tr>`).join('')}`;

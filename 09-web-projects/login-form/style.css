@@ -1,5 +1,5 @@
-:root { --blue: #123c69; --sun: #f6b73c; --sky: #cfe6f5; --bad: #b3261e; --focus: #123c69; }
-body { font-family: Gabarito, system-ui, sans-serif; font-size: 18px; color: var(--blue); background: #fff; }
+:root { color-scheme: light dark; --blue: light-dark(#123c69, #dbeaf7); --paper: light-dark(#fff, #0c1a29); --sun: #f6b73c; --sky: light-dark(#cfe6f5, #1a3a57); --bad: light-dark(#b3261e, #ffa79f); --focus: var(--blue); }
+body { font-family: Gabarito, system-ui, sans-serif; font-size: 18px; color: var(--blue); background: var(--paper); }
 main { min-height: 100dvh; display: grid; grid-template-rows: 170px 1fr; }
 .door { background: var(--sky); display: grid; place-items: center; overflow: hidden; }
 .door svg { width: 220px; }
@@ -15,7 +15,7 @@ h1 { font-size: clamp(38px, 9vw, 54px); font-weight: 800; letter-spacing: -.02em
 .demo { font-size: 16px; margin-bottom: 24px; }
 .field { margin-bottom: 18px; }
 label { font-weight: 600; }
-input { width: 100%; min-height: 54px; margin-top: 6px; padding: 8px 16px; border: 2px solid var(--blue); border-radius: 14px; background: #fff; }
+input { width: 100%; min-height: 54px; margin-top: 6px; padding: 8px 16px; border: 2px solid var(--blue); border-radius: 14px; background: var(--paper); }
 input[aria-invalid=true] { border-color: var(--bad); }
 .with-button { position: relative; }
 .with-button input { padding-right: 84px; }
@@ -23,10 +23,10 @@ input[aria-invalid=true] { border-color: var(--bad); }
 .error { color: var(--bad); font-weight: 600; font-size: 16px; }
 .error:not(:empty) { margin-top: 6px; }
 #meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 12px; }
-#meter i { height: 8px; border-radius: 8px; background: #d4dce3; transition: background-color .2s ease-out; }
+#meter i { height: 8px; border-radius: 8px; background: light-dark(#d4dce3, #33485c); transition: background-color .2s ease-out; }
 #meter i.on { background: var(--blue); }
 #strength { font-size: 16px; margin-top: 4px; }
-.main { width: 100%; min-height: 58px; border: 0; border-radius: 14px; background: var(--sun); font-weight: 800; font-size: 20px; }
+.main { width: 100%; min-height: 58px; border: 0; border-radius: 14px; background: var(--sun); color: #123c69; font-weight: 800; font-size: 20px; }
 #result:not(:empty) { margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: var(--sky); font-weight: 600; }
 .swap { margin-top: 20px; }
 .swap button { border: 0; background: none; padding: 0 4px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }

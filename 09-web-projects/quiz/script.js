@@ -91,6 +91,7 @@ function finish() {
   document.body.dataset.topic = 'JavaScript';
   const best = getBest();
   if (score > best) setBest(score);
+  if (window.SC && (score === deck.length || (best && score > best))) SC.confetti();
   $('result').textContent = `${score} out of ${deck.length}`;
   $('remark').textContent = score === deck.length ? 'A perfect round.' : score > best ? 'That’s your new best.' : 'Read the ones you missed below, then go again.';
   $('review').replaceChildren(...log.map((entry) => {

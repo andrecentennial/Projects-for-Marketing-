@@ -21,3 +21,5 @@ button:not(:disabled):active { transform: scale(.97); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* Pages in this folder fade into each other where the browser supports it. */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }

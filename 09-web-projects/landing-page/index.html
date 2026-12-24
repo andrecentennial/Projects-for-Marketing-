@@ -5,18 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Parcel Porch: pick up from a shop you already pass</title>
   <meta name="description" content="Landing page for a concept service that lets corner shops hold your deliveries.">
+  <meta name="theme-color" content="#dcb07c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Parcel Porch: pick up from a shop you already pass">
+  <meta property="og:description" content="Landing page for a concept service that lets corner shops hold your deliveries.">
+  <meta property="og:url" content="https://andrecentennial.github.io/Projects-for-Marketing-/09-web-projects/landing-page/">
+  <meta property="og:image" content="https://andrecentennial.github.io/Projects-for-Marketing-/09-web-projects/og.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="../../shared/motion.css">
+  <script src="../../shared/motion.js" defer></script>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
-<body>
+<body data-cards=".tilt" data-nav="How it works#how|Who it’s for#who|Questions#faq" data-nav-brand="Parcel Porch" data-nav-cta="Join|#join">
   <header>
     <a class="home" href="../">All web projects</a>
-    <a class="cta small" href="#join">Join the list</a>
   </header>
   <main>
     <section class="hero">
@@ -39,7 +48,7 @@
       </div>
     </section>
 
-    <section class="how">
+    <section class="how" id="how">
       <h2>Three steps, no waiting in</h2>
       <ol>
         <li><h3>Pick your shop</h3><p>Choose one on your way home. It gives you an address to use at checkout.</p></li>
@@ -48,7 +57,7 @@
       </ol>
     </section>
 
-    <section class="who">
+    <section class="who" id="who">
       <div class="tabs" role="tablist" aria-label="Who it’s for">
         <button role="tab" id="tab-you" aria-controls="for-you" aria-selected="true">For you</button>
         <button role="tab" id="tab-shop" aria-controls="for-shop" aria-selected="false" tabindex="-1">For shops</button>
@@ -63,7 +72,7 @@
       </div>
     </section>
 
-    <section class="faq">
+    <section class="faq" id="faq">
       <h2>Questions</h2>
       <details><summary>Can someone else collect for me?</summary><p>Yes. Forward them the code. Whoever has it can collect the parcel, so share it with care.</p></details>
       <details><summary>What if I can’t get there in seven days?</summary><p>You could add three more days from the text message. After that the parcel goes back to the sender.</p></details>

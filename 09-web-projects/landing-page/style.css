@@ -1,10 +1,9 @@
-:root { --kraft: #dcb07c; --dark: #2b1a0c; --blue: #1b4dd6; --focus: #1b4dd6; }
+:root { --sc-ink: #2b1a0c; --sc-panel: #fff; --sc-accent: #1b4dd6; --sc-on-accent: #fff; --kraft: #dcb07c; --dark: #2b1a0c; --blue: #1b4dd6; --focus: #1b4dd6; }
 body { font-family: "Rethink Sans", system-ui, sans-serif; font-size: 18px; color: var(--dark); background: var(--kraft); }
 header, section { padding-inline: max(20px, calc((100vw - 1140px) / 2)); }
 header { display: flex; justify-content: space-between; align-items: center; padding-block: 10px; }
 .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 30px; border: 0; border-radius: 6px; background: var(--blue); color: #fff; font-weight: 800; font-size: 19px; text-decoration: none; }
 .cta:hover { background: #123aa8; }
-.cta.small { min-height: 46px; padding: 0 18px; font-size: 16px; }
 .hero { display: grid; gap: 16px; padding-block: 26px 40px; }
 h1 { font-size: clamp(46px, 13vw, 100px); font-weight: 800; letter-spacing: -.045em; line-height: .94; }
 .hero p { font-size: 21px; max-width: 34ch; margin: 22px 0 26px; }

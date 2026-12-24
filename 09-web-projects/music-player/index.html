@@ -5,17 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Riddim Room: a music player</title>
   <meta name="description" content="A music player whose songs are made live in your browser, with a queue, likes, search and shuffle.">
+  <meta name="theme-color" content="#ffb400">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Riddim Room: a music player">
+  <meta property="og:description" content="A music player whose songs are made live in your browser, with a queue, likes, search and shuffle.">
+  <meta property="og:url" content="https://andrecentennial.github.io/Projects-for-Marketing-/09-web-projects/music-player/">
+  <meta property="og:image" content="https://andrecentennial.github.io/Projects-for-Marketing-/09-web-projects/og.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="../../07-portfolio-website/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="../../shared/motion.css">
+  <script src="../../shared/motion.js" defer></script>
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="style.css">
   <script src="songs.js" defer></script>
   <script src="synth.js" defer></script>
   <script src="script.js" defer></script>
 </head>
-<body>
+<body data-cards=".tilt">
   <main>
     <section class="now" aria-label="Now playing">
       <a class="home" href="../">All web projects</a>
@@ -38,7 +48,7 @@
       <p>Your browser plays every note live. There are no audio files.</p>
       <label class="sr" for="search">Search songs</label>
       <input id="search" type="search" placeholder="Search songs or styles">
-      <div class="tabs" role="group" aria-label="Show"><button data-tab="all" aria-pressed="true">All songs</button><button data-tab="liked" aria-pressed="false">Liked</button><button data-tab="queue" aria-pressed="false">Up next</button></div>
+      <div class="tabs" data-seg role="group" aria-label="Show"><button data-tab="all" aria-pressed="true">All songs</button><button data-tab="liked" aria-pressed="false">Liked</button><button data-tab="queue" aria-pressed="false">Up next</button></div>
       <p id="empty" role="status"></p>
       <ol id="list"></ol>
     </section>
