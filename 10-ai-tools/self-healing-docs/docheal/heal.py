@@ -31,7 +31,8 @@ def heal(root: str | Path, write: bool = False) -> tuple[str, list[Problem], lis
         new = "\n".join(lines)
         diff += difflib.unified_diff(old.splitlines(True), new.splitlines(True), f"{file} (now)", f"{file} (healed)", n=1)
         if write and new != old:
-            path.write_text(new, encoding="utf-8")
+            windows = b"\r\n" in path.read_bytes()
+            path.write_text(new, encoding="utf-8", newline="\r\n" if windows else "\n")  # keep the file's own line endings
     if write and not left:
         remember(root)  # docs and code agree again, so this becomes the new starting point
     return "".join(diff), fixed, left

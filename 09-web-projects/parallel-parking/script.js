@@ -127,7 +127,10 @@ for (const [id, direction] of [['forward', 1], ['reverse', -1]]) {
   const button = $(id);
   const press = (e) => { e.preventDefault(); pedal = direction; button.classList.add('down'); };
   const release = () => { if (pedal === direction) pedal = 0; button.classList.remove('down'); };
-  button.addEventListener('pointerdown', (e) => { button.setPointerCapture(e.pointerId); press(e); });
+  button.addEventListener('pointerdown', (e) => {
+    press(e);
+    try { button.setPointerCapture(e.pointerId); } catch { /* the finger already lifted */ }
+  });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) button.addEventListener(type, release);
   button.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') press(e); });
   button.addEventListener('keyup', release);

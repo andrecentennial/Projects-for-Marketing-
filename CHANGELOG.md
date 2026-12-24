@@ -2,6 +2,14 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Runs on any device — 2026-12-24
+
+- **New check on every push:** `tools/device_check.py` opens every page at nine screen sizes (folded phone to 4K) in Chrome, Safari's engine and Firefox, then plays, orders, shops and parks by touch. The Python and JavaScript projects are also tested on Windows and Mac, and both phone apps are built for iPhone and Android.
+- **Older browsers:** `shared/older-browsers.js` gives browsers without `light-dark()` or `:has()` the same colours and highlights.
+- **Phones on their side:** proper layouts for parking, chess, music, countdown and the solar system.
+- **Tablets and foldables:** NorthRoute keeps the pass in one readable column instead of stretching it.
+- Fixed: parking pedals below the screen on small phones, overflow on 280 px screens, garbled text in the command-line tools on Windows, and music staying silent when an iPhone's silent switch is on.
+
 ## Web projects and AI tools: modern UI pass — 2026-12-23
 
 - Both folders now use the shared interaction layer (`shared/motion.css` and `motion.js`) that the older sites have.

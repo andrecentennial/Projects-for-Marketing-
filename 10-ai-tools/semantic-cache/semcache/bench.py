@@ -126,4 +126,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):  # Windows would otherwise garble quotes and symbols
+        stream.reconfigure(encoding="utf-8")
     main()

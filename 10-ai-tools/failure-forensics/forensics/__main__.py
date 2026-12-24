@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from .investigate import investigate, patterns
@@ -25,4 +26,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):  # Windows would otherwise garble quotes and symbols
+        stream.reconfigure(encoding="utf-8")
     main()
