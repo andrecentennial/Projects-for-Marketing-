@@ -18,7 +18,7 @@ const QR_LIFETIME_S = 5 * 60;
 // Offline passes older than this need a connection again, so a long-stale list can't be used.
 const OFFLINE_MAX_AGE_MS = 3 * 24 * 3600 * 1000;
 
-export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onAccount, onSignedOut }) {
+export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onAccount, onLive, onSignedOut }) {
   // Passes downloaded during the loading screen show at once; load() below refreshes them.
   const [passes, setPasses] = useState(Array.isArray(initialPasses) ? initialPasses : []);
   const [active, setActive] = useState(null); // { qr, expiresAt }
@@ -151,6 +151,12 @@ export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onA
             </View>
           ))
         )}
+        {onLive && (
+          <Tap onPress={onLive} accessibilityRole="button" style={styles.live}>
+            <Text style={{ color: colors.text, fontSize: 17, fontWeight: '800' }}>{t('Buses near me')}</Text>
+            <Text style={type.small}>{t('Live times, delays and how far each bus is')} ›</Text>
+          </Tap>
+        )}
         {onWhy && (
           <Tap onPress={onWhy} accessibilityRole="button" style={{ paddingVertical: space.md }}>
             <Text style={[type.small, { color: colors.accent, textDecorationLine: 'underline' }]}>
@@ -172,6 +178,7 @@ export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onA
 }
 
 const styles = StyleSheet.create({
+  live: { backgroundColor: colors.card, borderRadius: 14, padding: space.md, marginTop: space.lg, borderWidth: 1, borderColor: colors.accent, minHeight: 44 },
   root: { flex: 1, backgroundColor: colors.bg, padding: space.lg },
   qrCard: { backgroundColor: 'white', borderRadius: 20, padding: space.lg, alignItems: 'center' },
   passCard: { backgroundColor: colors.card, borderRadius: 16, padding: space.md, marginBottom: space.md },

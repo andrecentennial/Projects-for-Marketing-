@@ -13,7 +13,7 @@ The Drecoszns website includes an unmodified copy of PDF.js 6.5.438 by Mozilla (
 
 | Licence | Packages |
 |---|---|
-| MIT | 447 |
+| MIT | 448 |
 | ISC | 29 |
 | BSD-2-Clause | 11 |
 | BlueOak-1.0.0 | 7 |
@@ -48,12 +48,15 @@ Needs a note:
 
 | Licence | Packages |
 |---|---|
-| MIT | 85 |
-| BlueOak-1.0.0 | 6 |
-| ISC | 4 |
-| Apache-2.0 | 4 |
-| BSD-3-Clause | 1 |
-| BSD-2-Clause | 1 |
+| MIT | 115 |
+| Apache-2.0 | 10 |
+| ISC | 8 |
+| BlueOak-1.0.0 | 7 |
+| BSD-2-Clause | 7 |
+| BSD-3-Clause | 4 |
+| Unlicense | 1 |
+| Python-2.0 | 1 |
+| Apache 2.0 | 1 |
 | FSL-1.1-Apache-2.0 | 1 |
 
 `UNLICENSED` is this project's own code (all rights reserved). Where a package offers a
@@ -61,6 +64,7 @@ choice (`A OR B`), we use it under the permissive option.
 
 Needs a note:
 
+- `gtfs-realtime-bindings@2.2.0` — Apache 2.0 — **not yet reviewed**
 - `sentry@0.50.0` — FSL-1.1-Apache-2.0: Sentry CLI helper pulled in by @sentry/node; can't be used to build a Sentry competitor; becomes Apache-2.0 after 2 years.
 
 ## Drecoszns app (`02-drecoszns-solar`)

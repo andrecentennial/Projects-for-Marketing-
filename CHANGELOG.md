@@ -8,6 +8,13 @@ Notable changes to the projects in this repository. Newest first. Dates are YYYY
 - The Mac test now runs monthly or by hand. GitHub often had no free Mac and reported a failure without testing anything.
 - Browser downloads on GitHub that hang are stopped after 4 minutes and tried again.
 
+## NorthRoute: live Sudbury buses near you — 2026-12-24
+
+- New "Buses near me" screen, opened from the wallet. It finds the closest stops and shows when each bus is coming, how many minutes late or early it is running, how far the bus is from the stop, and a "leave now" warning when the walk is longer than the wait. Detours and stops a detour skips show as alerts.
+- Data comes from the City of Greater Sudbury's open data (GTFS timetable plus its GTFS Realtime feed of bus positions, predictions and alerts), credited as the City's open data licence requires. When live predictions aren't available, the screen shows timetable times and says so.
+- Location is optional and stays on the phone: the server only receives the ID of the chosen stop. Riders who say no can search for a stop by name. Background location is blocked. Privacy notice updated.
+- Fixed before release: the feed reader reports missing numbers as 0, which would have shown every bus as "on time". Missing values are now treated as unknown.
+
 ## Features that make the money-makers worth paying for — 2026-12-24
 
 - NorthRoute: "Which pass saves you money?" on the buy screen. Set days a week and rides a day; it picks the cheapest of single fares, ride cards, day passes, the 31-day pass or a mix, in all six languages.

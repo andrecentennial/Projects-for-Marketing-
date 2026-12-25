@@ -109,6 +109,10 @@ export const api = {
   // Fares and service notices are set by the agency in the admin panel.
   products: () => request('/api/products'),
   notices: () => request('/api/notices'),
+  // Live buses (City of Greater Sudbury open data). Only a stop ID is sent, never the rider's location.
+  liveStops: () => request('/api/live/stops'),
+  liveBuses: () => request('/api/live/buses'),
+  liveArrivals: (stopId) => request(`/api/live/stops/${encodeURIComponent(stopId)}/arrivals`),
 };
 
 // Shown only if the server can't be reached. Real prices come from the server.

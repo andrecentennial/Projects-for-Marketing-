@@ -15,11 +15,12 @@ import WalletScreen from './src/screens/WalletScreen';
 import BuyPassScreen from './src/screens/BuyPassScreen';
 import WhyScreen from './src/screens/WhyScreen';
 import AccountScreen from './src/screens/AccountScreen';
+import LiveScreen from './src/screens/LiveScreen';
 import { startMonitoring, withMonitoring } from './src/services/monitoring';
 
 const STRIPE_KEY = process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 
-// Tiny state-machine router: onboarding → locked → wallet ⇄ buy, wallet ⇄ why, wallet ⇄ account.
+// Tiny state-machine router: onboarding → locked → wallet ⇄ buy, wallet ⇄ why, wallet ⇄ account, wallet ⇄ live.
 // Swap for React Navigation once there are more than a handful of screens.
 startMonitoring();
 
@@ -57,7 +58,7 @@ function App() {
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen === 'account-language') { setScreen('account'); return true; }
-      if (['buy', 'why', 'account'].includes(screen)) { setScreen('wallet'); return true; }
+      if (['buy', 'why', 'account', 'live'].includes(screen)) { setScreen('wallet'); return true; }
       return false;
     });
     return () => sub.remove();
@@ -97,12 +98,13 @@ function App() {
           />
         )}
         {screen === 'locked' && <LockedScreen onUnlock={unlock} />}
-        {screen === 'wallet' && <WalletScreen session={session} initialPasses={passes} onBuy={() => setScreen('buy')} onWhy={() => setScreen('why')} onAccount={() => setScreen('account')}
+        {screen === 'wallet' && <WalletScreen session={session} initialPasses={passes} onBuy={() => setScreen('buy')} onWhy={() => setScreen('why')} onAccount={() => setScreen('account')} onLive={() => setScreen('live')}
           onSignedOut={() => { setSession(null); setScreen('onboarding'); }} />}
         {screen === 'buy' && (
           <BuyPassScreen session={session} onClose={() => setScreen('wallet')} />
         )}
         {screen === 'why' && <WhyScreen onClose={() => setScreen('wallet')} />}
+        {screen === 'live' && <LiveScreen onClose={() => setScreen('wallet')} />}
         {screen === 'account' && (
           <AccountScreen session={session} onClose={() => setScreen('wallet')} onLanguage={() => setScreen('account-language')}
             onSignedOut={() => { setSession(null); setScreen('onboarding'); }} />

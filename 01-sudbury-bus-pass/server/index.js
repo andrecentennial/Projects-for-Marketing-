@@ -2,6 +2,7 @@
 import Stripe from 'stripe';
 import { MongoClient } from 'mongodb';
 import { createApp, ensureIndexes, resendMailer } from './app.js';
+import { createLiveFeed } from './live.js';
 
 const { MONGODB_URI, MONGODB_DB = 'rideeasy', STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET = '', ADMIN_TOKEN = '', PORT = 4000, RESEND_API_KEY = '', MAIL_FROM = '', PUBLIC_URL = process.env.RENDER_EXTERNAL_URL || '' } = process.env;
 
@@ -28,7 +29,10 @@ const db = mongo.db(MONGODB_DB);
 await ensureIndexes(db);
 
 const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY) : null;
-const app = createApp({ db, stripe, adminToken: ADMIN_TOKEN, webhookSecret: STRIPE_WEBHOOK_SECRET, mailer: resendMailer(RESEND_API_KEY, MAIL_FROM), publicUrl: PUBLIC_URL });
+// Live buses from the City's open data. LIVE_FEED=off turns it off (for example on a laptop with no internet).
+const live = process.env.LIVE_FEED === 'off' ? null : createLiveFeed();
+live?.warm(); // read the timetable now, so the first rider doesn't wait for it
+const app = createApp({ db, stripe, adminToken: ADMIN_TOKEN, webhookSecret: STRIPE_WEBHOOK_SECRET, mailer: resendMailer(RESEND_API_KEY, MAIL_FROM), publicUrl: PUBLIC_URL, live });
 app.listen(PORT, () => {
   console.log(`NorthRoute API on :${PORT} (${stripe ? 'Stripe test mode' : 'DEMO mode: no payments'})`);
   if (!ADMIN_TOKEN) console.log('Admin panel is off. Set ADMIN_TOKEN to turn it on.');

@@ -157,7 +157,7 @@ export function limiter({ windowMs, max, maxKeys = 50_000 }) {
   };
 }
 
-export function createApp({ db, stripe = null, adminToken = '', webhookSecret = '', mailer = null, publicUrl = '', now = () => Date.now() }) {
+export function createApp({ db, stripe = null, adminToken = '', webhookSecret = '', mailer = null, publicUrl = '', now = () => Date.now(), live = null }) {
   const riders = db.collection('riders');
   const passes = db.collection('passes');
   const products = db.collection('products');
@@ -461,6 +461,36 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     res.json(list
       .filter((n) => (!n.startsAt || new Date(n.startsAt) <= t) && (!n.endsAt || new Date(n.endsAt) > t))
       .map(({ _id, title, body, level }) => ({ id: _id, title, body, level })));
+  });
+
+  // Live buses (City of Greater Sudbury open data). The phone picks nearby stops itself and only
+  // sends a stop ID, so the rider's location never reaches this server.
+  const liveDown = (res) => res.status(503).json({ error: 'Live bus times are unavailable right now. Try again in a minute.', code: 'LIVE_DOWN' });
+  const STOP_ID = /^[A-Za-z0-9_.:-]{1,40}$/;
+  app.get('/api/live/stops', async (req, res) => {
+    if (!live) return liveDown(res);
+    try { res.set('Cache-Control', 'public, max-age=3600'); res.json({ stops: await live.stops(), attribution: live.attribution }); }
+    catch { liveDown(res); }
+  });
+  app.get('/api/live/buses', async (req, res) => {
+    if (!live) return liveDown(res);
+    try { res.set('Cache-Control', 'public, max-age=10'); res.json({ ...(await live.buses()), attribution: live.attribution }); }
+    catch { liveDown(res); }
+  });
+  app.get('/api/live/stops/:id/arrivals', async (req, res) => {
+    if (!live) return liveDown(res);
+    if (!STOP_ID.test(req.params.id)) return res.status(400).json({ error: 'Unknown stop.' });
+    try {
+      const r = await live.arrivals(req.params.id);
+      if (!r) return res.status(404).json({ error: 'Unknown stop.' });
+      res.set('Cache-Control', 'public, max-age=10');
+      res.json({ ...r, attribution: live.attribution });
+    } catch { liveDown(res); }
+  });
+  app.get('/api/live/alerts', async (req, res) => {
+    if (!live) return liveDown(res);
+    try { res.set('Cache-Control', 'public, max-age=30'); res.json({ ...(await live.alerts()), attribution: live.attribution }); }
+    catch { liveDown(res); }
   });
 
   app.get('/api/passes', auth, async (req, res) => {
