@@ -10,8 +10,8 @@ import { Share } from 'react-native';
 import { colors, space, type } from '../theme';
 import { t, fare, LANGUAGES, getLanguage } from '../lib/i18n';
 
-const TERMS = 'https://andrecentennial.github.io/Projects-for-Marketing-/legal/terms.html';
-const SITE = 'https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/';
+const TERMS = 'https://dreco-projects.vercel.app/legal/terms.html';
+const SITE = 'https://dreco-projects.vercel.app/01-sudbury-bus-pass/website/';
 
 // Account settings. Apple (guideline 5.1.1(v)) and Google Play both require that anyone
 // who can make an account in the app can also delete it from inside the app.

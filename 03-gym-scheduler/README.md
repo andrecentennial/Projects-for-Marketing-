@@ -1,6 +1,6 @@
 # 03 — Gym Staff Scheduler
 
-🌐 **Website:** [`website/index.html`](website/index.html) · live at https://andrecentennial.github.io/Projects-for-Marketing-/03-gym-scheduler/website/ once GitHub Pages is on
+🌐 **Website:** [`website/index.html`](website/index.html) · live at https://dreco-projects.vercel.app/03-gym-scheduler/website/
 
 Turns a Dayforce schedule into a clear weekly view with **every break placed so no area is ever left uncovered** — and tells the manager exactly where extra coverage is needed.
 

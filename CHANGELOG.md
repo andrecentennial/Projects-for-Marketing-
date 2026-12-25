@@ -2,6 +2,12 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Websites move to Vercel — 2026-12-25
+
+- The websites are live at https://dreco-projects.vercel.app and redeploy on every push to main.
+- Every link, search-engine tag, sitemap entry, app "website" and terms link, store-listing privacy URL and the uptime check now use the Vercel address. GitHub Pages stays up as a backup, and its pages point search engines to the Vercel copies.
+- Added robots.txt pointing to the sitemap.
+
 ## Built from what store reviews complain about — 2026-12-24
 
 - **NorthRoute:** the boarding code no longer disappears. It used to live only on the wallet screen, so opening "Buses near me" or closing the app lost a ride already used. Now the phone keeps it and the server returns it with the pass until it runs out. Star the stops you use; they open first, with or without location.

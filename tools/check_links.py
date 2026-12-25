@@ -30,7 +30,7 @@ def urls() -> dict[str, list[str]]:
         elif isinstance(obj, list):
             for v in obj:
                 walk(v, where)
-        elif isinstance(obj, str) and obj.startswith("https://") and "andrecentennial.github.io" not in obj:
+        elif isinstance(obj, str) and obj.startswith("https://") and "andrecentennial.github.io" not in obj and "dreco-projects.vercel.app" not in obj:
             found.setdefault(obj, []).append(where)
 
     for f in [*ROOT.glob("0*/website/content.json"), ROOT / "08-creator-toolkit" / "links" / "links.json"]:

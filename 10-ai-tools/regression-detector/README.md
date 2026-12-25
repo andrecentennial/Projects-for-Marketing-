@@ -2,7 +2,7 @@
 
 You changed a prompt or moved to a new model, and the score went from 91% to 90%. Is that bad luck or a real problem? This tells you, and it finds drops that the average hides.
 
-**[Try the demo](https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/regression-detector/)**
+**[Try the demo](https://dreco-projects.vercel.app/10-ai-tools/regression-detector/)**
 
 ## Use it
 

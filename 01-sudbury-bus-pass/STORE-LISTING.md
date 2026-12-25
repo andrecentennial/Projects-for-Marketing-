@@ -36,4 +36,4 @@ NorthRoute is an independent app designed to work with a transit agency's existi
 ## Privacy answers
 - **App Store privacy label:** Contact info (name, email): linked to the user, used for app functionality. Purchases: linked, app functionality. Payment info is handled by Stripe; not collected by the app. No tracking.
 - **Google Play data safety:** collects name, email, purchase history; encrypted in transit; users can request deletion; no data shared for advertising.
-- **Privacy policy URL:** https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/privacy.html
+- **Privacy policy URL:** https://dreco-projects.vercel.app/01-sudbury-bus-pass/website/privacy.html

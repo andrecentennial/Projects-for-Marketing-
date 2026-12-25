@@ -2,7 +2,7 @@
 
 When an AI pipeline gives a bad answer, the mistake usually happened a few steps before anyone could see it. This records each step, works back to the one that caused the trouble, and lets you replay the run with that step corrected.
 
-**[Try the demo](https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/failure-forensics/)**
+**[Try the demo](https://dreco-projects.vercel.app/10-ai-tools/failure-forensics/)**
 
 ## Use it
 

@@ -19,6 +19,6 @@ Paste the "Notes for the reviewer" section into App Store Connect → App Review
 | Broken on iPad | Runs full-size on iPad (`supportsTablet: true`); the layout stays a readable width and centres. Take iPad screenshots too (App Store Connect asks for them). |
 | Screenshots don't match | Take them from the build you submit. |
 | "Coming soon" screens | None. |
-| Dead support links | Support URL: `https://andrecentennial.github.io/Projects-for-Marketing-/02-drecoszns-solar/website/support.html`. Privacy URL: `.../privacy.html`. Both are linked at the bottom of the app. |
+| Dead support links | Support URL: `https://dreco-projects.vercel.app/02-drecoszns-solar/website/support.html`. Privacy URL: `.../privacy.html`. Both are linked at the bottom of the app. |
 | No report button | Not needed: no user posts. |
 | Restore is broken / paid features not marked | No purchases. |

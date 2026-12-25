@@ -24,7 +24,7 @@ The checklist below follows the most common reasons Apple rejects new apps.
 | Broken on iPad | iPhone-only (`supportsTablet: false`); iPad runs it in iPhone mode. Test it once on an iPad simulator. |
 | Screenshots don't match | Take screenshots from the build you submit, not from the website. |
 | "Coming soon" screens | None in the app. |
-| Dead support links | Support URL: `https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/support.html`. Privacy URL: `.../privacy.html`. Add a real contact email before launch. |
+| Dead support links | Support URL: `https://dreco-projects.vercel.app/01-sudbury-bus-pass/website/support.html`. Privacy URL: `.../privacy.html`. Add a real contact email before launch. |
 | No report button | Not needed: riders can't post anything other people see. |
 | Restore is broken | Passes are not in-app purchases; "Restore my passes" uses email + recovery code. |
 | Paid features not marked | Every pass shows its price before you pay. |

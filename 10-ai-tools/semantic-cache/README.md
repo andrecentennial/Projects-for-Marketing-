@@ -2,7 +2,7 @@
 
 People ask the same thing in different words. This cache spots that and reuses the answer, so you don't pay for it twice. It learns, question by question, when reuse is safe.
 
-**[Try the demo](https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/semantic-cache/)**
+**[Try the demo](https://dreco-projects.vercel.app/10-ai-tools/semantic-cache/)**
 
 ## Use it
 

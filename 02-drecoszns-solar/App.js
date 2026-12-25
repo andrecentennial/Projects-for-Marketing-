@@ -18,8 +18,8 @@ import { startMonitoring, withMonitoring } from './src/lib/monitoring';
 
 // Jamaican black, green and gold, in deep tones: emerald, warm gold and charcoal on ivory.
 const C = { bg: '#FAF6EE', sun: '#E2A52B', green: '#12704A', deep: '#0B3B2E', ink: '#13201A', card: '#FFFFFF', muted: '#555C56', line: '#E7DFCC', onDeep: '#D5E6DC' };
-const TERMS = 'https://andrecentennial.github.io/Projects-for-Marketing-/legal/terms.html';
-const SITE = 'https://andrecentennial.github.io/Projects-for-Marketing-/02-drecoszns-solar/website/';
+const TERMS = 'https://dreco-projects.vercel.app/legal/terms.html';
+const SITE = 'https://dreco-projects.vercel.app/02-drecoszns-solar/website/';
 // Plain verdict on an optional add-on, so cost never hides behind a big savings number.
 const verdict = (v, what, lifeYears) => {
   if (!v) return null;

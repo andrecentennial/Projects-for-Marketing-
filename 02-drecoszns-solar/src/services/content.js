@@ -4,7 +4,7 @@ import { normalizeContent, pickNewest } from '../lib/content.js';
 // The website's content.json is the single source of truth. Edit it on GitHub and
 // the site and this app both update; run `python3 tools/sync_content.py` to refresh
 // the offline copy that ships inside the app.
-export const LIVE_URL = 'https://andrecentennial.github.io/Projects-for-Marketing-/02-drecoszns-solar/website/content.json';
+export const LIVE_URL = 'https://dreco-projects.vercel.app/02-drecoszns-solar/website/content.json';
 
 export const BUNDLED = normalizeContent(bundled);
 

@@ -1,6 +1,6 @@
 # 01 — Sudbury Bus Pass (working name: **NorthRoute Sudbury**)
 
-🌐 **Website:** [`website/index.html`](website/index.html) · live at https://andrecentennial.github.io/Projects-for-Marketing-/01-sudbury-bus-pass/website/ once GitHub Pages is on
+🌐 **Website:** [`website/index.html`](website/index.html) · live at https://dreco-projects.vercel.app/01-sudbury-bus-pass/website/
 
 A transit pass app built around three ideas: **open → Face ID → pass on screen in under 2 seconds**, enter your card **once**, and pay with **Apple Pay / Google Pay**.
 
