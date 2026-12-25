@@ -19,7 +19,8 @@ NorthRoute puts your bus pass one glance away.
 
 • Face ID or fingerprint opens straight to your pass
 • Pay once with Apple Pay, Google Pay or a saved card; no retyping card numbers at the stop
-• A big countdown shows how long your code is valid, with a warning before it runs out
+• A big countdown shows how long your code is valid, and it's still there if you leave the app and come back
+• Live bus times, delays and detours, with your own stops saved at the top
 • Service notices for detours and fare changes on the same screen
 • Passes are saved to your account, so a new phone doesn't mean a lost pass
 
@@ -27,7 +28,7 @@ NorthRoute is an independent app designed to work with a transit agency's existi
 
 ## Screenshots to take (iPhone 6.9" and 6.5", Android phone)
 1. Wallet with a pass ready ("My pass")
-2. Activated code with the countdown ring
+2. Activated code with the countdown
 3. Buy a pass with Apple Pay
 4. A service notice on the wallet
 5. Face ID unlock screen

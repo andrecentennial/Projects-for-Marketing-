@@ -258,3 +258,65 @@ export function hoursCheck(shifts, { weekStartsOn = 0 } = {}) {
   }
   return out;
 }
+
+// Someone called in sick, or went home at `from`. If their shift hadn't started it is removed;
+// if it had, it ends then, so the hours they did work still count.
+export function takeOff(shifts, employeeId, shiftStart, from = -Infinity) {
+  return shifts.flatMap((s) => {
+    if (s.employeeId !== employeeId || s.start !== shiftStart) return [s];
+    return from > s.start && from < s.end ? [{ ...s, end: from }] : from >= s.end ? [s] : [];
+  });
+}
+
+// Who could take the rest of that shift: people already scheduled in the same area this file
+// covers, not working then, for whom it adds no Ontario hours problem. Fewest hours that week first.
+export function whoCanCover(shifts, gone, from = gone.start) {
+  const extra = { ...gone, start: Math.max(gone.start, from) };
+  const weekHours = (id) => shifts.filter((s) => s.employeeId === id && sameWeek(s.start, gone.start)).reduce((sum, s) => sum + s.end - s.start, 0);
+  const people = new Map(shifts.filter((s) => s.role === gone.role && s.employeeId !== gone.employeeId).map((s) => [s.employeeId, s.name]));
+  const out = [];
+  for (const [employeeId, name] of people) {
+    const mine = shifts.filter((s) => s.employeeId === employeeId);
+    if (mine.some((s) => s.start < extra.end && extra.start < s.end)) continue;
+    if (hoursCheck([...mine, { ...extra, employeeId, name }]).length > hoursCheck(mine).length) continue;
+    out.push({ employeeId, name, weekMinutes: weekHours(employeeId) });
+  }
+  return out.sort((a, b) => a.weekMinutes - b.weekMinutes || cmp(a.name, b.name));
+}
+// Sunday to Saturday, the same week hoursCheck uses.
+const sameWeek = (a, b) => { const wk = (m) => Math.floor((Math.floor(m / (24 * HOUR)) + 4) / 7); return wk(a) === wk(b); };
+
+// One person's shifts with their breaks, in order.
+export function personDays(shifts, breaks, employeeId) {
+  return shifts.filter((s) => s.employeeId === employeeId).sort((a, b) => a.start - b.start)
+    .map((s) => ({ ...s, breaks: breaks.filter((b) => b.employeeId === employeeId && b.start >= s.start && b.start < s.end).sort((a, b) => a.start - b.start) }));
+}
+
+// Calendar file (iCalendar, RFC 5545) for one person: each shift, and each break with a reminder
+// 5 minutes before. Times have no zone, so they show as the wall-clock time at work.
+const icsTime = (m) => new Date(m * 60000).toISOString().slice(0, 16).replace(/[-:]/g, '') + '00';
+const icsText = (s) => String(s).replace(/\\/g, '\\\\').replace(/[;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+const fold = (line) => { // no line over 75 bytes, never splitting a letter
+  const out = []; let cur = '', size = 0;
+  for (const ch of line) {
+    const n = new TextEncoder().encode(ch).length;
+    if (size + n > (out.length ? 74 : 75)) { out.push(cur); cur = ''; size = 0; }
+    cur += ch; size += n;
+  }
+  return [...out, cur].join('\r\n ');
+};
+export function personIcs(shifts, breaks, employeeId, stamp = new Date()) {
+  const dtstamp = stamp.toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z';
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BreakBoard//Break plan//EN', 'CALSCALE:GREGORIAN'];
+  const event = (id, start, end, title, alarm) => lines.push('BEGIN:VEVENT', `UID:${id}@breakboard`, `DTSTAMP:${dtstamp}`,
+    `DTSTART:${icsTime(start)}`, `DTEND:${icsTime(end)}`, `SUMMARY:${icsText(title)}`,
+    ...(alarm ? ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(title)}`, 'TRIGGER:-PT5M', 'END:VALARM'] : []), 'END:VEVENT');
+  const key = encodeURIComponent(employeeId);
+  for (const d of personDays(shifts, breaks, employeeId)) {
+    event(`shift-${key}-${icsTime(d.start)}`, d.start, d.end, `Work: ${d.role}`);
+    // Named by kind and day, so importing a new plan moves the break instead of adding a second one.
+    for (const b of d.breaks) event(`${b.kind}-${key}-${icsTime(d.start)}`, b.start, b.start + b.minutes, b.kind === 'meal' ? 'Meal break' : 'Rest break', true);
+  }
+  lines.push('END:VCALENDAR');
+  return lines.map(fold).join('\r\n') + '\r\n';
+}

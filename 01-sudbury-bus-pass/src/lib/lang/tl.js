@@ -229,4 +229,8 @@ export const TL = {
   "{d} away": "{d} ang layo",
   "NorthRoute is not run by the City of Greater Sudbury or GOVA. Check GOVA for official times.": "Hindi pinapatakbo ng Lungsod ng Greater Sudbury o ng GOVA ang NorthRoute. Tingnan ang GOVA para sa opisyal na oras.",
   "Live times, delays and how far each bus is": "Live na oras, mga pagkaantala at kung gaano kalayo ang bawat bus",
+  "Your stops": "Mga hintuan mo",
+  "Close to you": "Malapit sa iyo",
+  "Save this stop": "I-save ang hintuang ito",
+  "Remove from your stops": "Alisin sa mga hintuan mo",
 };

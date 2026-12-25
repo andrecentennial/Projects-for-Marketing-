@@ -42,6 +42,10 @@
     .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     table { border-collapse: collapse; width: 100%; font-size: 14px; } th, td { text-align: left; padding: 6px; border-bottom: 1px solid var(--line); }
+    .fields label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; max-width: 100%; }
+    .fields select, .fields input { font: inherit; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); max-width: 100%; }
+    select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .agenda { padding-left: 18px; } .agenda li { margin-bottom: 8px; }
     @media (max-width: 600px) { .tl { grid-template-columns: 92px 1fr; } }
     @media print { .no-print { display: none !important; } .panel { border: 0; } body { background: #fff; color: #000; } }
   </style>
@@ -94,6 +98,25 @@
       <ul class="problems" id="problems"></ul>
       <div class="legend"><span><i style="background:var(--shift)"></i>Shift</span><span><i style="background:var(--meal)"></i>Meal break (30 min)</span><span><i style="background:var(--rest)"></i>Rest break (15 min)</span></div>
       <div id="days"></div>
+    </section>
+
+    <section class="panel no-print" id="today" hidden aria-labelledby="today-h">
+      <h2 id="today-h">Someone called in sick?</h2>
+      <p class="muted" style="margin-top:0">Take them off and the rest of the day is planned again. Breaks people already took stay put.</p>
+      <div class="row fields">
+        <label>Shift <select id="who"></select></label>
+        <label>Gone from (empty = whole shift) <input type="time" id="when" step="900"></label>
+      </div>
+      <div class="row" style="margin-top:12px"><button type="button" id="off">Take off and re-plan</button><button type="button" class="ghost" id="undo" hidden>Undo</button></div>
+      <div id="changed" role="status"></div>
+    </section>
+
+    <section class="panel no-print" id="mine" hidden aria-labelledby="mine-h">
+      <h2 id="mine-h">One person's schedule</h2>
+      <div class="row fields"><label>Person <select id="person"></select></label></div>
+      <ul class="agenda" id="agenda"></ul>
+      <button type="button" class="ghost" id="ics">Add to a phone calendar (.ics)</button>
+      <p class="muted" style="font-size:14px;margin-bottom:0">Shifts and breaks, with a reminder 5 minutes before each break.</p>
     </section>
     <p class="muted" style="font-size:13px">Rules: shifts of 5 hours or more get a 30-minute meal break, timed so nobody works more than 5 hours in a row before or after it (Ontario ESA, section 20); shifts of 7 hours or more also get a 15-minute rest break. Shifts too long for one meal break (over 10.5 hours) are flagged so you can add a second. Check union contracts and workplace policy for anything stricter.</p>
   </main>

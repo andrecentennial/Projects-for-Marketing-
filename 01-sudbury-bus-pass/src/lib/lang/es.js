@@ -229,4 +229,8 @@ export const ES = {
   "{d} away": "a {d}",
   "NorthRoute is not run by the City of Greater Sudbury or GOVA. Check GOVA for official times.": "NorthRoute no pertenece a la Ciudad de Greater Sudbury ni a GOVA. Consulta GOVA para los horarios oficiales.",
   "Live times, delays and how far each bus is": "Horarios en vivo, retrasos y a qué distancia está cada autobús",
+  "Your stops": "Tus paradas",
+  "Close to you": "Cerca de ti",
+  "Save this stop": "Guardar esta parada",
+  "Remove from your stops": "Quitar de tus paradas",
 };

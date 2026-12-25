@@ -8,24 +8,22 @@ Solar for every season. A phone app that tells homeowners in **Jamaica and Canad
 Same question, opposite climates. Jamaica has strong year-round sun and expensive power, so solar pays back fast. Canada has strong summers and weak winters, so sizing matters more. One app that handles both is the hook.
 
 ## Features
-**Now (starter)**
-- Pick country + city, enter monthly kWh → panels, kW, cost, savings, payback, CO₂
-- Override the electricity rate with your own bill
-- Tested calculator (`npm test`)
+- Pick a city, enter monthly kWh: panels, kW, cost, savings, payback, roof space, tilt and inverter size, each with an honest range
+- Shade, roof direction, night use, a battery for nights and a small wind turbine
+- **Backup by appliance:** pick the fridge, fans, lights or pump and get the battery size plus the running and starting watts the inverter must handle (`src/lib/appliances.js`)
+- **PDF report:** one page with the numbers and the questions to ask every installer, free and made on the device (`src/lib/report.js`)
+- Website extras: check a JPS bill line by line, and check whether an installer's quote is fair
+- Everything typed is kept on the device; no account, no ads
 
 **Next**
-- [ ] Monthly production chart (winter vs summer in Canada, hurricane-season tips in Jamaica)
-- [ ] Battery backup sizing (outages after storms)
-- [ ] Jamaica net-billing guide: steps to apply for the licence through the energy ministry, live export rate from OUR
-- [ ] Canada: provincial rebate finder
-- [ ] "Get 3 quotes" — send a lead to certified installers (this is how the app makes money)
-- [ ] Save estimates to MongoDB so users can come back
+- [ ] Monthly production chart (winter and summer in Canada)
+- [ ] Jamaica net-billing guide and a Canadian rebate finder
+- [ ] Quote requests to certified installers (this is how the app would make money; not built, so not advertised)
 
 ## Run it
 ```bash
 cd 02-drecoszns-solar
 npm install
-npm run setup
 npm test        # runs the calculator tests
 npx expo start  # scan with Expo Go
 ```

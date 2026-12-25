@@ -4,7 +4,7 @@ import { Fraction, MathError } from './fraction.js';
 const WORDS = [
   [/\bdivided by\b/gi, '/'], [/\bover\b/gi, '/'], [/\btimes\b/gi, '*'], [/\bmultiplied by\b/gi, '*'],
   [/\bplus\b/gi, '+'], [/\bminus\b/gi, '-'], [/\bto the power of\b/gi, '^'], [/\bsquared\b/gi, '^2'],
-  [/\bcubed\b/gi, '^3'], [/[×·]/g, '*'], [/÷/g, '/'], [/[−–]/g, '-'], [/\*\*/g, '^'],
+  [/\bcubed\b/gi, '^3'], [/²/g, '^2'], [/³/g, '^3'], [/[×·]/g, '*'], [/÷/g, '/'], [/[−–]/g, '-'], [/\*\*/g, '^'],
   [/(\d)\s*x\s*(?=[\d(])/gi, '$1*'], // "3 x 4" → 3*4 (only between numbers)
 ];
 

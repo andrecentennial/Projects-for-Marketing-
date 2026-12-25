@@ -33,7 +33,7 @@ function stepHtml(step, i) {
   return `<div class="step"><div class="rule">Step ${i + 1}: ${esc(step.rule)}</div>${body}</div>`;
 }
 
-const HOW = { arithmetic: 'using BEDMAS', equation: 'by doing the same thing to both sides', percent: 'step by step' };
+const HOW = { arithmetic: 'using BEDMAS', equation: 'by doing the same thing to both sides', percent: 'step by step', quadratic: 'step by step' };
 
 // Anonymous practice tally, saved only when Quotie runs on its own server.
 // No names or problem text are sent, just the kind of problem.
@@ -111,6 +111,9 @@ function tryItFirst(r, { onDone, label } = {}) {
       feedback.innerHTML = `<span class="ok">✓ ${pick(['That’s it!', 'Spot on!', 'Correct, nice work!'])}</span> Here's the full working to check your method:`;
       recordProgress(`${r.kind}-solo`);
       finish(rung === 0, true); // confetti only when solved without hints
+    } else if (verdict === 'partial') {
+      feedback.innerHTML = 'Yes, that’s one of the two answers! What’s the other? Type both, like <code>2 or 5</code>.';
+      showBtn.hidden = false;
     } else if (verdict === 'close') {
       feedback.innerHTML = 'Very close! That’s a rounded decimal. Can you give the exact answer (a fraction works)?';
       showBtn.hidden = false;
@@ -139,7 +142,7 @@ async function askAi(question) {
     const label = data.reply ? '<div class="ai-tag">AI hint · can make mistakes, so check it against the steps</div>' : '';
     thinking.innerHTML = label + esc(data.reply || data.error || 'Sorry, I could not answer that.').replace(/\n/g, '<br>');
   } catch {
-    thinking.innerHTML = "I can solve arithmetic like <code>12 ÷ (2 + 4)</code>, equations like <code>2x + 3 = 11</code> and percentages like <code>15% of 80</code>. For word problems, AI help needs the Quotie server.";
+    thinking.innerHTML = "I can solve arithmetic like <code>12 ÷ (2 + 4)</code>, equations like <code>2x + 3 = 11</code> or <code>x² + 5x + 6 = 0</code> and percentages like <code>15% of 80</code>. For word problems, AI help needs the Quotie server.";
   }
 }
 
@@ -213,4 +216,4 @@ document.querySelectorAll('[data-k]').forEach((b) =>
   }),
 );
 
-bubble('bot', "Hi! I'm Quotie 👋 Send me arithmetic, an equation like 2x + 3 = 11, or a percentage like 15% of 80, and I'll show every step. With <b>Try it first</b> on, you answer before I show the working, and hints come one at a time.");
+bubble('bot', "Hi! I'm Quotie 👋 Send me arithmetic, an equation like 2x + 3 = 11 or x² + 5x + 6 = 0, or a percentage like 15% of 80, and I'll show every step. With <b>Try it first</b> on, you answer before I show the working, and hints come one at a time.");

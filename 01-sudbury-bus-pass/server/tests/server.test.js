@@ -58,6 +58,18 @@ test("riders can't see or use another rider's pass", async () => {
   const [pass] = (await call('/api/passes', { token: a })).body;
   assert.equal((await call('/api/passes', { token: b })).body.length, 0);
   assert.equal((await call(`/api/passes/${pass.id}/activate`, { token: b, method: 'POST' })).status, 404);
+
+  // A code that's still running comes back with its pass (so closing the app never costs a ride),
+  // but only to the rider who owns it.
+  await call('/api/demo-purchase', { token: a, method: 'POST', body: { productId: 'single' } });
+  const single = (await call('/api/passes', { token: a })).body.find((p) => p.ridesLeft === 1);
+  assert.equal(single.active, undefined);
+  const { qr } = (await call(`/api/passes/${single.id}/activate`, { token: a, method: 'POST' })).body;
+  const used = (await call('/api/passes', { token: a })).body.find((p) => p.id === single.id);
+  assert.equal(used.ridesLeft, 0);
+  assert.equal(used.active.qr, qr);
+  assert.ok(used.active.expiresInSeconds > 290 && used.active.expiresInSeconds <= 300);
+  assert.ok(!JSON.stringify((await call('/api/passes', { token: b })).body).includes(qr));
 });
 
 test('admin: password required, fare edits validated, notices go live and end, all logged', async () => {

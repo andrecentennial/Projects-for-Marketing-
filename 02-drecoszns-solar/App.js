@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ScrollView, View, Text, TextInput, StyleSheet, Linking } from 'react-native';
+import { ScrollView, View, Text, TextInput, StyleSheet, Linking, Alert } from 'react-native';
 import Tap from './src/components/Tap';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { REGIONS } from './src/lib/regions.js';
@@ -10,6 +10,8 @@ import LoadingScreen from './src/components/LoadingScreen';
 import WelcomeScreen from './src/screens/WelcomeScreen';
 import JumpBar, { ResultsPill } from './src/components/JumpBar';
 import { estimate, addOnValue, checkInput, readNumber, batteryFor, SHADE, FACING, USAGE, WIND_TURBINES, WIND_SITES } from './src/lib/solar.js';
+import { APPLIANCES, MAX_EACH, backupLoad, loadText } from './src/lib/appliances.js';
+import { shareReport } from './src/services/report';
 import WhyThisMatters from './src/components/WhyThisMatters';
 import { SpringPressable, TickerText, Appear } from './src/components/Motion';
 import { startMonitoring, withMonitoring } from './src/lib/monitoring';
@@ -38,6 +40,8 @@ function App() {
   const [rate, setRate] = useState('');
   const [essentialKw, setEssentialKw] = useState(0.5);
   const [hours, setHours] = useState(12);
+  const [appliances, setAppliances] = useState({}); // picked for backup; empty = use the presets
+  const [saving, setSaving] = useState(false); // the PDF is being made
   const [shade, setShade] = useState('none');
   const [facing, setFacing] = useState('south');
   const [showHow, setShowHow] = useState(false);
@@ -54,31 +58,33 @@ function App() {
       const v = restoreSettings(raw);
       setCountry(v.country); setRegionId(v.regionId); setMonthlyKwh(v.monthlyKwh); setRate(v.rate);
       setShade(v.shade); setFacing(v.facing); setUsage(v.usage); setNightBattery(v.nightBattery);
-      setWind(v.wind); setWindSite(v.windSite); setEssentialKw(v.essentialKw); setHours(v.hours);
+      setWind(v.wind); setWindSite(v.windSite); setEssentialKw(v.essentialKw); setHours(v.hours); setAppliances(v.appliances);
     }).catch(() => {}).finally(() => { loaded.current = true; setSettingsReady(true); });
   }, []);
   useEffect(() => {
     if (!loaded.current) return;
     const timer = setTimeout(() => {
-      AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify({ country, regionId, monthlyKwh, rate, shade, facing, usage, nightBattery, wind, windSite, essentialKw, hours })).catch(() => {});
+      AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify({ country, regionId, monthlyKwh, rate, shade, facing, usage, nightBattery, wind, windSite, essentialKw, hours, appliances })).catch(() => {});
     }, 400);
     return () => clearTimeout(timer);
-  }, [country, regionId, monthlyKwh, rate, shade, facing, usage, nightBattery, wind, windSite, essentialKw, hours]);
+  }, [country, regionId, monthlyKwh, rate, shade, facing, usage, nightBattery, wind, windSite, essentialKw, hours, appliances]);
 
   const regions = Object.entries(REGIONS).filter(([, r]) => r.country === country);
 
   const check = useMemo(() => checkInput({ regionId, monthlyKwh, rate }), [regionId, monthlyKwh, rate]);
+  const load = useMemo(() => backupLoad(appliances), [appliances]);
+  const backupKw = load?.averageKw ?? essentialKw;
   const result = useMemo(() => {
     if (check.errors.length) return null;
     try {
       const overrides = readNumber(rate) > 0 ? { ratePerKwh: readNumber(rate) } : {};
-      const input = { regionId, monthlyKwh: readNumber(monthlyKwh), overrides, backup: { essentialKw, hours }, shade, facing, usage, windSite };
+      const input = { regionId, monthlyKwh: readNumber(monthlyKwh), overrides, backup: { essentialKw: backupKw, hours }, shade, facing, usage, windSite };
       return { ...estimate({ ...input, nightBattery, wind }), addOns: addOnValue({ ...input, wind }) };
     } catch {
       return null;
     }
-  }, [regionId, monthlyKwh, rate, essentialKw, hours, shade, facing, usage, nightBattery, wind, windSite, check]);
-  const battery = result?.battery ?? batteryFor({ essentialKw, hours });
+  }, [regionId, monthlyKwh, rate, backupKw, hours, shade, facing, usage, nightBattery, wind, windSite, check]);
+  const battery = result?.battery ?? batteryFor({ essentialKw: backupKw, hours });
 
   // Load-in, then the welcome screen the first time (or after "Change name"), then the calculator.
   const [phase, setPhase] = useState('loading'); // loading | welcome | app
@@ -94,6 +100,18 @@ function App() {
     setPhase('app');
   };
   const hello = firstName(profile?.name);
+
+  const saveReport = async () => {
+    if (saving || !result) return;
+    setSaving(true);
+    try {
+      await shareReport({ result, monthlyKwh: readNumber(monthlyKwh), facing: FACING[facing].label, shade: SHADE[shade].label, load, name: hello });
+    } catch {
+      Alert.alert("Couldn't make the PDF", 'Please try again. Your numbers are still saved.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   // Jump bar: where each section starts in the page, which one is on screen, and the scroll view.
   const SECTIONS = [['home', 'Home'], ['usage', 'Usage'], ['addons', 'Add-ons'], ['results', 'Results'], ['backup', 'Backup']];
@@ -283,6 +301,10 @@ function App() {
               <Text style={{ color: C.onDeep, marginTop: 8 }}>
                 Estimates only. Get a quote from a certified installer before buying.
               </Text>
+              <SpringPressable onPress={saveReport} disabled={saving} accessibilityRole="button" accessibilityState={{ busy: saving, disabled: saving }}
+                accessibilityHint="Makes a one-page PDF you can send or print" style={s.reportButton}>
+                <Text style={{ color: C.ink, fontWeight: '800', fontSize: 16 }}>{saving ? 'Making your PDF…' : 'Save or share as PDF'}</Text>
+              </SpringPressable>
               <Tap onPress={() => Linking.openURL(SITE + '#quote')} accessibilityRole="link" hitSlop={8}
                 accessibilityHint="Opens the Drecoszns website" style={{ marginTop: 8, minHeight: 44, justifyContent: 'center' }}>
                 <Text style={{ color: C.onDeep, fontWeight: '700', textDecorationLine: 'underline' }}>Got a quote? Check if it's fair ›</Text>
@@ -317,11 +339,31 @@ function App() {
           <Text style={s.muted}>What should keep running?</Text>
           <View style={s.row}>
             {[[0.5, 'Fridge, lights, fans, Wi-Fi'], [1, '+ TV and a few outlets'], [2, '+ well pump or one AC']].map(([kw, label]) => (
-              <SpringPressable key={kw} style={[s.chip, essentialKw === kw && s.chipOn]} onPress={() => setEssentialKw(kw)}
-                accessibilityRole="button" accessibilityState={{ selected: essentialKw === kw }}>
-                <Text style={[s.chipText, essentialKw === kw && { color: 'white' }]}>{label}</Text>
+              <SpringPressable key={kw} style={[s.chip, !load && essentialKw === kw && s.chipOn]} onPress={() => { setEssentialKw(kw); setAppliances({}); }}
+                accessibilityRole="button" accessibilityState={{ selected: !load && essentialKw === kw }}>
+                <Text style={[s.chipText, !load && essentialKw === kw && { color: 'white' }]}>{label}</Text>
               </SpringPressable>
             ))}
+          </View>
+          <Text style={[s.muted, { marginTop: 10 }]}>Or pick exactly what you have. Tap to add, tap − to remove.</Text>
+          <View style={s.row}>
+            {Object.entries(APPLIANCES).map(([id, a]) => {
+              const n = appliances[id] || 0;
+              const set = (count) => setAppliances(({ [id]: _, ...rest }) => (count > 0 ? { ...rest, [id]: count } : rest));
+              return (
+                <View key={id} style={[s.chip, s.applianceChip, n > 0 && s.chipOn]}>
+                  {n > 0 && (
+                    <Tap onPress={() => set(n - 1)} accessibilityRole="button" accessibilityLabel={`Remove one ${a.label}`} style={s.minus}>
+                      <Text style={{ color: 'white', fontSize: 22, fontWeight: '700' }}>−</Text>
+                    </Tap>
+                  )}
+                  <Tap onPress={() => set(Math.min(MAX_EACH, n + 1))} accessibilityRole="button" accessibilityState={{ selected: n > 0 }}
+                    accessibilityLabel={`${a.label}${n ? `, ${n} picked` : ''}`} accessibilityHint="Adds one" style={s.applianceName}>
+                    <Text style={[s.chipText, n > 0 && { color: 'white' }]}>{n > 1 ? `${n} × ${a.label}` : a.label}</Text>
+                  </Tap>
+                </View>
+              );
+            })}
           </View>
           <Text style={[s.muted, { marginTop: 10 }]}>For how long?</Text>
           <View style={s.row}>
@@ -336,7 +378,12 @@ function App() {
             <View style={s.card}>
               <TickerText style={s.big} maxFontSizeMultiplier={1.6}>{`${battery.modules} × ${battery.moduleKwh} kWh battery`}</TickerText>
               <Line k="Energy needed" v={`${battery.neededKwh} kWh`} />
-              <Line k="Runs" v={`${battery.essentialKw} kW for ${battery.hours} hours`} />
+              {load ? (<>
+                <Text style={[s.muted, { marginBottom: 4 }]}>Keeps running for {battery.hours} hours: {loadText(load.items)}</Text>
+                <Line k="Everything on at once" v={`${load.runningW.toLocaleString()} W`} />
+                <Line k="When a motor starts" v={`${load.startingW.toLocaleString()} W for a moment`} />
+                <Text style={[s.muted, { marginTop: 8 }]}>The backup inverter must handle both numbers. These are typical watts, so check the label on each appliance.</Text>
+              </>) : <Line k="Runs" v={`${battery.essentialKw} kW for ${battery.hours} hours`} />}
               <Text style={[s.muted, { marginTop: 8 }]}>
                 Sized for lithium (LFP) batteries and not included in the estimated cost above. A battery only powers your home in an outage if the installer
                 sets up a backup panel for these circuits.
@@ -384,6 +431,10 @@ const s = StyleSheet.create({
   label: { marginTop: 16, marginBottom: 6, fontWeight: '600', color: C.ink },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 10, minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: C.green, backgroundColor: C.card },
+  applianceChip: { paddingHorizontal: 0, paddingVertical: 0, flexDirection: 'row', alignItems: 'stretch' },
+  applianceName: { paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
+  minus: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: '#FFFFFF55' },
+  reportButton: { marginTop: 14, minHeight: 48, borderRadius: 12, backgroundColor: C.sun, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   chipOn: { backgroundColor: C.green },
   chipText: { color: C.green, fontWeight: '600' },
   input: { backgroundColor: C.card, borderRadius: 12, padding: 14, fontSize: 18, borderWidth: 1.5, borderColor: C.line, color: C.ink },

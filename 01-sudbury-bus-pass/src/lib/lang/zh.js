@@ -229,4 +229,8 @@ export const ZH = {
   "{d} away": "距离 {d}",
   "NorthRoute is not run by the City of Greater Sudbury or GOVA. Check GOVA for official times.": "NorthRoute 并非大萨德伯里市或 GOVA 运营。官方时刻请以 GOVA 为准。",
   "Live times, delays and how far each bus is": "实时时间、晚点情况以及每辆车有多远",
+  "Your stops": "你的车站",
+  "Close to you": "在你附近",
+  "Save this stop": "保存此车站",
+  "Remove from your stops": "从你的车站中移除",
 };

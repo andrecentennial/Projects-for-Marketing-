@@ -54,10 +54,21 @@ npm run dev
 
 > Apple Pay and Stripe's native module need a **development build** (`npx expo run:ios` or `eas build --profile development`), not plain Expo Go. Everything else works in Expo Go.
 
+## What riders asked for
+
+Checked against App Store reviews of the City's GOVA Pass app, Token Transit and other bus ticket apps.
+
+| Complaint in reviews | NorthRoute |
+|---|---|
+| Logged out at the stop, details typed again each time | Stays signed in; Face ID opens the pass |
+| An activated ticket vanishes before the driver sees it | The running code survives leaving the screen, closing the app and losing signal |
+| Live bus times open in a browser | "Buses near me" is in the app: live times, delays, detours and starred stops |
+| Card details typed for every purchase | Card saved once with Stripe, Apple Pay and Google Pay |
+| Useless without internet | Day and monthly passes open offline for up to 3 days |
+
 ## Next steps
 
-- [ ] Add real-time bus arrivals (GOVA publishes GTFS data — check the City's open data portal)
 - [ ] Trip planner screen
-- [ ] Reduced-fare verification flow (upload ID → admin approval)
-- [ ] Push notification 1 day before a 31-day pass expires
-- [ ] Accessibility pass: large text, VoiceOver labels, high contrast
+- [ ] Reduced-fare verification (upload ID, staff approve)
+- [ ] Reminder the day before a 31-day pass expires
+- [ ] Real fares need an agreement with GOVA Transit; until then every pass is a demo

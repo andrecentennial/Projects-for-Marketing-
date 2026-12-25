@@ -229,4 +229,8 @@ export const PA = {
   "{d} away": "{d} ਦੂਰ",
   "NorthRoute is not run by the City of Greater Sudbury or GOVA. Check GOVA for official times.": "NorthRoute ਨੂੰ ਗ੍ਰੇਟਰ ਸਡਬਰੀ ਸ਼ਹਿਰ ਜਾਂ GOVA ਨਹੀਂ ਚਲਾਉਂਦੇ। ਅਧਿਕਾਰਤ ਸਮੇਂ ਲਈ GOVA ਦੇਖੋ।",
   "Live times, delays and how far each bus is": "ਲਾਈਵ ਸਮਾਂ, ਦੇਰੀ ਅਤੇ ਹਰ ਬੱਸ ਕਿੰਨੀ ਦੂਰ ਹੈ",
+  "Your stops": "ਤੁਹਾਡੇ ਸਟਾਪ",
+  "Close to you": "ਤੁਹਾਡੇ ਨੇੜੇ",
+  "Save this stop": "ਇਹ ਸਟਾਪ ਸੰਭਾਲੋ",
+  "Remove from your stops": "ਆਪਣੇ ਸਟਾਪਾਂ ਵਿੱਚੋਂ ਹਟਾਓ",
 };

@@ -1,9 +1,11 @@
-import { loadCsv, planBreaks, esaCheck, coverageGaps, hoursCheck, breaksCsv, fmtDay, fmtTime, dayKey } from './planner.js';
+import { loadCsv, planBreaks, replan, takeOff, whoCanCover, personDays, personIcs, esaCheck, coverageGaps, hoursCheck, breaksCsv, fmtDay, fmtTime, dayKey, toMinutes } from './planner.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, { ariaLabel, ...props } = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); if (ariaLabel) n.setAttribute('aria-label', ariaLabel); n.append(...kids.filter((k) => k != null)); return n; };
 let shifts = [];
 let plan = null;
+let undo = []; // same-day changes: { shifts, plan, now } from before each one
+let now = -Infinity; // breaks before this have happened and are never moved
 
 function useText(text) {
   $('err').textContent = '';
@@ -12,9 +14,10 @@ function useText(text) {
     if (!shifts.length) throw new Error('No shifts found in the file.');
   } catch (e) {
     $('err').textContent = e.message;
-    $('settings').hidden = true; $('result').hidden = true;
+    $('settings').hidden = $('result').hidden = $('today').hidden = $('mine').hidden = true;
     return;
   }
+  undo = []; now = -Infinity; plan = null; $('changed').replaceChildren();
   const roles = [...new Set(shifts.map((s) => s.role))].sort();
   // Per area: the usual minimum, plus an optional busy time (after-work rush, a class) that
   // needs more people. Leave the busy time empty to skip it.
@@ -36,7 +39,7 @@ function run() {
     const busy = v('from') && v('to') && v('from') < v('to') ? [{ from: v('from'), to: v('to'), need: Math.max(0, +v('need') || 0) }] : [];
     return [f.dataset.role, { base, busy }];
   }));
-  plan = planBreaks(shifts, need);
+  plan = plan && now > -Infinity ? replan(shifts, plan, now, need) : planBreaks(shifts, need);
   plan.problems = [...coverageGaps(shifts, need), ...plan.problems, ...esaCheck(shifts, plan.breaks), ...hoursCheck(shifts)];
   render();
 }
@@ -74,8 +77,66 @@ function render() {
           })))));
   });
   $('days').replaceChildren(...days);
-  $('result').hidden = false;
+  fillToday(); fillPeople();
+  $('result').hidden = $('today').hidden = $('mine').hidden = false;
 }
+
+// ---- Same-day change: someone called in sick or went home ----
+const option = (value, text) => el('option', { value, textContent: text });
+const keepChoice = (select, options) => { const was = select.value; select.replaceChildren(...options); if ([...select.options].some((o) => o.value === was)) select.value = was; };
+const hrs = (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
+function fillToday() {
+  const sorted = [...shifts].sort((a, b) => a.start - b.start || a.name.localeCompare(b.name));
+  keepChoice($('who'), sorted.map((s) => option(`${s.start}|${s.employeeId}`, `${fmtDay(s.start)}: ${s.name}, ${s.role} ${fmtTime(s.start)}–${fmtTime(s.end)}`)));
+  $('undo').hidden = !undo.length;
+  $('off').disabled = !sorted.length;
+}
+$('off').addEventListener('click', () => {
+  const [start, ...id] = $('who').value.split('|');
+  const gone = shifts.find((s) => s.start === +start && s.employeeId === id.join('|'));
+  if (!gone) return;
+  const at = $('when').value ? toMinutes(dayKey(gone.start), $('when').value) : gone.start;
+  if (at >= gone.end) { $('changed').replaceChildren(el('p', { className: 'bad', textContent: `That shift ended at ${fmtTime(gone.end)}. Pick an earlier time.` })); return; }
+  undo.push({ shifts, plan, now });
+  shifts = takeOff(shifts, gone.employeeId, gone.start, at);
+  now = Math.max(now, at);
+  run();
+  const cover = whoCanCover(shifts, gone, at).slice(0, 5);
+  const from = Math.max(at, gone.start);
+  $('changed').replaceChildren(
+    el('p', { textContent: `${gone.name} is off from ${fmtTime(from)}. Breaks from then on are planned again; earlier ones didn't move.` }),
+    cover.length ? el('p', {}, el('b', { textContent: 'Could cover without breaking Ontario hours rules: ' }), cover.map((c) => `${c.name} (${hrs(c.weekMinutes)} this week)`).join(', '), '. Ask them first: BreakBoard only knows this schedule, not their availability.')
+      : el('p', { textContent: `Nobody else in ${gone.role} on this schedule can cover ${fmtTime(from)}–${fmtTime(gone.end)} without overlapping a shift or breaking an Ontario hours rule.` }));
+});
+$('undo').addEventListener('click', () => {
+  const last = undo.pop();
+  if (!last) return;
+  ({ shifts, now } = last); plan = last.plan;
+  $('changed').replaceChildren(el('p', { textContent: 'Last change undone.' }));
+  render();
+});
+
+// ---- One person's schedule, and a calendar file for their phone ----
+function fillPeople() {
+  const people = [...new Map(shifts.map((s) => [s.employeeId, s.name]))].sort((a, b) => a[1].localeCompare(b[1]));
+  keepChoice($('person'), people.map(([id, name]) => option(id, name)));
+  showPerson();
+}
+function showPerson() {
+  $('agenda').replaceChildren(...personDays(shifts, plan.breaks, $('person').value).map((d) => el('li', {},
+    el('b', { textContent: `${fmtDay(d.start)}, ${fmtTime(d.start)}–${fmtTime(d.end)}` }), ` ${d.role}`,
+    el('br'), d.breaks.map((b) => `${b.kind === 'meal' ? 'Meal' : 'Rest'} ${fmtTime(b.start)}–${fmtTime(b.start + b.minutes)}`).join(', ') || 'No break needed')));
+}
+$('person').addEventListener('change', showPerson);
+const save = (text, type, name) => {
+  const a = el('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+};
+$('ics').addEventListener('click', () => {
+  const name = $('person').selectedOptions[0]?.textContent || 'schedule';
+  save(personIcs(shifts, plan.breaks, $('person').value), 'text/calendar', `${name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'schedule'}-breaks.ics`);
+});
 
 $('file').addEventListener('change', async (e) => { const f = e.target.files?.[0]; if (f) useText(await f.text()); });
 $('sample').addEventListener('click', async () => {
@@ -85,8 +146,7 @@ $('sample').addEventListener('click', async () => {
 $('run').addEventListener('click', run);
 $('cov').addEventListener('change', run);
 $('csv').addEventListener('click', () => {
-  const a = el('a', { href: URL.createObjectURL(new Blob([breaksCsv(plan)], { type: 'text/csv' })), download: 'break-plan.csv' });
-  document.body.append(a); a.click(); a.remove();
+  save(breaksCsv(plan), 'text/csv', 'break-plan.csv');
 });
 const drop = $('drop');
 ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));

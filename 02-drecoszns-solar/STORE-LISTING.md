@@ -21,7 +21,8 @@ Find out if solar makes sense for your home, in under a minute.
 • Built for Jamaica and Canada, with local sun hours and electricity rates
 • Type in your own rate so the estimate matches your real bill
 • Facts with sources, kept up to date: rates, rebates and programs
-• Ask up to 3 certified installers for quotes, only when you choose
+• Pick the appliances you want on in a power cut and see the battery and inverter you need
+• Save a one-page PDF with your numbers and the questions to ask every installer
 
 Estimates are a guide. A certified installer's site visit gives the final number.
 

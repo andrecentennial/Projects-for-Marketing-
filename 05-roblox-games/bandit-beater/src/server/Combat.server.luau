@@ -18,13 +18,13 @@ local hitFx = Instance.new("RemoteEvent")
 hitFx.Name = "HitFx"
 hitFx.Parent = ReplicatedStorage
 
-type State = { lastAttack: number, comboCount: number, lastDodge: number, iframesUntil: number, parryUntil: number }
+type State = { lastAttack: number, comboCount: number, lastDodge: number, iframesUntil: number, lastParry: number, parryUntil: number }
 local states: { [Player]: State } = {}
 
 local function state(player: Player): State
 	local s = states[player]
 	if not s then
-		s = { lastAttack = 0, comboCount = 0, lastDodge = -math.huge, iframesUntil = 0, parryUntil = 0 }
+		s = { lastAttack = 0, comboCount = 0, lastDodge = -math.huge, iframesUntil = 0, lastParry = -math.huge, parryUntil = 0 }
 		states[player] = s
 	end
 	return s
@@ -107,7 +107,12 @@ local function onDodge(player: Player)
 end
 
 local function onParry(player: Player)
-	state(player).parryUntil = os.clock() + C.ParryWindow
+	local s, now = state(player), os.clock()
+	if now - s.lastParry < C.ParryCooldown then
+		return
+	end
+	s.lastParry = now
+	s.parryUntil = now + C.ParryWindow
 end
 
 remote.OnServerEvent:Connect(function(player, action)

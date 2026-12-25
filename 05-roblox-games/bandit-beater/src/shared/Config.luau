@@ -10,6 +10,7 @@ local Config = {
 		DodgeIFrames = 0.3,
 		DodgeCooldown = 1.5,
 		ParryWindow = 0.25,
+		ParryCooldown = 0.8, -- server-enforced, so spamming parry can't block every hit
 		ParryStun = 1.5,
 		FinisherKnockback = 28, -- studs/second added to a bandit hit by a combo finisher
 	},

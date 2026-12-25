@@ -11,6 +11,7 @@ export const TOPICS = {
   bedmas: 'Order of operations (BEDMAS)',
   fractions: 'Fractions',
   equations: 'Equations',
+  quadratics: 'Quadratic equations',
   percent: 'Percentages',
 };
 export const LEVELS = { 1: 'Warm-up', 2: 'Getting there', 3: 'Challenge' };
@@ -34,6 +35,11 @@ const num = (r, den, max = den - 1) => {
   const ok = Array.from({ length: Math.max(1, max) }, (_, i) => i + 1).filter((n) => gcd(n, den) === 1);
   return ok.length ? ok[r(0, ok.length - 1)] : 1;
 };
+
+// x² + bx + c with no "1x", "+ 0" or "+ −3"
+const term = (n, letter = '') => (n === 0 ? '' : ` ${n < 0 ? '−' : '+'} ${letter && Math.abs(n) === 1 ? '' : Math.abs(n)}${letter}`);
+const quad = (a, b, c) => `${a === 1 ? '' : a}x²${term(b, 'x')}${term(c)}`;
+const nonZero = (r, m) => r(1, m) * (r(0, 1) ? 1 : -1);
 
 const MAKERS = {
   bedmas: {
@@ -60,6 +66,16 @@ const MAKERS = {
       return `${a}(x + ${b}) = ${c}(x − ${d})`;
     },
   },
+  quadratics: {
+    1: (r) => { const p = r(1, 7), q = r(1, 7); return `${quad(1, p + q, p * q)} = 0`; },
+    2: (r) => { const p = nonZero(r, 8), q = nonZero(r, 8), k = r(1, 9); return `${quad(1, p + q, p * q + k)} = ${k}`; },
+    3: (r) => { // the formula, with a root that isn't a whole number
+      for (;;) {
+        const a = r(1, 3), b = nonZero(r, 9), c = nonZero(r, 6), d = b * b - 4 * a * c;
+        if (d > 0 && !Number.isInteger(Math.sqrt(d))) return `${quad(a, b, c)} = 0`;
+      }
+    },
+  },
   percent: {
     1: (r) => { const p = [10, 20, 25, 50, 75][r(0, 4)]; return `${p}% of ${r(1, 20) * 20}`; },
     2: (r) => { const a = r(2, 20) * 5, p = [10, 20, 25, 40, 50][r(0, 4)]; return `percent change from ${a} to ${a + (a * p) / 100 * (r(0, 1) ? 1 : -1)}`; },
@@ -76,7 +92,7 @@ export function makeQuestion(topic, level, random) {
     const question = make(r);
     let solution = null;
     try { solution = answer(question); } catch { /* try another */ }
-    if (solution && solution.answer && !/no solution|every value/i.test(solution.answer)) return { topic, level, question, solution };
+    if (solution && solution.answer && !/no (real )?solution|every value/i.test(solution.answer)) return { topic, level, question, solution };
   }
   throw new Error(`Couldn't make a ${topic} question`); // never seen in tests; a safety net
 }

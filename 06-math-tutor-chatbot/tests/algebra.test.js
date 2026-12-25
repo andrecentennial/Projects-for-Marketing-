@@ -33,7 +33,7 @@ test('steps explain and the check proves the answer', () => {
 test('special cases', () => {
   assert.equal(a('2x + 1 = 2x + 1'), 'Every value of x works');
   assert.equal(a('x + 1 = x + 2'), 'No solution');
-  assert.throws(() => answer('x*x = 4'), /linear/);
+  assert.throws(() => answer('x*x*x = 8'), /x³/);
   assert.throws(() => answer('x + y = 4'), /one letter/);
 });
 

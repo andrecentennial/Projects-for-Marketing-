@@ -25,6 +25,7 @@ export async function getSession() {
 }
 
 export async function clearSession() {
+  await clearActiveCode(); // the next person on this phone must not see it
   await SecureStore.deleteItemAsync(KEY);
 }
 
@@ -44,6 +45,23 @@ export async function getSavedPasses() {
 
 export async function clearSavedPasses() {
   await SecureStore.deleteItemAsync(PASSES_KEY);
+}
+
+// The boarding code on screen, so it survives leaving the wallet or closing the app.
+const ACTIVE_KEY = 'rideeasy.activeCode.v1';
+export async function saveActiveCode(code) {
+  try { await SecureStore.setItemAsync(ACTIVE_KEY, JSON.stringify(code)); } catch { /* still on screen, and the server has it too */ }
+}
+export const getActiveCode = () => readJson(ACTIVE_KEY);
+export async function clearActiveCode() {
+  await SecureStore.deleteItemAsync(ACTIVE_KEY).catch(() => {});
+}
+
+// Stops the rider starred. Only stop IDs, only on this phone.
+const STOPS_KEY = 'rideeasy.stops.v1';
+export const getSavedStops = () => readJson(STOPS_KEY);
+export async function saveStops(ids) {
+  try { await SecureStore.setItemAsync(STOPS_KEY, JSON.stringify(ids)); } catch { /* still works this session */ }
 }
 
 // Save is lost: the recovery code is shown once. Keep it (in the keychain) until the rider

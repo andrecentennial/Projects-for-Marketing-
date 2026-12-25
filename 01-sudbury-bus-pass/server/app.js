@@ -495,7 +495,12 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
 
   app.get('/api/passes', auth, async (req, res) => {
     const list = await passes.find({ riderId: req.rider._id }).sort({ createdAt: -1 }).toArray();
-    res.json(list.map(({ _id, name, ridesLeft, validUntil }) => ({ id: _id, name, ridesLeft, validUntil })));
+    // A code that is still running comes back with its pass, so closing the app, a dropped
+    // connection or a restart never costs a rider the ride they just used.
+    res.json(list.map(({ _id, name, ridesLeft, validUntil, code }) => ({
+      id: _id, name, ridesLeft, validUntil,
+      ...(code && code.until > now() ? { active: { qr: code.qr, expiresInSeconds: Math.ceil((code.until - now()) / 1000) } } : {}),
+    })));
   });
 
   app.post('/api/payment-sheet', auth, async (req, res) => {
@@ -525,20 +530,25 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     res.json({ paid: true, demo: true });
   });
 
+  const CODE_SECONDS = 300;
   app.post('/api/passes/:id/activate', auth, async (req, res) => {
     const id = toId(req.params.id);
     const pass = id && (await passes.findOne({ _id: id, riderId: req.rider._id }));
     if (!pass) return res.status(404).json({ error: 'Pass not found' });
+    // DEMO code. A real agency issues its own signed format.
+    const qr = `NORTHROUTE-DEMO.${pass._id}.${now()}.${crypto.randomBytes(6).toString('hex')}`;
+    const code = { qr, until: now() + CODE_SECONDS * 1000 };
     if (pass.ridesLeft != null) {
-      // atomic: only decrements if a ride is left, so two quick taps can't both use the last ride
-      const used = await passes.updateOne({ _id: pass._id, ridesLeft: { $gte: 1 } }, { $inc: { ridesLeft: -1 } });
+      // atomic: only decrements if a ride is left, so two quick taps can't both use the last ride,
+      // and the code is saved in the same step as the ride is used
+      const used = await passes.updateOne({ _id: pass._id, ridesLeft: { $gte: 1 } }, { $inc: { ridesLeft: -1 }, $set: { code } });
       if (used.modifiedCount === 0) return res.status(400).json({ error: 'No rides left' });
     } else if (pass.validUntil < now()) {
       return res.status(400).json({ error: 'Pass expired' });
+    } else {
+      await passes.updateOne({ _id: pass._id }, { $set: { code } });
     }
-    // DEMO code. A real agency issues its own signed format.
-    const qr = `NORTHROUTE-DEMO.${pass._id}.${now()}.${crypto.randomBytes(6).toString('hex')}`;
-    res.json({ qr, expiresInSeconds: 300 });
+    res.json({ qr, expiresInSeconds: CODE_SECONDS });
   });
 
   // ---- Admin (transit agency staff) ----

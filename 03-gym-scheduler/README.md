@@ -29,14 +29,12 @@ python -m unittest discover -s tests -t .
 ## Privacy
 The sample file uses made-up names. **Never commit a real Dayforce export** — it's your coworkers' personal data. Keep real files outside the repo (or in a folder listed in `.gitignore`) and get your manager's OK first.
 
-## I'll fill in once I've discussed it more
-- [ ] Exact columns in our Dayforce export
-- [ ] Our real break policy (lengths, windows)
-- [ ] Minimum people per area by time of day (e.g. 2 on the floor 5-8 pm)
-- [ ] Output format managers want (printable PDF? posted to Teams?)
+## In the browser planner (`web/`)
+- **Someone called in sick?** Take them off from any time. Breaks already taken stay put, the rest is planned again, and it lists who could cover without breaking Ontario hours rules. Undo works.
+- **One person's schedule:** their shifts and breaks, and a calendar file (.ics) with a reminder 5 minutes before each break.
+- Busy times per area, coverage gaps, and Ontario checks for meals, overtime, long days and rest between shifts.
 
 ## Next steps
-- [ ] Per-area, per-hour minimum coverage
+- [ ] Our real break policy, minimums and Dayforce columns, once the manager confirms them
 - [ ] Overnight shifts
-- [ ] Simple web page view (Flask) with a week grid
-- [ ] Live Dayforce API sync once credentials are approved
+- [ ] Live Dayforce sync once credentials are approved

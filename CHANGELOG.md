@@ -2,6 +2,15 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Built from what store reviews complain about — 2026-12-24
+
+- **NorthRoute:** the boarding code no longer disappears. It used to live only on the wallet screen, so opening "Buses near me" or closing the app lost a ride already used. Now the phone keeps it and the server returns it with the pass until it runs out. Star the stops you use; they open first, with or without location.
+- **Drecoszns:** pick real appliances for power-cut backup (battery size, running and starting watts), and save a one-page PDF report with questions for installers. App and website.
+- **Quotie:** quadratic equations with every step, by square roots, factoring or the formula. Accepts both answers in any order and says when one of two is right. New practice topic. Fixed: stacked powers like `((9^1000)^1000)^30` froze the page.
+- **BreakBoard:** "Someone called in sick?" plans the rest of the day again without moving breaks already taken and lists who could cover. One person's schedule can be added to a phone calendar.
+- **Bandit Breaker:** parry has a server-side cooldown, so spamming it can't block every hit.
+- **Honest claims:** the draft of NorthRoute's privacy notice said data is stored in Canada; like the public page, it now says Virginia until launch. The Drecoszns listing no longer advertises installer quote requests, which aren't built. READMEs list what exists today.
+
 ## Fixed the failing checks — 2026-12-24
 
 - Parallel park measures the space it really has, so the pedals stay on screen on small iPhones even when the font loads late.

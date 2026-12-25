@@ -8,7 +8,7 @@
 **Location:** only if you open "Buses near me" and say yes. Your phone uses it to find the closest stops; it is never sent to us or stored. We only receive the ID of the stop you choose, to look up its bus times. Location is used only while the app is open, never in the background. You can say no and search for a stop by name instead.
 
 **Bus times:** live bus positions, arrival times and alerts come from the City of Greater Sudbury's open data. Contains information licensed under the Open Data Licence – City of Greater Sudbury. NorthRoute is not run by the City or GOVA.
-**Saved on your phone:** a copy of your passes (name, rides left, expiry date) is kept in your phone's secure storage so they open with no signal. Your recovery code is never stored by us in readable form; we keep only a scrambled fingerprint of it. Your password is never stored in readable form either: we keep only a salted, scrambled fingerprint of it (scrypt), so nobody at NorthRoute can see it.
+**Saved on your phone:** a copy of your passes (name, rides left, expiry date) is kept in your phone's secure storage so they open with no signal. The code on screen while you board is kept there too until it runs out, and so are the stops you star; the stops never leave your phone. Your recovery code is never stored by us in readable form; we keep only a scrambled fingerprint of it. Your password is never stored in readable form either: we keep only a salted, scrambled fingerprint of it (scrypt), so nobody at NorthRoute can see it.
 **Crash reports:** if the app or our server runs into an error, an automatic report goes to our error-monitoring service, Sentry (servers in the United States), so we can fix it. A report holds the app version, phone model and system version, and what went wrong. It never includes your name, email, passes, payment details, location, sign-in code or IP address.
 **Why:** to sell and show your passes, and to restore them on a new phone.
 **Who sees it:** the transit agency you ride with (for fares and refunds) and our payment and hosting providers. We never sell personal information.
@@ -17,6 +17,6 @@
 **Server hosting:** the NorthRoute server runs on Render in the United States (Oregon).
 **The website itself:** hosted on GitHub Pages. GitHub may log visitors' IP addresses to keep the service secure. The page loads its fonts from Google Fonts, so Google can see your IP address. No ads, no analytics, no tracking cookies.
 **AI:** NorthRoute doesn't use AI.
-**Where it's stored:** Canadian data centres.
+**Where it's stored:** during testing, MongoDB Atlas on Amazon Web Services in the United States (Virginia). Before public launch it moves to a Canadian region (AWS Montréal).
 **Your choices:** delete your account any time in the app (Account → Delete account); it happens straight away. To see or correct your information, use the support page (website/support.html).
 **Contact:** [privacy email to add before launch]

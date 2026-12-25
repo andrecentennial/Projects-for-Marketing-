@@ -71,7 +71,7 @@ Needs a note:
 
 | Licence | Packages |
 |---|---|
-| MIT | 427 |
+| MIT | 429 |
 | ISC | 22 |
 | BlueOak-1.0.0 | 7 |
 | Apache-2.0 | 5 |

@@ -8,6 +8,8 @@ import BigButton from '../components/BigButton';
 import { api } from '../services/api';
 import { colors, space, type } from '../theme';
 import { t } from '../lib/i18n';
+import { getSavedStops, saveStops } from '../services/session';
+import { cleanStops, toggleStop, savedFrom } from '../lib/savedStops';
 import { nearestStops, nearbyBuses, searchStops, formatDistance, walkMinutes, delayPhrase, untilPhrase, canMakeIt, distanceM } from '../lib/nearby';
 
 // "Buses near me": the closest stops, when each bus is coming, how late it's running and how far
@@ -42,9 +44,12 @@ export default function LiveScreen({ onClose }) {
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [now, setNow] = useState(Date.now());
+  const [saved, setSaved] = useState([]);         // starred stop IDs, kept on this phone
+  const [savedRead, setSavedRead] = useState(false);
   const active = useRef(true);
 
   useEffect(() => {
+    getSavedStops().then((v) => setSaved(cleanStops(v))).finally(() => setSavedRead(true));
     api.liveStops().then((r) => { setStops(r.stops || []); setAttribution(r.attribution || ''); })
       .catch((e) => setError(e.offline ? t('No connection. Check your signal and try again.') : t('Live bus times are unavailable right now. Try again in a minute.')));
     Location.getForegroundPermissionsAsync()
@@ -69,7 +74,14 @@ export default function LiveScreen({ onClose }) {
   };
 
   const nearby = useMemo(() => nearestStops(stops, here), [stops, here]);
-  useEffect(() => { if (!stopId && nearby.length) setStopId(nearby[0].id); }, [nearby, stopId]);
+  const mine = useMemo(() => savedFrom(stops, saved), [stops, saved]);
+  // Open on the rider's own stop (the closest of them if we know where they are), else the nearest.
+  useEffect(() => {
+    if (stopId || !savedRead) return;
+    const first = nearestStops(mine, here)[0] || mine[0] || nearby[0];
+    if (first) setStopId(first.id);
+  }, [nearby, mine, here, stopId, savedRead]);
+  const star = (id) => setSaved((list) => { const next = toggleStop(list, id); saveStops(next); return next; });
 
   // Refresh the board and the buses every 20 s while the screen is open and the app is in front.
   const refresh = useCallback(async () => {
@@ -124,15 +136,26 @@ export default function LiveScreen({ onClose }) {
         {/* Stops: the nearest ones, or any stop by name. */}
         <TextInput value={query} onChangeText={setQuery} placeholder={t('Search for a stop')} placeholderTextColor={colors.muted}
           style={styles.search} accessibilityLabel={t('Search for a stop')} autoCorrect={false} returnKeyType="search" />
-        {(query ? found : nearby).map((s) => (
-          <Tap key={s.id} onPress={() => pick(s.id)} accessibilityRole="button" accessibilityState={{ selected: s.id === stopId }}
-            style={[styles.stop, s.id === stopId && styles.stopOn]}>
+        {!query && mine.length > 0 && <Text style={[type.body, styles.group]} accessibilityRole="header">{t('Your stops')}</Text>}
+        {(query ? found : [...mine, ...nearby.filter((s) => !saved.includes(s.id))]).map((s, i) => (
+          <View key={s.id}>
+          {!query && i === mine.length && mine.length > 0 && <Text style={[type.body, styles.group]} accessibilityRole="header">{t('Close to you')}</Text>}
+          <View style={styles.stopRow}>
+          <Tap onPress={() => pick(s.id)} accessibilityRole="button" accessibilityState={{ selected: s.id === stopId }}
+            style={[styles.stop, { flex: 1 }, s.id === stopId && styles.stopOn]}>
             <Text style={[type.body, { fontWeight: '700' }]} numberOfLines={2}>{s.name}</Text>
             <Text style={type.small}>
               {here ? `${formatDistance(distanceM(here, s))} · ${t('{n} min walk', { n: walkMinutes(distanceM(here, s)) })} · ` : ''}
               {t('Routes {list}', { list: (s.routes || []).join(', ') })}
             </Text>
           </Tap>
+          <Tap onPress={() => star(s.id)} accessibilityRole="button" style={styles.star}
+            accessibilityState={{ selected: saved.includes(s.id) }}
+            accessibilityLabel={`${saved.includes(s.id) ? t('Remove from your stops') : t('Save this stop')}: ${s.name}`}>
+            <Text style={{ fontSize: 26, color: saved.includes(s.id) ? colors.warn : colors.muted }}>{saved.includes(s.id) ? '★' : '☆'}</Text>
+          </Tap>
+          </View>
+          </View>
         ))}
         {query && query.trim().length >= 2 && !found.length ? <Text style={type.small}>{t('No stop by that name.')}</Text> : null}
 
@@ -209,6 +232,9 @@ const styles = StyleSheet.create({
   linkText: { color: colors.accent, fontWeight: '700', fontSize: 16 },
   search: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: '#2A3A5C', color: colors.text, paddingHorizontal: space.md, fontSize: 17, marginBottom: space.sm },
   stop: { backgroundColor: colors.card, borderRadius: 12, padding: space.md, marginBottom: space.sm, borderWidth: 2, borderColor: 'transparent', minHeight: 44 },
+  stopRow: { flexDirection: 'row', alignItems: 'center' },
+  star: { width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
+  group: { fontWeight: '800', marginTop: space.sm, marginBottom: space.sm },
   stopOn: { borderColor: colors.accent },
   arrival: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#2A3A5C' },
   badge: { minWidth: 44, height: 44, borderRadius: 10, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },

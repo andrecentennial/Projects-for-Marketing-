@@ -16,9 +16,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 // Optional practice tally in MongoDB (set MONGODB_URI). Stores only an anonymous
 // device id, the kind of problem and the time. No names, no problem text.
 // "-solo": solved in Try it first before seeing any working.
-const KINDS = new Set(['arithmetic', 'equation', 'percent', 'arithmetic-solo', 'equation-solo', 'percent-solo',
+const KINDS = new Set(['arithmetic', 'equation', 'quadratic', 'percent', 'arithmetic-solo', 'equation-solo', 'quadratic-solo', 'percent-solo',
   // finished practice sets: practice-<topic>-<level>
-  ...['bedmas', 'fractions', 'equations', 'percent'].flatMap((t) => [1, 2, 3].map((l) => `practice-${t}-${l}`))]);
+  ...['bedmas', 'fractions', 'equations', 'quadratics', 'percent'].flatMap((t) => [1, 2, 3].map((l) => `practice-${t}-${l}`))]);
 let progress = null;
 if (process.env.MONGODB_URI) {
   const { MongoClient } = await import('mongodb');

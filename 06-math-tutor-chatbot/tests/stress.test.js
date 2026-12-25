@@ -30,3 +30,18 @@ test('hostile and odd inputs never crash', () => {
     '2 = 3', 'x = x', '0x = 5', '1e308% of 1e308', '%%%', '=', '', ' ', '-'.repeat(200) + '1', '.'.repeat(50), '\n\n2+2\n',
     '१२ + ३', '２＋２', 'x^2 = 4', '2x + 3 = 11 = 4', 'NaN', 'Infinity - Infinity', '1/3 + 1/7 + 1/11 + 1/13 + 1/17 + 1/19 + 1/23']) safe(q);
 });
+
+test('stacked powers and huge fractions are refused quickly instead of freezing the page', () => {
+  for (const q of ['((9^1000)^1000)^30', '((9^1000)^1000)^1000', '(1/9^1000)^1000', '(0.1^1000)^1000']) {
+    safe(q);
+    assert.throws(() => answer(q), /too big/);
+  }
+  assert.equal(answer('2^1000').answer.length, 302); // big but reasonable still works
+  assert.equal(answer('1^1000').answer, '1');
+  safe(Array(30).fill('9^1000').join('*'));
+  safe(Array(20).fill('1/7^1000').join('+'));
+  safe('(7/9)^1000 + (5/11)^900 + (3/13)^800');
+  safe('x^2 + 9^1000x + 7^900 = 0');
+  safe(`x^2 = ${'9'.repeat(200)}`);
+  safe(`${'7'.repeat(90)}x^2 + ${'3'.repeat(90)}x - ${'1'.repeat(90)} = 0`);
+});

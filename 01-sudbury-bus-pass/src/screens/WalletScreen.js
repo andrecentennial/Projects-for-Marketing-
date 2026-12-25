@@ -6,7 +6,8 @@ import QRCode from 'react-native-qrcode-svg';
 import BigButton from '../components/BigButton';
 import { api } from '../services/api';
 import { firstName } from '../lib/greeting';
-import { savePasses, getSavedPasses, clearSession, clearSavedPasses } from '../services/session';
+import { savePasses, getSavedPasses, clearSession, clearSavedPasses, saveActiveCode, getActiveCode } from '../services/session';
+import { restoreCode, codeFromPasses } from '../lib/activeCode';
 import OfflineTicket from '../components/OfflineTicket';
 import { useBrightScreen } from '../lib/useBrightScreen';
 import { colors, space, type } from '../theme';
@@ -34,6 +35,8 @@ export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onA
     try {
       const list = await api.passes(session.token);
       setPasses(list);
+      // The code from this screen wins; the server's copy fills in if this phone lost it.
+      setActive((a) => restoreCode(a, Date.now()) || codeFromPasses(list, Date.now()));
       setOffline(null);
       savePasses(list).catch(() => {});
     } catch (e) {
@@ -65,6 +68,10 @@ export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onA
   }, [session.token, onSignedOut]);
 
   useEffect(() => { load(); }, [load]);
+  // Back from another screen, or the app was closed: bring the running code back, even offline.
+  useEffect(() => {
+    getActiveCode().then((saved) => setActive((a) => a || restoreCode(saved, Date.now())));
+  }, []);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
@@ -82,7 +89,9 @@ export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onA
         onPress: async () => {
           try {
             const { qr, expiresInSeconds = QR_LIFETIME_S } = await api.activate(session.token, pass.id);
-            setActive({ qr, expiresAt: Date.now() + expiresInSeconds * 1000 });
+            const code = { qr, expiresAt: Date.now() + expiresInSeconds * 1000 };
+            setActive(code);
+            saveActiveCode(code);
           } catch (e) {
             Alert.alert(t('Could not activate'), t(e.message));
           }

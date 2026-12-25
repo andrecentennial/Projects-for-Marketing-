@@ -198,6 +198,7 @@ select,input{font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-r
         <option value="4">4 hours</option><option value="8">8 hours</option>
         <option value="12" selected>12 hours</option><option value="24">24 hours</option>
       </select></label>
+      <details class="mine" id="mine"><summary>Or pick exactly what you have</summary><div class="mine-grid" id="appl"></div></details>
       </fieldset>
       <div id="msgs" role="status" aria-live="polite"></div>
     </form>
@@ -215,6 +216,8 @@ select,input{font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-r
       </div>
       <p class="range" id="range"></p>
       <div class="addon-out" id="addons" hidden></div>
+      <div class="addon-out" id="loadout" hidden></div>
+      <button type="button" class="btn" id="report">Save this report (PDF)</button>
       <details class="how"><summary>How we worked this out</summary><ul id="howlist"></ul></details>
       <p class="fine">Estimates from average sun hours, typical installed cost and default rates. Batteries are sized for lithium (LFP), are not included in the system cost, and only power a home in an outage with a backup panel. Get quotes from certified installers before buying.</p>
     </div>
@@ -510,6 +513,12 @@ footer{padding:36px 0;color:var(--muted);font-size:14px}
 .out .how{margin:6px 0 10px;color:#d5e6dc}
 .addons{border:1px solid currentColor;border-radius:12px;padding:8px 12px 12px;margin:12px 0;display:grid;gap:10px}
 .addons legend{font-weight:700;padding:0 6px}
+.mine summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.mine-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 18px}
+.mine-grid label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:500}
+.mine-grid input{width:64px;min-height:44px;text-align:center}
+#report{background:var(--sun);color:#13201a;border:0;font:inherit;font-weight:800;cursor:pointer;margin:6px 0 10px;white-space:normal}
+#report:disabled{opacity:.55;cursor:default}
 .addon-out{background:#ffffff14;border-radius:12px;padding:4px 14px;margin:8px 0}
 .out .how summary{cursor:pointer;font-weight:700;color:var(--sun);min-height:44px;display:flex;align-items:center}
 .out .how summary:hover{text-decoration:underline}
@@ -534,7 +543,7 @@ footer{padding:36px 0;color:var(--muted);font-size:14px}
 <h2 id="plans-h">Free for homeowners</h2>
 <p class="sc-sub">Homeowners never pay. Installers pay to receive interested, pre-sized customers. Prices are planning figures.</p>
 <ul class="sc-grid">
-<li class="sc-card sc-hi"><h3>Homeowners</h3><p class="sc-price">Free</p><p class="sc-muted">Estimate, compare and request up to 3 installer quotes.</p></li>
+<li class="sc-card sc-hi"><h3>Homeowners</h3><p class="sc-price">Free</p><p class="sc-muted">Estimates, backup sizing, a PDF report, and checks for your bill and your installer&#x27;s quote.</p></li>
 <li class="sc-card"><h3>Installer leads</h3><p class="sc-price">$40 per lead</p><p class="sc-muted">A homeowner who asked for a quote, with roof size and bill already filled in.</p></li>
 <li class="sc-card"><h3>Installer listing</h3><p class="sc-price">$99/month</p><p class="sc-muted">Profile, reviews and placement in the installer list for your region.</p></li>
 </ul></section>
@@ -555,13 +564,18 @@ footer{padding:36px 0;color:var(--muted);font-size:14px}
 
 <script type="module">
 import { REGIONS } from '../src/lib/regions.js';
-import { estimate, addOnValue, checkInput, readNumber } from '../src/lib/solar.js';
+import { estimate, addOnValue, checkInput, readNumber, SHADE } from '../src/lib/solar.js';
 import { restoreSettings, SETTINGS_KEY } from '../src/lib/settings.js';
+import { APPLIANCES, MAX_EACH, backupLoad, loadText } from '../src/lib/appliances.js';
+import { reportHtml } from '../src/lib/report.js';
 {
   const $ = (id) => document.getElementById(id);
   let country = 'JM';
   const fmt = (n, cur) => `${cur} ${Math.round(n).toLocaleString()}`;
 
+  let latest = null; // what the report prints
+  $('appl').innerHTML = Object.entries(APPLIANCES).map(([id, a]) => `<label>${a.label} <input type="number" inputmode="numeric" min="0" max="${MAX_EACH}" value="0" data-appliance="${id}"></label>`).join('');
+  const picked = () => Object.fromEntries([...document.querySelectorAll('[data-appliance]')].map((i) => [i.dataset.appliance, i.value]));
   const fillRegions = () => {
     $('region').innerHTML = Object.entries(REGIONS).filter(([, r]) => r.country === country)
       .map(([id, r]) => `<option value="${id}">${r.label}</option>`).join('');
@@ -576,8 +590,9 @@ import { restoreSettings, SETTINGS_KEY } from '../src/lib/settings.js';
     try {
       if (chk.errors.length) throw new Error(chk.errors[0]);
       const rate = readNumber($('rate').value);
+      const load = backupLoad(picked());
       const r = estimate({ regionId: $('region').value, monthlyKwh: readNumber($('kwh').value), overrides: rate > 0 ? { ratePerKwh: rate } : {},
-        backup: { essentialKw: Number($('ess').value), hours: Number($('hrs').value) },
+        backup: { essentialKw: load?.averageKw ?? Number($('ess').value), hours: Number($('hrs').value) },
         shade: $('shade').value, facing: $('facing').value, usage: $('usage').value,
         nightBattery: $('nightbat').value === 'yes', wind: $('wind').value, windSite: $('windsite').value });
       put('panels', `${r.panels} panels`);
@@ -591,6 +606,11 @@ import { restoreSettings, SETTINGS_KEY } from '../src/lib/settings.js';
       put('inv', `${r.inverterKw} kW`);
       put('bat', r.battery ? `${r.battery.totalKwh} kWh` : '–');
       $('tiltsub').textContent = `panel tilt, roof facing ${$('facing').selectedOptions[0].textContent.toLowerCase()}`;
+      $('ess').disabled = !!load; // the picked appliances replace the preset
+      $('loadout').hidden = !load;
+      if (load) $('loadout').innerHTML = `<p><b>Backup for ${r.battery.hours} hours:</b> ${loadText(load.items)}. The backup inverter must deliver ${load.runningW.toLocaleString()} W with everything on, and ${load.startingW.toLocaleString()} W for a moment when a motor starts. Typical watts; check the label on yours.</p>`;
+      latest = { result: r, monthlyKwh: readNumber($('kwh').value), facing: $('facing').selectedOptions[0].textContent, shade: SHADE[$('shade').value].label, load };
+      $('report').disabled = false;
       const g = r.range;
       $('range').textContent = `Realistic range: ${fmt(g.savingsLow, r.currency)} to ${fmt(g.savingsHigh, r.currency)} saved a year, paying back in ${g.paybackLow} to ${g.paybackHigh} years, depending on the weather and the quotes you get.`;
       const a = r.assumptions;
@@ -627,6 +647,7 @@ import { restoreSettings, SETTINGS_KEY } from '../src/lib/settings.js';
       ].map((t) => `<li>${t}</li>`).join('');
       $('batsub').textContent = r.battery ? `battery: ${r.battery.modules} × ${r.battery.moduleKwh} kWh for ${r.battery.hours} h` : 'battery backup';
     } catch {
+      latest = null; $('report').disabled = true;
       $('panels').textContent = 'Enter your kWh';
       $('kw').textContent = '';
       for (const id of ['save', 'pay', 'cost', 'co2', 'roof', 'tilt', 'inv', 'bat']) $(id).textContent = '–';
@@ -634,6 +655,17 @@ import { restoreSettings, SETTINGS_KEY } from '../src/lib/settings.js';
       $('howlist').innerHTML = '';
     }
   };
+  // Print the report from a hidden frame, so the browser's own "Save as PDF" makes the file.
+  $('report').addEventListener('click', () => {
+    if (!latest) return;
+    const date = new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('report-frame')?.remove();
+    const frame = Object.assign(document.createElement('iframe'), { id: 'report-frame', title: 'Solar report' });
+    frame.style.cssText = 'position:fixed;width:0;height:0;border:0;visibility:hidden';
+    frame.onload = () => { frame.contentWindow.focus(); frame.contentWindow.print(); };
+    frame.srcdoc = reportHtml({ ...latest, date });
+    document.body.append(frame);
+  });
   const setCountry = (c) => {
     country = c;
     $('jm').setAttribute('aria-pressed', c === 'JM');
@@ -651,7 +683,7 @@ import { restoreSettings, SETTINGS_KEY } from '../src/lib/settings.js';
   const saveForm = () => {
     const v = Object.fromEntries(Object.entries(FIELDS).map(([k, id]) => [k, $(id).value]));
     v.nightBattery = $('nightbat').value === 'yes';
-    v.essentialKw = Number($('ess').value); v.hours = Number($('hrs').value);
+    v.essentialKw = Number($('ess').value); v.hours = Number($('hrs').value); v.appliances = picked();
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(v)); } catch { /* private mode or full: just don't save */ }
   };
   $('f').addEventListener('input', saveForm);
@@ -674,6 +706,8 @@ import { restoreSettings, SETTINGS_KEY } from '../src/lib/settings.js';
     for (const [k, id] of Object.entries(FIELDS)) $(id).value = v[k];
     $('nightbat').value = v.nightBattery ? 'yes' : 'no';
     $('ess').value = String(v.essentialKw); $('hrs').value = String(v.hours);
+    for (const [id, n] of Object.entries(v.appliances)) document.querySelector(`[data-appliance="${id}"]`).value = n;
+    $('mine').open = Object.keys(v.appliances).length > 0;
   } else {
     fillRegions();
   }

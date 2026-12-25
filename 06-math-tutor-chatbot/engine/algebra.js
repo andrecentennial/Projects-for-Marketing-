@@ -1,34 +1,42 @@
-// Linear equations in one variable (Grade 9: one-step, two-step, brackets,
-// variables on both sides, fractions). Exact fractions throughout.
+// Equations in one variable. Linear ones (Grade 9: one-step, two-step, brackets, variables on
+// both sides, fractions) are solved here; anything with an x² goes to quadratic.js (Grade 10).
+// Exact fractions throughout.
 import { Fraction, MathError } from './fraction.js';
+import { solveQuadratic } from './quadratic.js';
 
 const ZERO = new Fraction(0n);
 const ONE = new Fraction(1n);
 
-// a·x + b
+const TOO_HIGH = 'That makes an x³ term or higher. I can solve linear equations and quadratics (x²) so far.';
+
+// q·x² + a·x + b
 class Lin {
-  constructor(a = ZERO, b = ZERO) { this.a = a; this.b = b; }
-  add(o) { return new Lin(this.a.add(o.a), this.b.add(o.b)); }
-  sub(o) { return new Lin(this.a.sub(o.a), this.b.sub(o.b)); }
-  neg() { return new Lin(this.a.neg(), this.b.neg()); }
-  isConst() { return this.a.num === 0n; }
+  constructor(a = ZERO, b = ZERO, q = ZERO) { this.a = a; this.b = b; this.q = q; }
+  add(o) { return new Lin(this.a.add(o.a), this.b.add(o.b), this.q.add(o.q)); }
+  sub(o) { return new Lin(this.a.sub(o.a), this.b.sub(o.b), this.q.sub(o.q)); }
+  neg() { return new Lin(this.a.neg(), this.b.neg(), this.q.neg()); }
+  isConst() { return this.a.num === 0n && this.q.num === 0n; }
+  at(x) { return this.q.mul(x).mul(x).add(this.a.mul(x)).add(this.b); }
   mul(o) {
-    if (!this.isConst() && !o.isConst()) throw new MathError('That makes an x² term. I can solve linear equations (no x², x³…) so far.');
-    if (this.isConst()) return new Lin(o.a.mul(this.b), o.b.mul(this.b));
-    return new Lin(this.a.mul(o.b), this.b.mul(o.b));
+    const cubic = this.q.mul(o.a).add(this.a.mul(o.q));
+    if (cubic.num !== 0n || this.q.mul(o.q).num !== 0n) throw new MathError(TOO_HIGH);
+    return new Lin(this.a.mul(o.b).add(this.b.mul(o.a)), this.b.mul(o.b), this.q.mul(o.b).add(this.a.mul(o.a)).add(this.b.mul(o.q)));
   }
   div(o) {
     if (!o.isConst()) throw new MathError('Dividing by an expression with the variable in it is coming soon.');
-    return new Lin(this.a.div(o.b), this.b.div(o.b));
+    return new Lin(this.a.div(o.b), this.b.div(o.b), this.q.div(o.b));
   }
 }
 
 const fmtNum = (f) => f.toString().replace('-', '−');
 export function fmtLin(l, v) {
   const parts = [];
-  if (l.a.num !== 0n) {
-    const coef = l.a.num === 1n && l.a.den === 1n ? '' : l.a.num === -1n && l.a.den === 1n ? '−' : l.a.den === 1n ? fmtNum(l.a) : `(${fmtNum(l.a)})`;
-    parts.push(`${coef}${v}`);
+  for (const [c, letter] of [[l.q, `${v}²`], [l.a, v]]) {
+    if (c.num === 0n) continue;
+    const first = !parts.length;
+    const size = first ? c : (c.num < 0n ? c.neg() : c); // later terms carry their sign as + or −
+    const coef = size.num === 1n && size.den === 1n ? '' : size.num === -1n && size.den === 1n ? '−' : size.den === 1n ? fmtNum(size) : `(${fmtNum(size)})`;
+    parts.push(`${first ? '' : c.num < 0n ? '− ' : '+ '}${coef}${letter}`);
   }
   if (l.b.num !== 0n || !parts.length) {
     if (!parts.length) parts.push(fmtNum(l.b));
@@ -83,7 +91,8 @@ function parseSide(src, v) {
       if (!exp.isConst() || exp.b.den !== 1n) throw new MathError('Exponents must be whole numbers.');
       if (!base.isConst()) {
         if (exp.b.num === 1n) return base;
-        throw new MathError('That makes an x² term. I can solve linear equations (no x², x³…) so far.');
+        if (exp.b.num === 2n) return base.mul(base);
+        throw new MathError(exp.b.num > 2n ? TOO_HIGH : `I can't solve equations with ${v} to the power ${fmtNum(exp.b)} yet.`);
       }
       return new Lin(ZERO, base.b.pow(exp.b));
     }
@@ -110,6 +119,7 @@ function parseSide(src, v) {
 export function extractEquation(message) {
   let s = message.toLowerCase()
     .replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-')
+    .replace(/²|\s*\bsquared\b/g, '^2').replace(/³|\s*\bcubed\b/g, '^3')
     .replace(/\btimes\b/g, '*').replace(/\bplus\b/g, '+').replace(/\bminus\b/g, '-').replace(/\bdivided by\b/g, '/')
     .replace(/\bequals\b|\bis equal to\b/g, '=');
   s = s.replace(/^\s*(solve( for [a-z])?|find [a-z]|what is [a-z]( if| when)?)\s*:?\s*/, '');
@@ -126,13 +136,17 @@ export function extractEquation(message) {
 export function solveEquation({ left, right, variable: v }) {
   const L = parseSide(left, v);
   const R = parseSide(right, v);
-  const eq = (l, r) => `${fmtLin(l, v)} = ${fmtLin(r, v)}`;
   const steps = [];
-  const problem = `${left} = ${right}`.replace(/\*/g, '×').replace(/-/g, '−');
-  let l = L, r = R;
+  const problem = `${left} = ${right}`.replace(/\*/g, '×').replace(/-/g, '−').replace(/\^2(?!\d)/g, '²');
+  if (L.q.num !== 0n || R.q.num !== 0n) return solveQuadratic({ L, R, v, problem, fmt: fmtLin, linear: (l, r, first) => solveLinear({ L, R, l, r, v, problem, steps: first }) });
+  return solveLinear({ L, R, l: L, r: R, v, problem, steps });
+}
 
+// L and R are the sides as typed (for the check at the end); l and r are what's left to solve.
+function solveLinear({ L, R, l, r, v, problem, steps }) {
+  const eq = (a, b) => `${fmtLin(a, v)} = ${fmtLin(b, v)}`;
   const simplified = eq(l, r);
-  if (simplified.replace(/\s/g, '') !== problem.replace(/\s|\(|\)|×/g, '').replace(/\s/g, '')) {
+  if (!steps.length && simplified.replace(/\s/g, '') !== problem.replace(/\s|\(|\)|×/g, '').replace(/\s/g, '')) {
     steps.push({ rule: 'Simplify each side (expand brackets, collect like terms)', work: simplified });
   }
   if (r.a.num !== 0n) {
@@ -159,8 +173,7 @@ export function solveEquation({ left, right, variable: v }) {
   }
   const x = r.b;
   // Check by substituting back into the original equation.
-  const at = (lin) => lin.a.mul(x).add(lin.b);
-  steps.push({ rule: `Check: put ${v} = ${fmtNum(x)} back into the original equation`, work: `${fmtNum(at(L))} = ${fmtNum(at(R))} ✓` });
+  steps.push({ rule: `Check: put ${v} = ${fmtNum(x)} back into the original equation`, work: `${fmtNum(L.at(x))} = ${fmtNum(R.at(x))} ✓` });
   return { kind: 'equation', problem, steps, answer: `${v} = ${fmtNum(x)}`, decimal: x.isInteger() ? null : x.toDecimal() };
 }
 

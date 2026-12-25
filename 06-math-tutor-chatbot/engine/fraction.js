@@ -1,5 +1,14 @@
 // Exact fractions so 1/3 + 1/3 = 2/3, not 0.6666666667.
-const gcd = (a, b) => (b === 0n ? (a < 0n ? -a : a) : gcd(b, a % b));
+const gcd = (a, b) => { // a loop, not recursion: huge fractions would overflow the call stack
+  while (b !== 0n) [a, b] = [b, a % b];
+  return a < 0n ? -a : a;
+};
+// About 2,400 digits. Bigger than any homework answer, small enough to always be instant.
+// Without a limit, stacked powers like ((9^1000)^1000)^30 freeze the page.
+const MAX_BITS = 8000n;
+const LIMIT = 1n << MAX_BITS;
+const bits = (n) => BigInt((n < 0n ? -n : n).toString(16).length * 4);
+const TOO_BIG = 'That number gets too big for me to write out.';
 
 export class Fraction {
   constructor(num, den = 1n) {
@@ -7,6 +16,7 @@ export class Fraction {
     den = BigInt(den);
     if (den === 0n) throw new MathError("You can't divide by zero — it's undefined.");
     if (den < 0n) { num = -num; den = -den; }
+    if (num > LIMIT || num < -LIMIT || den > LIMIT) throw new MathError(TOO_BIG);
     const g = gcd(num, den) || 1n;
     this.num = num / g;
     this.den = den / g;
@@ -30,6 +40,9 @@ export class Fraction {
     if (o.num > 1000n || o.num < -1000n) throw new MathError("That exponent is too big for me.");
     const n = o.num < 0n ? -o.num : o.num;
     if (o.num < 0n && this.num === 0n) throw new MathError("0 to a negative power is undefined.");
+    // Check before raising, because the power itself is the slow part.
+    const size = bits(this.num) > bits(this.den) ? bits(this.num) : bits(this.den);
+    if (n > 1n && this.num !== 0n && (size - 4n) * n > MAX_BITS) throw new MathError(TOO_BIG);
     const r = new Fraction(this.num ** n, this.den ** n);
     return o.num < 0n ? new Fraction(r.den, r.num) : r;
   }
