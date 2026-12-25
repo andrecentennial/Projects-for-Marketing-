@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loadCsv, planBreaks, replan, takeOff, whoCanCover, personDays, personIcs, toMinutes } from '../web/planner.js';
+import { loadCsv } from '../web/importer.js';
+import { planBreaks, replan, takeOff, whoCanCover, personDays, personIcs, toMinutes } from '../web/planner.js';
 
 const shift = (employeeId, name, day, start, end, role = 'Desk') => ({ employeeId, name, role, start: toMinutes(day, start), end: toMinutes(day, end) });
 const D = '2026-12-21';

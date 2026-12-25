@@ -2,6 +2,13 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## BreakBoard: opens Excel and more kinds of exports — 2026-12-25
+
+- The web planner opens Excel (.xlsx) as well as CSV, and reads AM/PM times, most date styles, and shifts written as `9:00 AM - 5:00 PM` in one cell.
+- If it doesn't recognize a column, it asks you to match it and remembers that layout. If 05/12 could be May or December, it asks instead of guessing.
+- Rows with no times, such as days off, are skipped and counted. Before, one of them rejected the whole file.
+- Tested with made-up files only. A real Dayforce export still needs checking.
+
 ## BreakBoard: sick calls in any order — 2026-12-25
 
 - Taking someone off on a later day first (Friday, then Monday) left the earlier day's breaks where they were, although the page said they were planned again. Each day now keeps its own "already happened" time.

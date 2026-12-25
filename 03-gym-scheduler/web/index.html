@@ -7,6 +7,7 @@
   <meta name="description" content="Upload a Dayforce schedule export and get a break plan that keeps every area covered. Runs in your browser; staff data never leaves your computer." />
   <style>
     :root { color-scheme: light dark; --bg: light-dark(#faf7f2,#141210); --panel: light-dark(#fff,#1e1b18); --ink: light-dark(#1d1915,#f2ece4); --muted: light-dark(#6b6258,#b3a99d); --line: light-dark(#e6dfd4,#34302b); --accent: #c8371e; --shift: light-dark(#e9e2d6,#3a342d); --meal: #c8371e; --rest: #e8962e; --ok: light-dark(#17803d,#5ad08a); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    [hidden] { display: none !important; }
     * { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
     main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 64px; }
     h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); } .muted { color: var(--muted); }
@@ -45,6 +46,8 @@
     .fields label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; max-width: 100%; }
     .fields select, .fields input { font: inherit; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); max-width: 100%; }
     select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .match { margin-top: 18px; display: grid; gap: 12px; justify-items: start; } .match[hidden] { display: none; } .match h3, .match p { margin: 0; }
+    .match-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; width: 100%; } .match select { width: 100%; }
     .agenda { padding-left: 18px; } .agenda li { margin-bottom: 8px; }
     @media (max-width: 600px) { .tl { grid-template-columns: 92px 1fr; } }
     @media print { .no-print { display: none !important; } .panel { border: 0; } body { background: #fff; color: #000; } }
@@ -69,14 +72,22 @@
     <section class="panel no-print" aria-labelledby="up-h">
       <h2 id="up-h">1. Add the schedule</h2>
       <div class="drop" id="drop">
-        <p><b>Drop a Dayforce schedule export (CSV) here</b></p>
+        <p><b>Drop a Dayforce schedule export (Excel or CSV) here</b></p>
         <div class="row" style="justify-content:center">
-          <label class="btn">Choose file<input id="file" type="file" accept=".csv,text/csv" class="sr" /></label>
+          <label class="btn">Choose file<input id="file" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="sr" /></label>
           <button type="button" class="ghost" id="sample">Try sample data</button>
         </div>
         <p class="muted" style="font-size:14px;margin-bottom:0">The file is read in your browser and never uploaded. Only names, IDs, dates, times and areas are used.</p>
       </div>
+      <form id="match" class="match" hidden aria-labelledby="match-h">
+        <h3 id="match-h">Match the columns</h3>
+        <p class="muted" style="margin-top:0">Tell BreakBoard which column holds what. If shifts are in one column, like 9:00 AM - 5:00 PM, pick it for both start and end. This browser remembers your choice for the next file with the same headings.</p>
+        <div class="fields match-grid" id="match-fields"></div>
+        <div class="fields" id="order-row" hidden><label>How are the dates written? <select id="order"><option value="">Choose one</option><option value="mdy">Month first: 12/05 is December 5</option><option value="dmy">Day first: 05/12 is December 5</option></select></label></div>
+        <button type="submit">Use these columns</button>
+      </form>
       <p class="bad" id="err" role="alert"></p>
+      <div class="row"><p id="read" role="status" style="margin:0"></p><button type="button" class="ghost" id="rematch" hidden>Change columns</button></div>
     </section>
 
     <section class="panel no-print" id="settings" hidden aria-labelledby="set-h">

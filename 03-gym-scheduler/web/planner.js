@@ -12,15 +12,6 @@ export const DEFAULT_RULES = [
   { kind: 'rest', minutes: 15, minShiftHours: 7.0, earliest: 5 * HOUR + 30, latest: 6 * HOUR + 45 },
 ];
 
-const ALIASES = {
-  name: ['Employee Name', 'Employee', 'Name', 'DisplayName'],
-  employeeId: ['Employee XRefCode', 'XRefCode', 'Employee Number', 'EmployeeId'],
-  date: ['Date', 'Shift Date', 'BusinessDate'],
-  start: ['Start', 'Start Time', 'TimeStart'],
-  end: ['End', 'End Time', 'TimeEnd'],
-  role: ['Department', 'Role', 'Position', 'Job'],
-};
-
 export function toMinutes(day, time) {
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
   const t = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(time);
@@ -34,44 +25,6 @@ const pad = (n) => String(n).padStart(2, '0');
 export const fmtDay = (m) => { const d = new Date(m * 60000); return `${DAYS[d.getUTCDay()]} ${MONTHS[d.getUTCMonth()]} ${pad(d.getUTCDate())}`; };
 export const fmtTime = (m) => { const d = new Date(m * 60000); return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
 export const dayKey = (m) => new Date(m * 60000).toISOString().slice(0, 10);
-
-function parseCsvRows(text) {
-  const rows = []; let row = [], cell = '', q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
-    else if (c === '"') q = true;
-    else if (c === ',') { row.push(cell); cell = ''; }
-    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
-    else cell += c;
-  }
-  if (cell || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter((r) => r.some((x) => x.trim() !== ''));
-}
-
-// Reads a Dayforce schedule export. Only name, id, date, start, end and role are
-// read; every other column is ignored and never leaves the browser.
-export function loadCsv(text) {
-  const rows = parseCsvRows(text.replace(/^\uFEFF/, ''));
-  if (!rows.length) throw new Error('The file is empty.');
-  if (rows.length > 2501) throw new Error(`That file has ${(rows.length - 1).toLocaleString()} shifts. BreakBoard plans up to 2,500 at a time: export one week at a time from Dayforce.`);
-  const head = rows[0].map((h) => h.trim());
-  const col = {};
-  for (const [field, names] of Object.entries(ALIASES)) {
-    col[field] = names.map((n) => head.indexOf(n)).find((i) => i >= 0);
-    if (col[field] === undefined) throw new Error(`The CSV is missing a column for "${field}" (looked for: ${names.join(', ')}).`);
-  }
-  return rows.slice(1).map((r, i) => {
-    const get = (f) => (r[col[f]] || '').trim();
-    const line = i + 2;
-    for (const f of Object.keys(ALIASES)) if (!get(f)) throw new Error(`Line ${line}: "${f}" is empty.`);
-    let start, end;
-    try { start = toMinutes(get('date'), get('start')); end = toMinutes(get('date'), get('end')); }
-    catch (e) { throw new Error(`Line ${line}: ${e.message}`); }
-    if (end <= start) throw new Error(`Line ${line}: shift ends before it starts (overnight shifts aren't supported yet).`);
-    return { name: get('name'), employeeId: get('employeeId'), start, end, role: get('role') };
-  });
-}
 
 const covers = (s, t) => s.start <= t && t < s.end;
 const overlaps = (b, start, end) => b.start < end && start < b.start + b.minutes;

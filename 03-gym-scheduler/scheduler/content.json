@@ -39,7 +39,7 @@
     },
     {
       "q": "Does it connect to Dayforce?",
-      "a": "Today it reads a schedule export (CSV). A direct connection would go through the employer's Dayforce administrator."
+      "a": "Not directly yet. Today it reads a schedule you export as Excel or CSV, and you match the columns once if it doesn't recognize them. A direct connection would go through the employer's Dayforce administrator."
     },
     {
       "q": "What does 'conflict-free' mean?",
