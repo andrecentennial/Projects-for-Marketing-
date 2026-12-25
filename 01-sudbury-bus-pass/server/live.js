@@ -165,7 +165,7 @@ export function readRealtime({ vehicles, trips, alerts }, nowMs) {
     if (!active) continue;
     const text = firstText(a.headerText) || firstText(a.descriptionText);
     alertList.push({ id: e.id, effect: EFFECTS[a.effect] || 'UNKNOWN_EFFECT',
-      title: text.split(/(?<=[.:])\s/)[0].trim().slice(0, 140), text: (firstText(a.descriptionText) || text).trim().slice(0, 600),
+      title: text.split(/(?<=\.)\s/)[0].trim().slice(0, 140), text: (firstText(a.descriptionText) || text).trim().slice(0, 600),
       routes: [...new Set((a.informedEntity || []).filter((x) => x.routeId && !x.stopId).map((x) => x.routeId))],
       stops: (a.informedEntity || []).filter((x) => x.stopId).map((x) => ({ stopId: x.stopId, routeId: x.routeId || null })) });
   }

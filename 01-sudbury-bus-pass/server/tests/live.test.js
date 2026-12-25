@@ -77,7 +77,8 @@ test('real Sudbury alerts: detours by route, and stops a detour skips', () => {
   const { alerts } = readRealtime({ alerts: feed }, Number(feed.header.timestamp) * 1000);
   const detour = alerts.find((a) => a.routes.includes('4'));
   assert.match(detour.text, /Route 4/);
-  assert.ok(detour.title.length > 5 && detour.title.length <= 140);
+  assert.match(detour.title, /^GOVA Detour: Effective August 24/, 'title is a whole sentence, not cut at the colon');
+  assert.ok(detour.title.length <= 140);
   const skipped = alerts.find((a) => a.effect === 'NO_SERVICE' && a.stops.some((x) => x.stopId === '1110'));
   assert.ok(skipped, 'stop-level "no service" alert for Paris St stops');
   // Alerts whose time is over are not shown.
