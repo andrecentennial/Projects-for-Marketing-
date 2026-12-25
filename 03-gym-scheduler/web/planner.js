@@ -87,9 +87,13 @@ export function planBreaks(shifts, minCoverage = 1, rules = DEFAULT_RULES, { kee
       if (hours < rule.minShiftHours) continue;
       if (keep.some((b) => b.employeeId === shift.employeeId && b.kind === rule.kind && b.start >= shift.start && b.start < shift.end)) continue;
       let best = null, bestScore = null;
-      const last = Math.min(shift.start + rule.latest, shift.end - rule.minutes);
       // Meal breaks: late enough that the stretch after the meal is also 5 hours or less (ESA s. 20).
-      const earliest = rule.kind === 'meal' ? Math.min(Math.max(rule.earliest, (shift.end - shift.start) - rule.minutes - 5 * HOUR), rule.latest) : rule.earliest;
+      // For shifts of 10 to 10.5 hours that is later than usual, up to exactly 5 hours in. Longer
+      // ones need a second meal, so they keep the usual time and esaCheck reports them.
+      const needed = rule.kind === 'meal' ? (shift.end - shift.start) - rule.minutes - ESA_MAX_STRETCH : 0;
+      const latest = needed <= ESA_MAX_STRETCH ? Math.max(rule.latest, needed) : rule.latest;
+      const earliest = Math.min(Math.max(rule.earliest, needed), latest);
+      const last = Math.min(shift.start + latest, shift.end - rule.minutes);
       for (let slot = shift.start + earliest; slot <= last; slot += STEP) {
         if (slot < cut) continue;
         const cand = { employeeId: shift.employeeId, name: shift.name, role: shift.role, kind: rule.kind, start: slot, minutes: rule.minutes };

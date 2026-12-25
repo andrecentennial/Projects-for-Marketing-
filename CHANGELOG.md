@@ -2,6 +2,10 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## BreakBoard: legal meal times for 10 to 10.5 hour shifts — 2026-12-25
+
+- Shifts over 10 and up to 10.5 hours now get their meal late enough that neither side is over 5 hours. Before, it was placed up to 30 minutes too early and the shift was flagged. Same fix in the web planner and the command line.
+
 ## BreakBoard: Centennial Colts colours — 2026-12-25
 
 - The planner and printed sheet use the Colts' green, grey, black and white. Meal breaks are green and rest breaks white on a grey shift. No college logo is used.

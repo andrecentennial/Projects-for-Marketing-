@@ -33,6 +33,10 @@ class BreakPlanTests(unittest.TestCase):
         meal = next(b for b in plan.breaks if b.employee_id == "A" and b.kind == "meal")
         self.assertLessEqual(meal.start, datetime(2026, 12, 21, 11, 0))
 
+    def test_ten_and_a_half_hours_has_exactly_one_legal_meal_time(self):
+        meal = next(b for b in plan_breaks([shift("A", "08:00", "18:30")], 0).breaks if b.kind == "meal")
+        self.assertEqual(meal.start.strftime("%H:%M"), "13:00")
+
     def test_short_shift_gets_no_break(self):
         plan = plan_breaks([shift("A", "06:00", "10:00")])
         self.assertEqual(plan.breaks, [])

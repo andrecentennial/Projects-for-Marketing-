@@ -75,3 +75,11 @@ test('a big week plans quickly, and a too-big file gets a clear message instead 
   assert.equal(plan.breaks.length, 3000);
   assert.throws(() => loadCsv('Name,EmployeeId,Date,Start,End,Role\n' + 'A,1,2026-12-21,09:00,17:00,Desk\n'.repeat(2600)), /up to 2,500/);
 });
+
+test('shifts of 10 to 10.5 hours get one legal meal; longer ones are reported', async () => {
+  const { esaCheck, fmtTime } = await import('../web/planner.js');
+  const plan = (end) => { const s = [{ name: 'A', employeeId: '1', role: 'D', start: toMinutes('2026-12-21', '08:00'), end: toMinutes('2026-12-21', end) }]; const { breaks } = planBreaks(s, 0); return [fmtTime(breaks.find((b) => b.kind === 'meal').start), esaCheck(s, breaks).length]; };
+  assert.deepEqual(plan('18:15'), ['12:45', 0]);
+  assert.deepEqual(plan('18:30'), ['13:00', 0]); // 5 hours, meal, 5 hours
+  assert.equal(plan('18:45')[1], 1);
+});
