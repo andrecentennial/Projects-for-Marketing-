@@ -32,7 +32,8 @@ SITES = {
             ("What it reads", "From a schedule export, only each person's name, employee code, work area "
              "and shift times. Every other column is ignored."),
             ("Where it goes", "Nowhere. The web planner works inside your browser and the command-line "
-             "version works on your own computer. Schedules are never uploaded to us or stored on a server."),
+             "version works on your own computer. Schedules are never uploaded to us or stored on a server. If you match the columns by "
+             "hand, your browser remembers the column headings, never anything about staff."),
             ("Your responsibility", "Only use a real staff schedule if your employer allows it. The sample "
              "file uses made-up names. Your employer is responsible for its staff's information."),
             ("AI", "BreakBoard doesn't use AI."),

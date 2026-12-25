@@ -188,7 +188,14 @@ async def use_pages(page, base: str) -> list[str]:
         await page.locator('[data-q="2 + 3 × 4"]').tap()
         await text("#chat", "2 + 3")
 
-    for name, path, steps in [("chess", "09-web-projects/chess/", chess), ("restaurant order", "09-web-projects/jamaican-restaurant/", order), ("87Fix logo", "09-web-projects/jamaican-restaurant/", logo), ("shop", "09-web-projects/kite-shop/", shop),
+    async def breaks():  # every name must sit on the same line as its own bars, in every area
+        await page.locator("#sample").tap()
+        await page.locator(".tl .name").first.wait_for(timeout=9000)
+        wrong = await page.evaluate("""() => [...document.querySelectorAll('.tl')].filter((t) => !t.querySelector('.hours')
+          || [...t.querySelectorAll('.name')].some((n) => { const a = n.getBoundingClientRect(), b = n.nextElementSibling.getBoundingClientRect(); return b.left < a.right || Math.abs((a.top + a.bottom) - (b.top + b.bottom)) > 8; })).length""")
+        assert wrong == 0, f"{wrong} areas have names beside the wrong bars"
+
+    for name, path, steps in [("BreakBoard", "03-gym-scheduler/web/", breaks), ("chess", "09-web-projects/chess/", chess), ("restaurant order", "09-web-projects/jamaican-restaurant/", order), ("87Fix logo", "09-web-projects/jamaican-restaurant/", logo), ("shop", "09-web-projects/kite-shop/", shop),
                               ("parking", "09-web-projects/parallel-parking/", park), ("solar system", "09-web-projects/solar-system/", solar), ("music", "09-web-projects/music-player/", music),
                               ("gallery", "09-web-projects/photo-gallery/", gallery), ("photo feed", "09-web-projects/photo-feed/", post), ("forensics", "10-ai-tools/failure-forensics/", forensics),
                               ("self-healing docs", "10-ai-tools/self-healing-docs/", heal), ("Quotie", "06-math-tutor-chatbot/public/", tutor)]:

@@ -6,20 +6,23 @@
   <title>BreakBoard: plan today's breaks</title>
   <meta name="description" content="Upload a Dayforce schedule export and get a break plan that keeps every area covered. Runs in your browser; staff data never leaves your computer." />
   <style>
-    :root { color-scheme: light dark; --bg: light-dark(#faf7f2,#141210); --panel: light-dark(#fff,#1e1b18); --ink: light-dark(#1d1915,#f2ece4); --muted: light-dark(#6b6258,#b3a99d); --line: light-dark(#e6dfd4,#34302b); --accent: #c8371e; --shift: light-dark(#e9e2d6,#3a342d); --meal: #c8371e; --rest: #e8962e; --ok: light-dark(#17803d,#5ad08a); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    /* Centennial Colts colours: green, grey, black and white (gocolts.ca). To match the college's exact green, change --brand. */
+    :root { --brand: #d7e037; --on-brand: #111210; color-scheme: light dark; --bg: light-dark(#f4f5ef,#111210); --panel: light-dark(#fff,#1b1d17); --ink: light-dark(#111210,#f3f4ec); --muted: light-dark(#565a4f,#b4b8a8); --line: light-dark(#dcdfd1,#383b31); --focus: light-dark(#5c6410,#d7e037); --bad: light-dark(#b3261e,#ff8a80); --shift: light-dark(#4b4e47,#5a5e54); --meal: var(--brand); --rest: #fff; --ok: light-dark(#17703a,#5ad08a); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    [hidden] { display: none !important; }
     * { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
     main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 64px; }
     h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); } .muted { color: var(--muted); }
+    .top { justify-content: space-between; background: #111210; color: #fff; border-bottom: 6px solid var(--brand); border-radius: 16px; padding: 18px; } .top p { margin: 4px 0 0; color: #d3d6c8; } .top .btn { background: transparent; color: #fff; border: 1px solid #8a8e80; } .top .btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
     .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 16px 0; }
     .drop { border: 2px dashed var(--line); border-radius: 14px; padding: 28px 16px; text-align: center; }
-    .drop.over { border-color: var(--accent); }
-    button, .btn { font: inherit; font-weight: 600; min-height: 44px; padding: 10px 16px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    .drop.over { border-color: var(--focus); }
+    button, .btn { font: inherit; font-weight: 600; min-height: 44px; padding: 10px 16px; border-radius: 10px; border: 0; background: var(--brand); color: var(--on-brand); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
     button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
     button, .btn { transition: filter .15s ease-out, border-color .15s ease-out, transform .1s ease-out; }
     button:not(:disabled):hover, .btn:hover { filter: brightness(1.1); }
     button.ghost:not(:disabled):hover { border-color: var(--ink); filter: none; }
     button:not(:disabled):active, .btn:active { transform: scale(.97); }
-    button:focus-visible, input:focus-visible, label.btn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+    button:focus-visible, input:focus-visible, label.btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .cov { display: flex; gap: 12px; flex-wrap: wrap; }
     .cov label { display: flex; gap: 8px; align-items: center; background: var(--bg); padding: 6px 10px; border-radius: 10px; }
@@ -29,7 +32,7 @@
     .cov input[type=time] { width: auto; min-height: 44px; }
     .cov input { min-height: 44px; }
     .cov input { width: 64px; font: inherit; padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
-    .problems li { margin-bottom: 6px; } .ok { color: var(--ok); font-weight: 700; } .bad { color: var(--accent); font-weight: 700; }
+    .problems li { margin-bottom: 6px; } .ok { color: var(--ok); font-weight: 700; } .bad { color: var(--bad); font-weight: 700; }
     .day h3 { margin: 18px 0 6px; } .role { margin: 10px 0 4px; font-weight: 700; color: var(--muted); font-size: 14px; }
     .tl { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 4px 10px; font-size: 14px; }
     .track { position: relative; height: 26px; background: var(--bg); border-radius: 6px; }
@@ -38,16 +41,18 @@
     .hours { position: relative; height: 18px; font-size: 12.5px; color: var(--muted); }
     .hours span { position: absolute; transform: translateX(-50%); }
     .legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
-    .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+    .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; border: 1px solid var(--shift); }
     .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     table { border-collapse: collapse; width: 100%; font-size: 14px; } th, td { text-align: left; padding: 6px; border-bottom: 1px solid var(--line); }
     .fields label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; max-width: 100%; }
     .fields select, .fields input { font: inherit; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); max-width: 100%; }
-    select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .match { margin-top: 18px; display: grid; gap: 12px; justify-items: start; } .match[hidden] { display: none; } .match h3, .match p { margin: 0; }
+    .match-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; width: 100%; } .match select { width: 100%; }
     .agenda { padding-left: 18px; } .agenda li { margin-bottom: 8px; }
     @media (max-width: 600px) { .tl { grid-template-columns: 92px 1fr; } }
-    @media print { .no-print { display: none !important; } .panel { border: 0; } body { background: #fff; color: #000; } }
+    @media print { :root { color-scheme: light; } .track, .bar, .legend i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .day > div { break-inside: avoid; } .day h3 { break-after: avoid; } .top { background: none; color: #000; border-radius: 0; padding: 0 0 8px; } .top p { color: #333; } .no-print { display: none !important; } .panel { border: 0; } body { background: #fff; color: #000; } }
   </style>
 <script src="../../shared/older-browsers.js" defer></script>
 <link rel="stylesheet" href="../../shared/motion.css">
@@ -56,27 +61,35 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 </head>
-<body data-motif="clock" data-confetti="#c8371e #e8902a #1d1d1b #ffffff">
+<body data-motif="clock" data-confetti="#d7e037 #8a8e80 #111210 #ffffff">
   <main>
-    <header class="row" style="justify-content:space-between">
+    <header class="row top">
       <div>
         <h1>BreakBoard</h1>
         <p class="muted">Upload a schedule. Every break gets placed so no area runs short. Breaks follow Ontario's 30-minute eating period rule.</p>
       </div>
-      <a class="btn ghost no-print" href="../website/" style="background:transparent;color:var(--ink);border:1px solid var(--line)">About BreakBoard</a>
+      <a class="btn no-print" href="../website/">About BreakBoard</a>
     </header>
 
     <section class="panel no-print" aria-labelledby="up-h">
       <h2 id="up-h">1. Add the schedule</h2>
       <div class="drop" id="drop">
-        <p><b>Drop a Dayforce schedule export (CSV) here</b></p>
+        <p><b>Drop a Dayforce schedule export (Excel or CSV) here</b></p>
         <div class="row" style="justify-content:center">
-          <label class="btn">Choose file<input id="file" type="file" accept=".csv,text/csv" class="sr" /></label>
+          <label class="btn">Choose file<input id="file" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="sr" /></label>
           <button type="button" class="ghost" id="sample">Try sample data</button>
         </div>
         <p class="muted" style="font-size:14px;margin-bottom:0">The file is read in your browser and never uploaded. Only names, IDs, dates, times and areas are used.</p>
       </div>
+      <form id="match" class="match" hidden aria-labelledby="match-h">
+        <h3 id="match-h">Match the columns</h3>
+        <p class="muted" style="margin-top:0">Tell BreakBoard which column holds what. If shifts are in one column, like 9:00 AM - 5:00 PM, pick it for both start and end. This browser remembers your choice for the next file with the same headings.</p>
+        <div class="fields match-grid" id="match-fields"></div>
+        <div class="fields" id="order-row" hidden><label>How are the dates written? <select id="order"><option value="">Choose one</option><option value="mdy">Month first: 12/05 is December 5</option><option value="dmy">Day first: 05/12 is December 5</option></select></label></div>
+        <button type="submit">Use these columns</button>
+      </form>
       <p class="bad" id="err" role="alert"></p>
+      <div class="row"><p id="read" role="status" style="margin:0"></p><button type="button" class="ghost" id="rematch" hidden>Change columns</button></div>
     </section>
 
     <section class="panel no-print" id="settings" hidden aria-labelledby="set-h">

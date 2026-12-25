@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loadCsv, planBreaks, breaksCsv, fmtDay, toMinutes } from '../web/planner.js';
+import { loadCsv } from '../web/importer.js';
+import { planBreaks, breaksCsv, fmtDay, toMinutes } from '../web/planner.js';
 
 const sample = readFileSync(new URL('../sample_data/dayforce_export_sample.csv', import.meta.url), 'utf8');
 const expected = JSON.parse(readFileSync(new URL('./fixtures/sample_plan.json', import.meta.url), 'utf8'));
@@ -20,7 +21,7 @@ test('reads Dayforce column spellings and rejects bad rows clearly', () => {
   assert.equal(s.end - s.start, 480);
   assert.throws(() => loadCsv('Name,Date\nA,2026-12-21\n'), /missing a column/);
   assert.throws(() => loadCsv('Name,EmployeeId,Date,Start,End,Role\nA,1,2026-12-21,17:00,09:00,Desk\n'), /Line 2: shift ends before/);
-  assert.throws(() => loadCsv('Name,EmployeeId,Date,Start,End,Role\nA,1,21/12/2026,09:00,17:00,Desk\n'), /Line 2/);
+  assert.throws(() => loadCsv('Name,EmployeeId,Date,Start,End,Role\nA,1,31/02/2026,09:00,17:00,Desk\n'), /Line 2: can't read the date/);
 });
 
 test('per-area coverage and CSV export', () => {

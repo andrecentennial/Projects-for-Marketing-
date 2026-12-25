@@ -12,15 +12,6 @@ export const DEFAULT_RULES = [
   { kind: 'rest', minutes: 15, minShiftHours: 7.0, earliest: 5 * HOUR + 30, latest: 6 * HOUR + 45 },
 ];
 
-const ALIASES = {
-  name: ['Employee Name', 'Employee', 'Name', 'DisplayName'],
-  employeeId: ['Employee XRefCode', 'XRefCode', 'Employee Number', 'EmployeeId'],
-  date: ['Date', 'Shift Date', 'BusinessDate'],
-  start: ['Start', 'Start Time', 'TimeStart'],
-  end: ['End', 'End Time', 'TimeEnd'],
-  role: ['Department', 'Role', 'Position', 'Job'],
-};
-
 export function toMinutes(day, time) {
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
   const t = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(time);
@@ -34,44 +25,6 @@ const pad = (n) => String(n).padStart(2, '0');
 export const fmtDay = (m) => { const d = new Date(m * 60000); return `${DAYS[d.getUTCDay()]} ${MONTHS[d.getUTCMonth()]} ${pad(d.getUTCDate())}`; };
 export const fmtTime = (m) => { const d = new Date(m * 60000); return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
 export const dayKey = (m) => new Date(m * 60000).toISOString().slice(0, 10);
-
-function parseCsvRows(text) {
-  const rows = []; let row = [], cell = '', q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
-    else if (c === '"') q = true;
-    else if (c === ',') { row.push(cell); cell = ''; }
-    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
-    else cell += c;
-  }
-  if (cell || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter((r) => r.some((x) => x.trim() !== ''));
-}
-
-// Reads a Dayforce schedule export. Only name, id, date, start, end and role are
-// read; every other column is ignored and never leaves the browser.
-export function loadCsv(text) {
-  const rows = parseCsvRows(text.replace(/^\uFEFF/, ''));
-  if (!rows.length) throw new Error('The file is empty.');
-  if (rows.length > 2501) throw new Error(`That file has ${(rows.length - 1).toLocaleString()} shifts. BreakBoard plans up to 2,500 at a time: export one week at a time from Dayforce.`);
-  const head = rows[0].map((h) => h.trim());
-  const col = {};
-  for (const [field, names] of Object.entries(ALIASES)) {
-    col[field] = names.map((n) => head.indexOf(n)).find((i) => i >= 0);
-    if (col[field] === undefined) throw new Error(`The CSV is missing a column for "${field}" (looked for: ${names.join(', ')}).`);
-  }
-  return rows.slice(1).map((r, i) => {
-    const get = (f) => (r[col[f]] || '').trim();
-    const line = i + 2;
-    for (const f of Object.keys(ALIASES)) if (!get(f)) throw new Error(`Line ${line}: "${f}" is empty.`);
-    let start, end;
-    try { start = toMinutes(get('date'), get('start')); end = toMinutes(get('date'), get('end')); }
-    catch (e) { throw new Error(`Line ${line}: ${e.message}`); }
-    if (end <= start) throw new Error(`Line ${line}: shift ends before it starts (overnight shifts aren't supported yet).`);
-    return { name: get('name'), employeeId: get('employeeId'), start, end, role: get('role') };
-  });
-}
 
 const covers = (s, t) => s.start <= t && t < s.end;
 const overlaps = (b, start, end) => b.start < end && start < b.start + b.minutes;
@@ -93,7 +46,8 @@ const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const scoreLess = (a, b) => (a[0] !== b[0] ? a[0] < b[0] : a[1] !== b[1] ? a[1] < b[1] : a[2] < b[2]);
 
 // options.keep: breaks already taken, kept exactly as they were (for re-planning mid-day).
-// options.notBefore: no new break may start before this minute (it's already past).
+// options.notBefore: no new break may start before this minute (it's already past). One minute, or
+// one per day (see cutFor).
 // How many people an area needs between two minutes. minCoverage is one number for every area,
 // or per area either a number or { base, busy: [{ from: '17:00', to: '20:00', need: 2 }] }
 // for busy times of day (after-work rush, classes). A window touching a busy time needs the
@@ -128,6 +82,7 @@ export function planBreaks(shifts, minCoverage = 1, rules = DEFAULT_RULES, { kee
   const ordered = [...shifts].sort((a, b) => a.start - b.start || cmp(a.role, b.role) || cmp(a.name, b.name));
   for (const shift of ordered) {
     const hours = (shift.end - shift.start) / HOUR;
+    const cut = cutFor(notBefore, shift.start);
     for (const rule of rules) {
       if (hours < rule.minShiftHours) continue;
       if (keep.some((b) => b.employeeId === shift.employeeId && b.kind === rule.kind && b.start >= shift.start && b.start < shift.end)) continue;
@@ -136,7 +91,7 @@ export function planBreaks(shifts, minCoverage = 1, rules = DEFAULT_RULES, { kee
       // Meal breaks: late enough that the stretch after the meal is also 5 hours or less (ESA s. 20).
       const earliest = rule.kind === 'meal' ? Math.min(Math.max(rule.earliest, (shift.end - shift.start) - rule.minutes - 5 * HOUR), rule.latest) : rule.earliest;
       for (let slot = shift.start + earliest; slot <= last; slot += STEP) {
-        if (slot < notBefore) continue;
+        if (slot < cut) continue;
         const cand = { employeeId: shift.employeeId, name: shift.name, role: shift.role, kind: rule.kind, start: slot, minutes: rule.minutes };
         if ((breaksByPerson.get(shift.employeeId) || []).some((b) => overlaps(b, slot, slot + rule.minutes))) continue;
         const roleBreaks = breaksByRole.get(bucket(shift.role, slot)) || [];
@@ -170,8 +125,12 @@ export function breaksCsv(plan) {
 
 // Same-day change: someone called in sick, a shift moved. Breaks that already started stay
 // exactly as they were (people took them); everything from `now` on is planned again.
+//
+// `now` is one minute, or one per day ({ '2026-12-21': minute }) so that changing Friday first and
+// Monday second still re-plans Monday. A day without its own time uses the latest one.
+const cutFor = (now, m) => (typeof now === 'number' ? now : now[dayKey(m)] ?? Math.max(...Object.values(now)));
 export function replan(shifts, previous, now, minCoverage = 1, rules = DEFAULT_RULES) {
-  const keep = previous.breaks.filter((b) => b.start < now
+  const keep = previous.breaks.filter((b) => b.start < cutFor(now, b.start)
     && shifts.some((s) => s.employeeId === b.employeeId && s.start <= b.start && b.start < s.end));
   return planBreaks(shifts, minCoverage, rules, { keep, notBefore: now });
 }

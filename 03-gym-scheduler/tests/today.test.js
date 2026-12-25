@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loadCsv, planBreaks, replan, takeOff, whoCanCover, personDays, personIcs, toMinutes } from '../web/planner.js';
+import { loadCsv } from '../web/importer.js';
+import { planBreaks, replan, takeOff, whoCanCover, personDays, personIcs, toMinutes } from '../web/planner.js';
 
 const shift = (employeeId, name, day, start, end, role = 'Desk') => ({ employeeId, name, role, start: toMinutes(day, start), end: toMinutes(day, end) });
 const D = '2026-12-21';
@@ -26,6 +27,18 @@ test('re-planning after someone leaves keeps breaks already taken and gives none
   for (const b of plan.breaks.filter((x) => x.start < now && x.employeeId !== gone.employeeId)) assert.ok(next.breaks.some((x) => x.employeeId === b.employeeId && x.start === b.start));
   const keys = next.breaks.map((b) => `${b.employeeId}|${b.kind}|${b.start}`);
   assert.equal(new Set(keys).size, keys.length, 'no break twice');
+});
+
+test('changes on two days work in any order: Friday first, then Monday', () => {
+  const F = '2026-12-25', at = (d) => toMinutes(d, '08:00');
+  const s = [D, F].flatMap((d) => [shift('1', 'Ann', d, '08:00', '16:00'), shift('2', 'Bob', d, '08:00', '16:00'), shift('3', 'Cy', d, '09:00', '17:00')]);
+  const run = (days) => {
+    let shifts = s, plan = planBreaks(s, 1), now = {};
+    for (const d of days) { shifts = takeOff(shifts, '1', at(d), at(d)); now = { ...now, [d]: at(d) }; plan = replan(shifts, plan, now, 1); }
+    return plan.breaks.map((b) => `${b.employeeId}|${b.kind}|${b.start}`).sort();
+  };
+  assert.deepEqual(run([F, D]), run([D, F]));
+  assert.ok(run([F, D]).includes(`2|meal|${toMinutes(D, '10:30')}`), "Bob's Monday meal moves into the time Ann left free");
 });
 
 test('who can cover: same area, free then, no new Ontario hours problem, fewest hours first', () => {
