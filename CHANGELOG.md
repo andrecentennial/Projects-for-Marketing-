@@ -2,6 +2,12 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## BreakBoard: Centennial Colts colours — 2026-12-25
+
+- The planner and printed sheet use the Colts' green, grey, black and white. Meal breaks are green and rest breaks white on a grey shift. No college logo is used.
+- Fixed: in every area but the last of each day, the chart had no hours and names sat beside the wrong person's bars. The device check now tests this.
+- Printing now asks the browser to keep the coloured bars, which it usually leaves out.
+
 ## BreakBoard: opens Excel and more kinds of exports — 2026-12-25
 
 - The web planner opens Excel (.xlsx) as well as CSV, and reads AM/PM times, most date styles, and shifts written as `9:00 AM - 5:00 PM` in one cell.

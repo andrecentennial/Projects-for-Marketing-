@@ -150,7 +150,7 @@ function render() {
     const roles = [...new Set(ds.map((s) => s.role))].sort();
     return el('div', { className: 'day' }, el('h3', { textContent: fmtDay(ds[0].start) }),
       ...roles.map((role) => el('div', {}, el('div', { className: 'role', textContent: role }),
-        el('div', { className: 'tl' }, el('span'), hours,
+        el('div', { className: 'tl' }, el('span'), hours.cloneNode(true), // a copy each: one element can only be in one place
           ...ds.filter((s) => s.role === role).sort((a, b) => a.start - b.start).flatMap((s) => {
             const bs = plan.breaks.filter((b) => b.employeeId === s.employeeId && b.start >= s.start && b.start < s.end);
             const label = `${s.name}: shift ${fmtTime(s.start)}–${fmtTime(s.end)}; ${bs.map((b) => `${b.kind} ${fmtTime(b.start)}–${fmtTime(b.start + b.minutes)}`).join(', ') || 'no break needed'}`;
