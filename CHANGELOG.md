@@ -2,6 +2,10 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## BreakBoard: sick calls in any order — 2026-12-25
+
+- Taking someone off on a later day first (Friday, then Monday) left the earlier day's breaks where they were, although the page said they were planned again. Each day now keeps its own "already happened" time.
+
 ## Built from what store reviews complain about — 2026-12-24
 
 - **NorthRoute:** the boarding code no longer disappears. It used to live only on the wallet screen, so opening "Buses near me" or closing the app lost a ride already used. Now the phone keeps it and the server returns it with the pass until it runs out. Star the stops you use; they open first, with or without location.

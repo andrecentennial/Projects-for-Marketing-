@@ -5,7 +5,7 @@ const el = (tag, { ariaLabel, ...props } = {}, ...kids) => { const n = Object.as
 let shifts = [];
 let plan = null;
 let undo = []; // same-day changes: { shifts, plan, now } from before each one
-let now = -Infinity; // breaks before this have happened and are never moved
+let now = {}; // per day: breaks before this minute have happened and are never moved
 
 function useText(text) {
   $('err').textContent = '';
@@ -17,7 +17,7 @@ function useText(text) {
     $('settings').hidden = $('result').hidden = $('today').hidden = $('mine').hidden = true;
     return;
   }
-  undo = []; now = -Infinity; plan = null; $('changed').replaceChildren();
+  undo = []; now = {}; plan = null; $('changed').replaceChildren();
   const roles = [...new Set(shifts.map((s) => s.role))].sort();
   // Per area: the usual minimum, plus an optional busy time (after-work rush, a class) that
   // needs more people. Leave the busy time empty to skip it.
@@ -39,7 +39,7 @@ function run() {
     const busy = v('from') && v('to') && v('from') < v('to') ? [{ from: v('from'), to: v('to'), need: Math.max(0, +v('need') || 0) }] : [];
     return [f.dataset.role, { base, busy }];
   }));
-  plan = plan && now > -Infinity ? replan(shifts, plan, now, need) : planBreaks(shifts, need);
+  plan = plan && Object.keys(now).length ? replan(shifts, plan, now, need) : planBreaks(shifts, need);
   plan.problems = [...coverageGaps(shifts, need), ...plan.problems, ...esaCheck(shifts, plan.breaks), ...hoursCheck(shifts)];
   render();
 }
@@ -99,7 +99,8 @@ $('off').addEventListener('click', () => {
   if (at >= gone.end) { $('changed').replaceChildren(el('p', { className: 'bad', textContent: `That shift ended at ${fmtTime(gone.end)}. Pick an earlier time.` })); return; }
   undo.push({ shifts, plan, now });
   shifts = takeOff(shifts, gone.employeeId, gone.start, at);
-  now = Math.max(now, at);
+  const day = dayKey(gone.start);
+  now = { ...now, [day]: Math.max(now[day] ?? at, at) };
   run();
   const cover = whoCanCover(shifts, gone, at).slice(0, 5);
   const from = Math.max(at, gone.start);

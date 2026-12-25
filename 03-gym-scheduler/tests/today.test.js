@@ -28,6 +28,18 @@ test('re-planning after someone leaves keeps breaks already taken and gives none
   assert.equal(new Set(keys).size, keys.length, 'no break twice');
 });
 
+test('changes on two days work in any order: Friday first, then Monday', () => {
+  const F = '2026-12-25', at = (d) => toMinutes(d, '08:00');
+  const s = [D, F].flatMap((d) => [shift('1', 'Ann', d, '08:00', '16:00'), shift('2', 'Bob', d, '08:00', '16:00'), shift('3', 'Cy', d, '09:00', '17:00')]);
+  const run = (days) => {
+    let shifts = s, plan = planBreaks(s, 1), now = {};
+    for (const d of days) { shifts = takeOff(shifts, '1', at(d), at(d)); now = { ...now, [d]: at(d) }; plan = replan(shifts, plan, now, 1); }
+    return plan.breaks.map((b) => `${b.employeeId}|${b.kind}|${b.start}`).sort();
+  };
+  assert.deepEqual(run([F, D]), run([D, F]));
+  assert.ok(run([F, D]).includes(`2|meal|${toMinutes(D, '10:30')}`), "Bob's Monday meal moves into the time Ann left free");
+});
+
 test('who can cover: same area, free then, no new Ontario hours problem, fewest hours first', () => {
   const gone = shift('1', 'Ana', D, '14:00', '22:00');
   const s = [

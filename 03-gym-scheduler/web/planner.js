@@ -93,7 +93,8 @@ const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const scoreLess = (a, b) => (a[0] !== b[0] ? a[0] < b[0] : a[1] !== b[1] ? a[1] < b[1] : a[2] < b[2]);
 
 // options.keep: breaks already taken, kept exactly as they were (for re-planning mid-day).
-// options.notBefore: no new break may start before this minute (it's already past).
+// options.notBefore: no new break may start before this minute (it's already past). One minute, or
+// one per day (see cutFor).
 // How many people an area needs between two minutes. minCoverage is one number for every area,
 // or per area either a number or { base, busy: [{ from: '17:00', to: '20:00', need: 2 }] }
 // for busy times of day (after-work rush, classes). A window touching a busy time needs the
@@ -128,6 +129,7 @@ export function planBreaks(shifts, minCoverage = 1, rules = DEFAULT_RULES, { kee
   const ordered = [...shifts].sort((a, b) => a.start - b.start || cmp(a.role, b.role) || cmp(a.name, b.name));
   for (const shift of ordered) {
     const hours = (shift.end - shift.start) / HOUR;
+    const cut = cutFor(notBefore, shift.start);
     for (const rule of rules) {
       if (hours < rule.minShiftHours) continue;
       if (keep.some((b) => b.employeeId === shift.employeeId && b.kind === rule.kind && b.start >= shift.start && b.start < shift.end)) continue;
@@ -136,7 +138,7 @@ export function planBreaks(shifts, minCoverage = 1, rules = DEFAULT_RULES, { kee
       // Meal breaks: late enough that the stretch after the meal is also 5 hours or less (ESA s. 20).
       const earliest = rule.kind === 'meal' ? Math.min(Math.max(rule.earliest, (shift.end - shift.start) - rule.minutes - 5 * HOUR), rule.latest) : rule.earliest;
       for (let slot = shift.start + earliest; slot <= last; slot += STEP) {
-        if (slot < notBefore) continue;
+        if (slot < cut) continue;
         const cand = { employeeId: shift.employeeId, name: shift.name, role: shift.role, kind: rule.kind, start: slot, minutes: rule.minutes };
         if ((breaksByPerson.get(shift.employeeId) || []).some((b) => overlaps(b, slot, slot + rule.minutes))) continue;
         const roleBreaks = breaksByRole.get(bucket(shift.role, slot)) || [];
@@ -170,8 +172,12 @@ export function breaksCsv(plan) {
 
 // Same-day change: someone called in sick, a shift moved. Breaks that already started stay
 // exactly as they were (people took them); everything from `now` on is planned again.
+//
+// `now` is one minute, or one per day ({ '2026-12-21': minute }) so that changing Friday first and
+// Monday second still re-plans Monday. A day without its own time uses the latest one.
+const cutFor = (now, m) => (typeof now === 'number' ? now : now[dayKey(m)] ?? Math.max(...Object.values(now)));
 export function replan(shifts, previous, now, minCoverage = 1, rules = DEFAULT_RULES) {
-  const keep = previous.breaks.filter((b) => b.start < now
+  const keep = previous.breaks.filter((b) => b.start < cutFor(now, b.start)
     && shifts.some((s) => s.employeeId === b.employeeId && s.start <= b.start && b.start < s.end));
   return planBreaks(shifts, minCoverage, rules, { keep, notBefore: now });
 }
