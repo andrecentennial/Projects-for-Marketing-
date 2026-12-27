@@ -2,6 +2,10 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Floating nav bars follow your scroll — 2026-12-27
+
+- The floating nav bar on every site now slides out as far as you scroll and fades as it goes, then settles fully in or out when you stop, like a phone browser's toolbar. Before, it jumped away as soon as you scrolled. On phones the bar sits at the bottom and slides down. It always shows near the top of the page and while a link in it has keyboard focus.
+
 ## Terms of Service updated — 2026-12-27
 
 - Disclaimers added for NorthRoute's live bus times (a guide only; check GOVA for official times), the "Which pass saves you money?" advisor, Drecoszns' JPS bill and quote checkers, and phone reminders.

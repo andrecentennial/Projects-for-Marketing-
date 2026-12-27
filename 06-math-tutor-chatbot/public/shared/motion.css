@@ -156,7 +156,9 @@
 
 /* ---------- Floating navigation (built by motion.js from <body data-nav>) ---------- */
 .sc-float {
-  position: fixed; z-index: 900; left: 50%; top: 14px; translate: -50% 0;
+  position: fixed; z-index: 900; left: 50%; top: 14px;
+  /* --sc-hide (px) and --sc-hide-p (0 to 1) are set by motion.js as you scroll. */
+  translate: -50% var(--sc-hide, 0px); opacity: calc(1 - var(--sc-hide-p, 0) * .9);
   display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 24px);
   padding: 6px; border-radius: 999px;
   /* Mostly solid so text stays readable on any background (glass is criticised for
@@ -183,13 +185,13 @@
 .sc-float-links::-webkit-scrollbar { display: none; }
 .sc-float .sc-float-cta { background: var(--sc-accent, Highlight); color: var(--sc-on-accent, HighlightText); font-weight: 700; }
 .sc-float .sc-float-cta:hover { background: var(--sc-accent, Highlight); filter: brightness(1.08); }
-.sc-float.away { translate: -50% calc(-100% - 24px); opacity: 0; }
+.sc-float.sc-dragging { transition: none; } /* following the finger: no lag */
+.sc-float.away { opacity: 0; pointer-events: none; }
 .sc-has-float [id] { scroll-margin-top: 84px; }
 
 /* Phones: a bottom tab bar within thumb reach. */
 @media (max-width: 700px) {
   .sc-float { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); }
-  .sc-float.away { translate: -50% calc(100% + 24px); }
   .sc-float-brand { display: none !important; }
   .sc-float a { padding: 0 12px; font-size: 14px; }
   body.sc-has-float { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
