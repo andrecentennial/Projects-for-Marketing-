@@ -2,6 +2,15 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Drecoszns: easier for Jamaica, MWh bills, more devices — 2026-12-27
+
+- In Jamaica you now pick your parish (all 14, with the main towns listed) instead of one of three cities. Each parish uses the sun figure of the nearest measured place, and the more cloudy north-east parishes use the more careful Mandeville figure.
+- Usage can be typed in kWh or MWh. Switching converts the number for you (0.35 MWh = 350 kWh), and a line underneath shows the kWh figure the estimate uses.
+- Jamaican money shows as J$ (J$1,560,000), and the rate field says J$.
+- New "Send on WhatsApp" button under the PDF button: opens WhatsApp with a short summary (system size, cost range, savings, payback, and a note that it's an estimate, not a quote) to send to family or an installer.
+- The outage backup list grew from 12 to 28 items and is split into Phones and devices, Fans and cooling, Kitchen, and Around the house. New: tablet, power bank, 4G hotspot (MiFi), desktop computer, radio or Bluetooth speaker, games console, security cameras, mini-split AC, chest freezer, kettle, rice cooker, blender, washing machine, iron, electric shower and CPAP machine.
+- The app remembers your parish and unit. 5 new tests (61 in all).
+
 ## Drecoszns: dropdown menus — 2026-12-27
 
 - The long rows of option bubbles (where the home is, shade, roof direction, when you use the most power, wind turbine size and where it would stand) are now dropdown fields. Each shows the current choice with a helpful line under it (sun hours for the city, how much less power a north roof makes); tapping opens a sheet from the bottom with every option explained and the current one ticked.
