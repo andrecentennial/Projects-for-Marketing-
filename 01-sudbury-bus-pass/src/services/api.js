@@ -101,6 +101,7 @@ export const api = {
   restore: (email, recoveryCode) => request('/api/restore', { method: 'POST', body: { email, recoveryCode } }),
   passes: (token) => request('/api/passes', { token }),
   deleteAccount: (token) => request('/api/account', { token, method: 'DELETE' }),
+  exportData: (token) => request('/api/me/export', { token }),
   paymentSheet: (token, productId, purchaseKey) =>
     request('/api/payment-sheet', { token, method: 'POST', body: { productId, purchaseKey } }),
   activate: (token, passId) => request(`/api/passes/${passId}/activate`, { token, method: 'POST' }),

@@ -84,3 +84,12 @@ export async function getSavedLanguage() {
 export async function saveLanguage(code) {
   try { await SecureStore.setItemAsync(LANGUAGE_KEY, code); } catch { /* still works this session */ }
 }
+
+// Pass reminders on or off (off until the rider turns them on).
+const REMINDERS_KEY = 'northroute.reminders';
+export async function getRemindersOn() {
+  try { return (await SecureStore.getItemAsync(REMINDERS_KEY)) === 'on'; } catch { return false; }
+}
+export async function setRemindersOn(on) {
+  try { await SecureStore.setItemAsync(REMINDERS_KEY, on ? 'on' : 'off'); } catch { /* this session only */ }
+}

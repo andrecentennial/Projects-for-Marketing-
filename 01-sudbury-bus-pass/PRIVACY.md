@@ -8,6 +8,10 @@
 **Location:** only if you open "Buses near me" and say yes. Your phone uses it to find the closest stops; it is never sent to us or stored. We only receive the ID of the stop you choose, to look up its bus times. Location is used only while the app is open, never in the background. You can say no and search for a stop by name instead.
 
 **Bus times:** live bus positions, arrival times and alerts come from the City of Greater Sudbury's open data. Contains information licensed under the Open Data Licence – City of Greater Sudbury. NorthRoute is not run by the City or GOVA.
+
+**Pass reminders:** off unless you turn them on in Account. They are scheduled on your phone itself; nothing is sent to us or to a push service.
+
+**Download my data:** Account → Download my data gives you everything NorthRoute holds about you (name, email, fare type and passes). Secrets such as password and recovery-code hashes are never included.
 **Saved on your phone:** a copy of your passes (name, rides left, expiry date) is kept in your phone's secure storage so they open with no signal. The code on screen while you board is kept there too until it runs out, and so are the stops you star; the stops never leave your phone. Your recovery code is never stored by us in readable form; we keep only a scrambled fingerprint of it. Your password is never stored in readable form either: we keep only a salted, scrambled fingerprint of it (scrypt), so nobody at NorthRoute can see it.
 **Crash reports:** if the app or our server runs into an error, an automatic report goes to our error-monitoring service, Sentry (servers in the United States), so we can fix it. A report holds the app version, phone model and system version, and what went wrong. It never includes your name, email, passes, payment details, location, sign-in code or IP address.
 **Why:** to sell and show your passes, and to restore them on a new phone.

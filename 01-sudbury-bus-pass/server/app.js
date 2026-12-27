@@ -3,6 +3,8 @@
 import express from 'express';
 import { createLimiter, mongoStore, LIMIT_INDEXES } from './limits.js';
 import { createOutbox, OUTBOX_INDEXES } from './outbox.js';
+import { requestLog, databaseReady } from './ops.js';
+import compression from 'compression';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -163,7 +165,7 @@ export function limiter({ windowMs, max, maxKeys = 50_000 }) {
   };
 }
 
-export function createApp({ db, stripe = null, adminToken = '', webhookSecret = '', mailer = null, publicUrl = '', now = () => Date.now(), live = null }) {
+export function createApp({ db, stripe = null, adminToken = '', webhookSecret = '', mailer = null, publicUrl = '', now = () => Date.now(), live = null, logRequests = false }) {
   const riders = db.collection('riders');
   const passes = db.collection('passes');
   const products = db.collection('products');
@@ -229,11 +231,21 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     res.json({ received: true });
   });
 
+  // A request ID on every answer, and one log line per request (see ops.js). Off in tests.
+  if (logRequests) app.use(requestLog());
+  else app.use((req, res, next) => { req.id = crypto.randomUUID(); res.set('X-Request-Id', req.id); next(); });
+  // Smaller answers over slow mobile data (gzip), for anything over 1 KB.
+  app.use(compression({ threshold: 1024 }));
   app.use(express.json({ limit: '20kb' }));
 
   // version = the Git commit Render deployed (RENDER_GIT_COMMIT), so a deploy can be confirmed from this page.
   const version = (process.env.RENDER_GIT_COMMIT || 'local').slice(0, 7);
   app.get('/api/health', (req, res) => res.json({ ok: true, payments: demoMode ? 'demo' : 'stripe', version }));
+  // Readiness: 503 when this copy can't reach the database (for load balancers and uptime checks).
+  app.get('/api/ready', async (req, res) => {
+    const ok = await databaseReady(db);
+    res.status(ok ? 200 : 503).json({ ok, db: ok ? 'ok' : 'unreachable' });
+  });
 
   // Flood guard only: generous, because riders on one campus or café Wi-Fi share an address.
   app.use('/api', limiter({ windowMs: 60_000, max: 600 }));
@@ -436,6 +448,20 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   // Lets the app show "Set a password" or "Change password".
   app.get('/api/me', auth, (req, res) => res.json({ name: req.rider.name, fareType: req.rider.fareType, hasPassword: !!req.rider.passHash }));
 
+  // Download my data (PIPEDA right of access): everything NorthRoute holds about this rider, as a
+  // readable file. Secrets are left out: password, token and recovery-code hashes, and QR codes.
+  app.get('/api/me/export', auth, async (req, res) => {
+    const r = req.rider;
+    const mine = await passes.find({ riderId: r._id }).sort({ createdAt: -1 }).limit(1000).toArray();
+    res.set({ 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="northroute-my-data.json"' });
+    res.json({
+      exportedAt: new Date(now()).toISOString(),
+      account: { name: r.name, email: r.email ?? null, fareType: r.fareType, createdAt: r.createdAt ?? null, hasPassword: !!r.passHash, paymentsProfile: r.stripeCustomerId ? 'Stripe customer (cards are held by Stripe, not NorthRoute)' : null },
+      passes: mine.map((x) => ({ name: x.name, ridesLeft: x.ridesLeft ?? null, validUntil: x.validUntil ? new Date(x.validUntil).toISOString() : null, boughtAt: x.createdAt ?? null, demo: !!x.demo })),
+      note: 'Payment records are kept by Stripe. Location used for "Buses near me" never leaves your phone, so there is none here.',
+    });
+  });
+
   // Delete my account (App Store guideline 5.1.1(v)): started in the app, done at once,
   // no email or phone call. Removes the rider, their passes and their saved cards at Stripe.
   // Stripe keeps its own payment records as the law requires; nothing here links back to the person.
@@ -503,7 +529,8 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   });
 
   app.get('/api/passes', auth, async (req, res) => {
-    const list = await passes.find({ riderId: req.rider._id }).sort({ createdAt: -1 }).toArray();
+    // Newest 200: far more than any rider holds, and keeps the answer small if that ever changes.
+    const list = await passes.find({ riderId: req.rider._id }).sort({ createdAt: -1 }).limit(200).toArray();
     // A code that is still running comes back with its pass, so closing the app, a dropped
     // connection or a restart never costs a rider the ride they just used.
     res.json(list.map(({ _id, name, ridesLeft, validUntil, code }) => ({

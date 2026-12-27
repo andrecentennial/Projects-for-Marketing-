@@ -67,3 +67,32 @@ test('server: a repeated AI question is answered from the cache, and the daily A
     assert.equal(aiCalls, 2);
   } finally { server.kill(); fakeAi.close(); }
 });
+
+test('server: pages are gzipped, every answer has a request ID, and SIGTERM shuts down cleanly', async () => {
+  const port = 41000 + Math.floor(Math.random() * 9000);
+  const lines = [];
+  const server = spawn(process.execPath, ['server.js'], {
+    cwd: new URL('..', import.meta.url),
+    env: { ...process.env, PORT: String(port), MONGODB_URI: '', ANTHROPIC_API_KEY: '', NODE_ENV: 'production' },
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  server.stdout.on('data', (d) => lines.push(...String(d).split('\n').filter(Boolean)));
+  const base = `http://127.0.0.1:${port}`;
+  try {
+    for (let i = 0; i < 50; i++) { try { await fetch(`${base}/api/health`); break; } catch { await sleep(100); } }
+    const page = await fetch(`${base}/?name=secret`, { headers: { 'accept-encoding': 'gzip' } });
+    assert.equal(page.headers.get('content-encoding'), 'gzip');
+    assert.match(await page.text(), /<html/i, 'still reads fine');
+    const again = await fetch(`${base}/`, { headers: { 'accept-encoding': 'gzip', 'x-request-id': 'phone-req-0001' } });
+    assert.equal(again.headers.get('x-request-id'), 'phone-req-0001');
+    await again.text();
+    await sleep(50);
+    const log = lines.filter((l) => l.startsWith('{')).map((l) => JSON.parse(l));
+    assert.ok(log.some((l) => l.id === 'phone-req-0001' && l.path === '/' && l.status === 200));
+    assert.ok(!lines.join('').includes('secret'), 'query strings are never logged');
+    const exited = new Promise((r) => server.on('exit', (code) => r(code)));
+    server.kill('SIGTERM');
+    assert.equal(await exited, 0, 'clean exit');
+    assert.ok(lines.some((l) => l.includes('SIGTERM: finishing requests')));
+  } finally { server.kill('SIGKILL'); }
+});

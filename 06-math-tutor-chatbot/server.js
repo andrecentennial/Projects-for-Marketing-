@@ -2,6 +2,8 @@
 // non-arithmetic questions to Claude with a tutoring system prompt.
 //   node --env-file=.env server.js     (Node 20+)
 import http from 'node:http';
+import crypto from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { needsSupport, supportText } from './engine/safety.js';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -23,10 +25,12 @@ const KINDS = new Set(['arithmetic', 'equation', 'quadratic', 'percent', 'arithm
   ...['bedmas', 'fractions', 'equations', 'quadratics', 'percent'].flatMap((t) => [1, 2, 3].map((l) => `practice-${t}-${l}`))]);
 let progress = null;
 let limitStore = null; // shared counters (see lib/limits.js), when MongoDB is set up
+let mongoClient = null;
 if (process.env.MONGODB_URI) {
   const { MongoClient } = await import('mongodb');
   const client = new MongoClient(process.env.MONGODB_URI);
   await client.connect();
+  mongoClient = client;
   progress = client.db(process.env.MONGODB_DB || 'mathbuddy').collection('progress');
   await progress.createIndex({ deviceId: 1, at: -1 }, { name: 'deviceId_at' });
   // Privacy notice promises tallies are deleted after 12 months: MongoDB removes them itself.
@@ -60,14 +64,16 @@ async function spendAiBudget() {
   return (await counter.hit('ai-day', DAY_MS)) <= AI_PER_DAY;
 }
 
-// Page files, kept in memory after the first read in production (they only change on deploy).
+// Page files, kept in memory after the first read in production (they only change on deploy),
+// with a gzipped copy for browsers that accept it (most of these files shrink by about 70%).
 const fileCache = new Map();
 async function readStatic(file) {
   const hit = fileCache.get(file);
   if (hit) return hit;
   const data = await readFile(file);
-  if (process.env.NODE_ENV === 'production' && data.length < 1_000_000 && fileCache.size < 300) fileCache.set(file, data);
-  return data;
+  const entry = { data, gz: /\.(html|css|js|json|svg|webmanifest)$/.test(file) && data.length > 1024 ? gzipSync(data) : null };
+  if (process.env.NODE_ENV === 'production' && data.length < 1_000_000 && fileCache.size < 300) fileCache.set(file, entry);
+  return entry;
 }
 
 const HEADERS = {
@@ -136,8 +142,19 @@ function resolveStatic(urlPath) {
   return file.startsWith(base) ? file : null; // blocks ../../ path tricks
 }
 
-http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   for (const [k, v] of Object.entries(HEADERS)) res.setHeader(k, v);
+  // A request ID on every answer, and one log line per request with no personal data:
+  // method, path without the query string, status and time. Health checks aren't logged.
+  const incoming = String(req.headers['x-request-id'] || '');
+  const id = /^[A-Za-z0-9_-]{8,64}$/.test(incoming) ? incoming : crypto.randomUUID();
+  res.setHeader('X-Request-Id', id);
+  const t0 = process.hrtime.bigint();
+  res.on('finish', () => {
+    const path = String(req.url || '').split('?')[0];
+    if (path === '/api/health' || process.env.LOG_REQUESTS === 'off') return;
+    console.log(JSON.stringify({ t: new Date().toISOString(), id, method: req.method, path, status: res.statusCode, ms: Math.round(Number(process.hrtime.bigint() - t0) / 1e5) / 10 }));
+  });
   try {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/api/health') {
@@ -178,8 +195,12 @@ http.createServer(async (req, res) => {
     }
     const file = resolveStatic(new URL(req.url, 'http://x').pathname);
     if (!file) return res.writeHead(403).end();
-    const data = await readStatic(file);
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }).end(data);
+    const { data, gz } = await readStatic(file);
+    const type = TYPES[extname(file)] || 'application/octet-stream';
+    if (gz && /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) {
+      return res.writeHead(200, { 'Content-Type': type, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' }).end(gz);
+    }
+    res.writeHead(200, { 'Content-Type': type, Vary: 'Accept-Encoding' }).end(data);
   } catch (err) {
     if (err.status === 413) return res.writeHead(413).end();
     if (err instanceof URIError || err.code === 'ERR_INVALID_ARG_VALUE') return res.writeHead(400).end('Bad address');
@@ -188,3 +209,17 @@ http.createServer(async (req, res) => {
     res.writeHead(err.code === 'ENOENT' ? 404 : 500).end(err.code === 'ENOENT' ? 'Not found' : 'Server error');
   }
 }).listen(PORT, () => console.log(`Quotie on http://localhost:${PORT}`));
+
+// Render sends SIGTERM before replacing this copy: stop taking new requests, let the ones in
+// flight finish, close the database, then exit (or exit anyway after 20 s).
+let closing = false;
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.once(signal, () => {
+    if (closing) return;
+    closing = true;
+    console.log(`${signal}: finishing requests and closing`);
+    setTimeout(() => process.exit(1), 20_000).unref();
+    server.close(async () => { await mongoClient?.close().catch(() => {}); process.exit(0); });
+    server.closeIdleConnections?.();
+  });
+}

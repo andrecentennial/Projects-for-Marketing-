@@ -2,6 +2,15 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Scaling and production basics for NorthRoute and Quotie — 2026-12-26
+
+- **Several copies can run at once.** Anti-guessing limits (sign-in, sign-up, password, admin) and Quotie's daily AI budget are counted in MongoDB, shared by every copy and deleted automatically after each window. If the database is unreachable, limits fall back to memory instead of locking riders out.
+- **Background emails with retries.** Reset codes and "password changed" emails are queued in MongoDB and sent by a worker (retries after 5 s, 15 s, 45 s, 2 min, 5 min). Each email is sent exactly once even with several copies, deleted once sent, and never kept past its code's 15 minutes. "Forgot password" now answers at once.
+- **Caching.** Quotie remembers AI hints for 24 hours in memory only, so a repeated question is instant and free; its pages are held in memory and gzipped. NorthRoute compresses larger answers.
+- **Running in production.** Request IDs on every answer and one log line per request (no personal data or query strings), a readiness check that pings the database (`/api/ready`), and a clean shutdown on redeploy that finishes requests and queued emails first.
+- **Riders.** "Download my data" in Account (PIPEDA right of access) and optional reminders before a day or monthly pass ends, scheduled on the phone. Six languages. The passes list is capped at the newest 200.
+- **Load test** script and results in docs/LOAD-TEST.md: about 10,000 requests a second for reads on 2 cores; sign-in is the limit by design (strong password hashing), about 13 a second.
+
 ## Websites move to Vercel — 2026-12-25
 
 - The websites are live at https://dreco-projects.vercel.app and redeploy on every push to main.

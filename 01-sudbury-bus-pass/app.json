@@ -80,7 +80,8 @@
           "isAndroidBackgroundLocationEnabled": false,
           "isIosBackgroundLocationEnabled": false
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "icon": "./assets/icon.png",
     "splash": {

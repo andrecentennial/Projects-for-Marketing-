@@ -13,7 +13,7 @@ The Drecoszns website includes an unmodified copy of PDF.js 6.5.438 by Mozilla (
 
 | Licence | Packages |
 |---|---|
-| MIT | 448 |
+| MIT | 453 |
 | ISC | 29 |
 | BSD-2-Clause | 11 |
 | BlueOak-1.0.0 | 7 |
@@ -48,7 +48,7 @@ Needs a note:
 
 | Licence | Packages |
 |---|---|
-| MIT | 115 |
+| MIT | 123 |
 | Apache-2.0 | 10 |
 | ISC | 8 |
 | BlueOak-1.0.0 | 7 |
@@ -71,7 +71,7 @@ Needs a note:
 
 | Licence | Packages |
 |---|---|
-| MIT | 429 |
+| MIT | 427 |
 | ISC | 22 |
 | BlueOak-1.0.0 | 7 |
 | Apache-2.0 | 5 |

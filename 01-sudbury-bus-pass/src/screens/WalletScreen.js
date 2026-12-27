@@ -7,6 +7,7 @@ import BigButton from '../components/BigButton';
 import { api } from '../services/api';
 import { firstName } from '../lib/greeting';
 import { savePasses, getSavedPasses, clearSession, clearSavedPasses, saveActiveCode, getActiveCode } from '../services/session';
+import { syncReminders } from '../services/notify';
 import { restoreCode, codeFromPasses } from '../lib/activeCode';
 import OfflineTicket from '../components/OfflineTicket';
 import { useBrightScreen } from '../lib/useBrightScreen';
@@ -39,6 +40,7 @@ export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onA
       setActive((a) => restoreCode(a, Date.now()) || codeFromPasses(list, Date.now()));
       setOffline(null);
       savePasses(list).catch(() => {});
+      syncReminders(list); // pass-ending reminders, if the rider turned them on
     } catch (e) {
       // Signed in on another phone (restore) or the account was deleted: sign out cleanly.
       if (e.status === 401) {
