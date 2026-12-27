@@ -90,9 +90,13 @@ test('server: pages are gzipped, every answer has a request ID, and SIGTERM shut
     const log = lines.filter((l) => l.startsWith('{')).map((l) => JSON.parse(l));
     assert.ok(log.some((l) => l.id === 'phone-req-0001' && l.path === '/' && l.status === 200));
     assert.ok(!lines.join('').includes('secret'), 'query strings are never logged');
-    const exited = new Promise((r) => server.on('exit', (code) => r(code)));
-    server.kill('SIGTERM');
-    assert.equal(await exited, 0, 'clean exit');
-    assert.ok(lines.some((l) => l.includes('SIGTERM: finishing requests')));
+    // Windows has no SIGTERM (kill always forces), so the clean shutdown is checked on Linux and
+    // Mac only. Render, where it matters, runs Linux.
+    if (process.platform !== 'win32') {
+      const exited = new Promise((r) => server.on('exit', (code) => r(code)));
+      server.kill('SIGTERM');
+      assert.equal(await exited, 0, 'clean exit');
+      assert.ok(lines.some((l) => l.includes('SIGTERM: finishing requests')));
+    }
   } finally { server.kill('SIGKILL'); }
 });
