@@ -2,6 +2,11 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Drecoszns: dropdown menus — 2026-12-27
+
+- The long rows of option bubbles (where the home is, shade, roof direction, when you use the most power, wind turbine size and where it would stand) are now dropdown fields. Each shows the current choice with a helpful line under it (sun hours for the city, how much less power a north roof makes); tapping opens a sheet from the bottom with every option explained and the current one ticked.
+- Works with screen readers (options read as a radio list), Android's back button closes it, a light tap on choosing, and no slide animation when Reduce Motion is on. The Jamaica/Canada switch and on/off add-ons stay as buttons.
+
 ## Overall check — 2026-12-27
 
 - Every page now tells search engines which address is the real one (a canonical link to the Vercel copy), so the GitHub Pages backup isn't counted as a duplicate. 42 pages were missing it.

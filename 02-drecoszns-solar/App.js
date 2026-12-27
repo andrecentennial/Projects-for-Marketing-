@@ -13,6 +13,7 @@ import { estimate, addOnValue, checkInput, readNumber, batteryFor, SHADE, FACING
 import { APPLIANCES, MAX_EACH, backupLoad, loadText } from './src/lib/appliances.js';
 import { shareReport } from './src/services/report';
 import WhyThisMatters from './src/components/WhyThisMatters';
+import Dropdown from './src/components/Dropdown';
 import { SpringPressable, TickerText, Appear } from './src/components/Motion';
 import { startMonitoring, withMonitoring } from './src/lib/monitoring';
 
@@ -177,13 +178,8 @@ function App() {
           </View>
 
           <Text style={s.label}>Where's the home?</Text>
-          <View style={s.row}>
-            {regions.map(([id, r]) => (
-              <SpringPressable key={id} style={[s.chip, regionId === id && s.chipOn]} onPress={() => setRegionId(id)}>
-                <Text style={[s.chipText, regionId === id && { color: 'white' }]}>{r.label.split(',')[0]}</Text>
-              </SpringPressable>
-            ))}
-          </View>
+          <Dropdown title="Where's the home?" testID="pick-region" value={regionId} onChange={setRegionId}
+            options={regions.map(([id, r]) => ({ id, label: r.label, hint: `About ${r.peakSunHours} hours of strong sun a day` }))} />
 
           <View onLayout={mark('usage')} />
           <Text style={s.label}>Monthly usage (kWh — it's on your bill)</Text>
@@ -194,33 +190,16 @@ function App() {
             placeholder={`default ${REGIONS[regionId].ratePerKwh}`} />
 
           <Text style={s.label}>Shade on the roof</Text>
-          <View style={s.row}>
-            {[['none', 'No shade'], ['some', 'Some'], ['heavy', 'Heavy']].map(([id, label]) => (
-              <SpringPressable key={id} style={[s.chip, shade === id && s.chipOn]} onPress={() => setShade(id)}
-                accessibilityRole="button" accessibilityState={{ selected: shade === id }} accessibilityHint={SHADE[id].label}>
-                <Text style={[s.chipText, shade === id && { color: 'white' }]}>{label}</Text>
-              </SpringPressable>
-            ))}
-          </View>
+          <Dropdown title="Shade on the roof" testID="pick-shade" value={shade} onChange={setShade}
+            options={Object.entries(SHADE).map(([id, x]) => ({ id, label: x.label.split(' (')[0], hint: x.factor === 1 ? 'Panels get full sun' : `${x.label.includes('(') ? x.label.split(' (')[1].replace(')', '') + ': ' : ''}about ${Math.round((1 - x.factor) * 100)}% less power` }))} />
           <Text style={s.label}>Roof faces</Text>
-          <View style={s.row}>
-            {Object.entries(FACING).map(([id, f]) => (
-              <SpringPressable key={id} style={[s.chip, facing === id && s.chipOn]} onPress={() => setFacing(id)}
-                accessibilityRole="button" accessibilityState={{ selected: facing === id }}>
-                <Text style={[s.chipText, facing === id && { color: 'white' }]}>{f.label}</Text>
-              </SpringPressable>
-            ))}
-          </View>
+          <Dropdown title="Roof faces" testID="pick-facing" value={facing} onChange={setFacing}
+            options={Object.entries(FACING).map(([id, f]) => ({ id, label: f.label, hint: f.factor[country] === 1 ? 'Best direction for panels' : `About ${Math.round((1 - f.factor[country]) * 100)}% less power than south here` }))} />
 
           <Text style={s.label}>When do you use the most power?</Text>
-          <View style={s.row}>
-            {[['day', 'Daytime'], ['even', 'About even'], ['night', 'Evenings & nights']].map(([id, label]) => (
-              <SpringPressable key={id} style={[s.chip, usage === id && s.chipOn]} onPress={() => setUsage(id)}
-                accessibilityRole="button" accessibilityState={{ selected: usage === id }}>
-                <Text style={[s.chipText, usage === id && { color: 'white' }]}>{label}</Text>
-              </SpringPressable>
-            ))}
-          </View>
+          <Dropdown title="When do you use the most power?" testID="pick-usage" value={usage} onChange={setUsage}
+            options={[['day', 'Daytime', 'Someone home, AC or fans in the day'], ['even', 'About even', 'Roughly half day, half night'], ['night', 'Evenings & nights', 'Out at work, power used after dark']]
+              .map(([id, label, hint]) => ({ id, label, hint }))} />
           <Text style={s.muted}>Panels make nothing at night. {REGIONS[regionId].exportRatePerKwh < REGIONS[regionId].ratePerKwh
             ? 'Here, power you send to the grid earns less than power you use yourself, so night use lowers your savings.'
             : 'Here, the grid credits extra daytime solar at the full rate, so night use barely changes your savings.'}</Text>
@@ -235,23 +214,17 @@ function App() {
             </SpringPressable>
           </View>
           <Text style={[s.muted, { marginTop: 10 }]}>Small wind turbine (helps at night and on cloudy days)</Text>
-          <View style={s.row}>
-            {[['none', 'None'], ['small', '1.5 kW'], ['medium', '3 kW'], ['large', '5 kW']].map(([id, label]) => (
-              <SpringPressable key={id} style={[s.chip, wind === id && s.chipOn]} onPress={() => setWind(id)}
-                accessibilityRole="button" accessibilityState={{ selected: wind === id }}>
-                <Text style={[s.chipText, wind === id && { color: 'white' }]}>{label}</Text>
-              </SpringPressable>
-            ))}
+          <View style={{ marginTop: 8 }}>
+            <Dropdown title="Small wind turbine" testID="pick-wind" value={wind} onChange={setWind}
+              options={Object.entries(WIND_TURBINES).map(([id, w]) => (w
+                ? { id, label: w.label, hint: `Blades about ${w.rotorM} m across` }
+                : { id, label: 'No turbine', hint: 'Solar only' }))} />
           </View>
           {wind !== 'none' && (<>
             <Text style={[s.muted, { marginTop: 10 }]}>Where would it stand?</Text>
-          <View style={s.row}>
-            {Object.entries(WIND_SITES).map(([id, w]) => [id, `${w.label.split(' (')[0]} · ${w.speed} m/s`]).map(([id, label]) => (
-              <SpringPressable key={id} style={[s.chip, windSite === id && s.chipOn]} onPress={() => setWindSite(id)}
-                accessibilityRole="button" accessibilityState={{ selected: windSite === id }}>
-                <Text style={[s.chipText, windSite === id && { color: 'white' }]}>{label}</Text>
-              </SpringPressable>
-            ))}
+          <View style={{ marginTop: 8 }}>
+            <Dropdown title="Where would it stand?" testID="pick-wind-site" value={windSite} onChange={setWindSite}
+              options={Object.entries(WIND_SITES).map(([id, w]) => ({ id, label: w.label.split(' (')[0], hint: `${w.label.includes('(') ? w.label.split(' (')[1].replace(')', '') + ' · ' : ''}about ${w.speed} m/s average wind` }))} />
           </View>
           </>)}
 
