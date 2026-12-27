@@ -136,8 +136,9 @@ async function askClaude(question) {
 
 // Static files: /engine/* comes from the shared engine folder, everything else from /public
 function resolveStatic(urlPath) {
-  const clean = normalize(decodeURIComponent(urlPath)).replace(/^(\.\.[/\\])+/, '');
-  const base = clean.startsWith('/engine/') ? ROOT : PUBLIC;
+  // "/" means the app page. Checked before normalize(), which turns "/" into "\\" on Windows.
+  const clean = normalize(decodeURIComponent(urlPath === '/' ? '/index.html' : urlPath)).replace(/^(\.\.[/\\])+/, '');
+  const base = urlPath.startsWith('/engine/') ? ROOT : PUBLIC; // the raw path: "\\" on Windows after normalize()
   const file = resolve(join(base, clean === '/' ? 'index.html' : clean));
   return file.startsWith(base) ? file : null; // blocks ../../ path tricks
 }
