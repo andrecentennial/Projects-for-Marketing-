@@ -2,6 +2,13 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Terms of Service updated — 2026-12-27
+
+- Disclaimers added for NorthRoute's live bus times (a guide only; check GOVA for official times), the "Which pass saves you money?" advisor, Drecoszns' JPS bill and quote checkers, and phone reminders.
+- New: fair-use limits (sign-in attempts, Quotie's daily AI hints), no bulk scraping, and the right to download your NorthRoute data.
+- Third parties now list Vercel, Resend and the City of Greater Sudbury's open data (Open Data Licence).
+- Still a draft that needs a legal review before launch.
+
 ## Scaling and production basics for NorthRoute and Quotie — 2026-12-26
 
 - **Several copies can run at once.** Anti-guessing limits (sign-in, sign-up, password, admin) and Quotie's daily AI budget are counted in MongoDB, shared by every copy and deleted automatically after each window. If the database is unreachable, limits fall back to memory instead of locking riders out.

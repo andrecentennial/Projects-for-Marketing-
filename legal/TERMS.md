@@ -1,6 +1,6 @@
 # Terms of Service — DRAFT
 
-**Last updated: December 22, 2026**
+**Last updated: December 27, 2026**
 
 > **Draft, not legal advice.** Andre Blake wrote this to plan the launch. It has not been reviewed by a lawyer. Before any app takes real money or real users, have it checked (for example by the Centennial College legal clinic, a Community Legal Clinic in Ontario, or a lawyer in Jamaica for Jamaican users). Laws differ by province, state and country, and some sections below may not apply where you live.
 
@@ -76,7 +76,7 @@ Some Services let you enter details about other people: coworkers in BreakBoard,
 
 ## 7. Third-party services
 
-The Services rely on companies we don't control, including Stripe (payments), MongoDB Atlas and Render (hosting), Sentry (error reports), GitHub Pages (websites), Anthropic (Quotie's AI answers, when turned on), Roblox (Bandit Breaker), and Apple and Google (app stores). Using those parts of a Service means their terms and privacy policies also apply.
+The Services rely on companies and data we don't control, including Stripe (payments), MongoDB Atlas and Render (hosting), Vercel and GitHub Pages (websites), Resend (account emails such as reset codes), Sentry (error reports), Anthropic (Quotie's AI answers, when turned on), Roblox (Bandit Breaker), Apple and Google (app stores), and the City of Greater Sudbury's open data (NorthRoute's timetable, live bus positions and service alerts, used under the Open Data Licence – City of Greater Sudbury). Using those parts of a Service means their terms and privacy policies also apply.
 
 **Names we mention but don't own.** GOVA Transit, the City of Greater Sudbury, Dayforce, Roblox, Apple Pay, Google Pay, Stripe and other names belong to their owners. We use them only to say what our products work with. **None of these companies sponsors, endorses or is connected with our products.**
 
@@ -89,11 +89,14 @@ Don't use a Service to:
 - post content that infringes copyright, trademarks or other rights;
 - send spam or automated bulk messages;
 - try to get into accounts, systems or data that aren't yours, overload our servers, or get around rate limits, payment checks or security features;
+- scrape or copy the Services in bulk with automated tools (for example harvesting NorthRoute's bus data instead of using the City's open data directly).
 - buy NorthRoute passes with a card that isn't yours, or resell or copy passes;
 - cheat on graded tests or exams with Quotie where your school forbids it;
 - control **real** gym equipment with CourtCommand. It is a simulator only, until a facility has approved and tested a real installation.
 
 We may remove content or suspend access that breaks these rules. Where it's safe and lawful, we'll tell you why.
+
+**Fair-use limits.** To keep the Services fast and affordable for everyone, some actions have limits: for example, how many sign-in or password attempts an address can make in a minute, and how many AI hints Quotie gives each day. If you reach a limit, wait and try again. Limits apply to everyone and aren't a penalty.
 
 ## 9. Our intellectual property
 
@@ -115,6 +118,10 @@ In particular:
 - **Quotie's** answers can be wrong. Check important work with a teacher.
 - **BreakBoard** is a planning aid. Your employer remains responsible for following employment standards law (for example Ontario's Employment Standards Act, 2000). The rule checks it shows are reminders, not legal advice.
 - **NorthRoute** shows passes; the transit agency decides fares, rules and whether a pass is accepted.
+- **NorthRoute's live bus times** (arrivals, delays, how far a bus is, alerts) come from the City of Greater Sudbury's timetable and real-time feed. They can be late, wrong or missing, for example when a bus's tracker is off. They are a guide only: allow extra time, and check GOVA for official times. We aren't responsible for a missed bus or connection.
+- **NorthRoute's "Which pass saves you money?"** compares fares from the prices it has and the riding pattern you enter. Your real savings depend on how you actually ride and on the agency's current fares.
+- **Drecoszns' JPS bill and quote checkers** read the numbers you give them and compare them with typical costs. A "high" or "low" result is a prompt to ask questions, not a finding that a bill is wrong or that an installer is overcharging. JPS bills you upload are read on your own device and aren't sent to us.
+- **Reminders and notifications** (such as NorthRoute's "your pass ends soon") depend on your phone's settings and may not arrive. Always check your pass yourself.
 
 Some places don't allow some of these disclaimers. Where that's true, they apply only as far as the law permits.
 
@@ -134,6 +141,7 @@ If you break these terms or the law, or your content infringes someone's rights,
 ## 13. Ending your use (termination)
 
 - **You** can stop using a Service at any time and delete your account (in NorthRoute: Account → Delete account). Deleting removes your account data as described in the privacy notice.
+- **Your data.** You can get a copy of what NorthRoute holds about you at any time (Account → Download my data), before or instead of deleting.
 - **We** may suspend or close an account that breaks these terms, puts others at risk, or that the law requires us to close. If we close a Service completely, we'll give at least **30 days' notice** where we can and refund any unused, paid-for time or passes.
 - Sections 5, 9, 10, 11, 12, 15 and 16 keep applying after your use ends.
 
@@ -183,17 +191,17 @@ We may update these terms when the Services or the law change. The date at the t
 
 ## Product notes
 
-**NorthRoute Sudbury.** NorthRoute is an independent app and is not run by GOVA Transit or the City of Greater Sudbury. The transit agency's fare rules decide whether a pass is valid. Show the pass when asked by an operator. The offline ticket only works for a limited time after your last connection, to stop misuse. Keep your recovery code safe: it's the only way to restore passes on a new phone if you lose access to your email.
+**NorthRoute Sudbury.** NorthRoute is an independent app and is not run by GOVA Transit or the City of Greater Sudbury. The transit agency's fare rules decide whether a pass is valid. Show the pass when asked by an operator. The offline ticket only works for a limited time after your last connection, to stop misuse. "Buses near me" uses your location only if you allow it, only while the app is open, and keeps it on your phone; bus times are a guide only (see section 10). Keep your recovery code safe: it's the only way to restore passes on a new phone if you lose access to your email.
 
-**Drecoszns.** All figures are estimates (see section 10). Wind and battery add-ons are optional and their cost estimates come from public price ranges that change. Don't connect any equipment to the grid without the utility's approval and a licensed electrician.
+**Drecoszns.** All figures, including the JPS bill and installer quote checks, are estimates (see section 10). Wind and battery add-ons are optional and their cost estimates come from public price ranges that change. Don't connect any equipment to the grid without the utility's approval and a licensed electrician.
 
-**BreakBoard.** For planning only. Use made-up or permitted data. Your employer's rules and employment standards law come first. Not connected with Dayforce or Ceridian.
+**BreakBoard.** For planning only, including its staffing-gap and Ontario hours checks. Use made-up or permitted data. Your employer's rules and employment standards law come first. Not connected with Dayforce or Ceridian.
 
 **CourtCommand.** A simulator. It must not be connected to real divider motors or controls until the facility has approved, installed and safety-tested the hardware with qualified staff. Physical safety devices (key switches, stop buttons, sensors) must always be able to override the software.
 
 **Bandit Breaker.** Played on Roblox, so the Roblox Terms of Use and Community Standards also apply. Not made, sponsored or endorsed by Roblox Corporation.
 
-**Quotie.** Built to teach, not to hand in answers. AI-generated answers may be wrong and are labelled when used. Don't type personal information into the chat.
+**Quotie.** Built to teach, not to hand in answers. Practice set scores and streaks are kept on your device only. AI-generated answers may be wrong and are labelled when used. Don't type personal information into the chat.
 
 **Creator Toolkit.** Your drafts, links and stats are saved in your own browser on your device. Clearing your browser data deletes them, so export a backup. You're responsible for having the rights to everything you post.
 
