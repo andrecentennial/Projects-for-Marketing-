@@ -119,13 +119,19 @@ STYLE = ("body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;pa
          "@media(prefers-color-scheme:dark){body{background:#121316;color:#eceef2}.note{background:#3a3320}}")
 
 
-def render(site):
+SITE_URL = "https://dreco-projects.vercel.app"
+
+
+def render(site, path=""):
     e = html.escape
+    # Tab icon (each site's own favicon.png, next to the page) and the address search engines
+    # should treat as the real one (the Vercel copy, not the GitHub Pages backup).
+    head_links = '<link rel="icon" type="image/png" href="favicon.png">\n' + (f'<link rel="canonical" href="{SITE_URL}/{path}">\n' if path else "")
     rows = "\n".join(f"<p><b>{e(k)}:</b> {e(v)}</p>" for k, v in site["items"])
     return (
         "<!DOCTYPE html>\n"
         '<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>{e(site['name'])} privacy notice</title>\n"
+        f"<title>{e(site['name'])} privacy notice</title>\n{head_links}"
         f"<meta name=\"description\" content=\"What {e(site['name'])} collects, where it goes, who else is involved and how to delete it.\">\n<style>{STYLE}</style></head>\n<body>\n"
         f"<h1>{e(site['name'])} privacy notice — DRAFT</h1>\n"
         "<p class='note'>Draft for planning, last updated " + UPDATED + ". Have it reviewed before launch. "
@@ -141,7 +147,7 @@ def render(site):
 def main():
     stale = []
     for rel, site in SITES.items():
-        page = render(site)
+        page = render(site, rel)
         # site/website/privacy.html needs ../../legal; site/privacy.html needs ../legal
         depth = rel.count("/")
         page = page.replace('href="../legal/terms.html"', f'href="{"../" * depth}legal/terms.html"')

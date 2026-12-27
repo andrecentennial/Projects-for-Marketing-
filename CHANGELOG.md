@@ -2,6 +2,15 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## Overall check — 2026-12-27
+
+- Every page now tells search engines which address is the real one (a canonical link to the Vercel copy), so the GitHub Pages backup isn't counted as a duplicate. 42 pages were missing it.
+- Privacy and terms pages get their site's tab icon; their generators add both automatically.
+- The sitemap lists all 46 public pages (support, privacy, terms, Creator Studio and Tracker were missing).
+- A "page not found" page with links back to the main projects, instead of Vercel's plain default.
+- The daily uptime check now also confirms NorthRoute can reach its database and the City's bus data, and that the terms page and robots.txt load.
+- Full local run: every test suite, app build, accessibility check, page sweep and browser test passes. The UX checker's only warnings are advisory ones in the web-projects and AI-tools pages.
+
 ## Floating nav bars follow your scroll — 2026-12-27
 
 - The floating nav bar on every site now slides out as far as you scroll and fades as it goes, then settles fully in or out when you stop, like a phone browser's toolbar. Before, it jumped away as soon as you scrolled. On phones the bar sits at the bottom and slides down. It always shows near the top of the page and while a link in it has keyboard focus.
