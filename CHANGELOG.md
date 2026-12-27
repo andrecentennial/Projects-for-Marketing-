@@ -2,6 +2,15 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## NorthRoute: sign-in now runs on Better Auth — 2026-12-27
+
+- Accounts, passwords and signed-in phones now run on Better Auth, an open-source sign-in library, on NorthRoute's own server and database. Riders are kept in the same `riders` collection. Sign-in methods go in `accounts` and signed-in phones in `sessions`, so Google and Apple sign-in can be added later without rebuilding accounts.
+- Nothing changes in the app: the same screens and server addresses, and the same rules on top: one phone signed in at a time, recovery codes, 6-digit reset codes and links, a 15-minute pause after 8 wrong passwords, and an email when a password changes.
+- Existing riders keep their password (moved once, automatically, on the first start) and stay signed in on their current phone.
+- The secret Better Auth needs is made once and kept in the database unless `BETTER_AUTH_SECRET` is set, so there's nothing to paste into Render.
+- Server tests now run on a real MongoDB 8 (CI starts one) instead of an in-memory stand-in. That found a bug that was already there: two identical purchase taps at the same moment could answer one of them with an error (only one pass was ever made). Fixed.
+- Privacy notice: new "Staying signed in" paragraph. 61 server tests (5 new for the switch).
+
 ## Drecoszns: easier for Jamaica, MWh bills, more devices — 2026-12-27
 
 - In Jamaica you now pick your parish (all 14, with the main towns listed) instead of one of three cities. Each parish uses the sun figure of the nearest measured place, and the more cloudy north-east parishes use the more careful Mandeville figure.

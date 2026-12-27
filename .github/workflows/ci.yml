@@ -77,13 +77,25 @@ jobs:
   rideeasy-server:
     name: NorthRoute server tests
     runs-on: ubuntu-latest
+    # Sign-in runs on Better Auth, which needs a real MongoDB (the same major version as Atlas).
+    services:
+      mongo:
+        image: mongo:8
+        ports: ["27017:27017"]
+    env:
+      MONGO_TEST_URL: mongodb://127.0.0.1:27017
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm ci && npm test
+      - name: Tests (every database test must run, none skipped)
         working-directory: 01-sudbury-bus-pass/server
+        run: |
+          npm ci
+          set -o pipefail
+          npm test 2>&1 | tee /tmp/server-tests.log
+          grep -q '^# skipped 0' /tmp/server-tests.log
 
   python:
     name: Python tests

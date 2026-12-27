@@ -7,6 +7,7 @@ import { createLimiter, mongoStore, memoryStore } from '../limits.js';
 import { createOutbox } from '../outbox.js';
 import { createApp, ensureIndexes } from '../app.js';
 import { fakeDb } from './fake-db.js';
+import { freshDb, skip } from './db.js';
 
 async function serve(app) {
   const s = app.listen(0);
@@ -63,8 +64,8 @@ test('if the database is down, limits still apply (in memory) and the outage is 
   } finally { s.close(); }
 });
 
-test('the indexes MongoDB needs are created, including the two that delete old records', async () => {
-  const db = fakeDb();
+test('the indexes MongoDB needs are created, including the ones that delete old records', { skip }, async () => {
+  const db = await freshDb();
   await ensureIndexes(db);
   const names = async (c) => (await db.collection(c).indexes()).map((i) => [i.name, i.expireAfterSeconds]);
   assert.deepEqual((await names('rateLimits')).find(([n]) => n === 'expire_after_window'), ['expire_after_window', 0]);
@@ -121,8 +122,8 @@ test('email queue: two copies never send the same email, and expired codes are n
   assert.ok(!sent.includes('late@example.com'));
 });
 
-test('forgot password answers at once, even when the email service is slow', async () => {
-  const db = fakeDb(); await ensureIndexes(db);
+test('forgot password answers at once, even when the email service is slow', { skip }, async () => {
+  const db = await freshDb(); await ensureIndexes(db);
   let release;
   const slow = new Promise((r) => { release = r; });
   const sent = [];

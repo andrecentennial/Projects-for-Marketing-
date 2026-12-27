@@ -5,9 +5,10 @@ import express from 'express';
 import { createApp, ensureIndexes } from '../app.js';
 import { requestLog, databaseReady, gracefulShutdown } from '../ops.js';
 import { fakeDb } from './fake-db.js';
+import { freshDb, skip } from './db.js';
 
 async function start(opts = {}) {
-  const db = opts.db || fakeDb();
+  const db = opts.db || await freshDb();
   await ensureIndexes(db);
   const app = createApp({ db, ...opts });
   const server = app.listen(0);
@@ -34,8 +35,8 @@ test('every answer carries a request ID; the log line has no query string or per
   } finally { s.close(); }
 });
 
-test('large answers are gzipped for phones on slow data', async () => {
-  const db = fakeDb(); await ensureIndexes(db);
+test('large answers are gzipped for phones on slow data', { skip }, async () => {
+  const db = await freshDb(); await ensureIndexes(db);
   for (let i = 0; i < 40; i++) await db.collection('products').insertOne({ name: `Test product number ${i} with a longer name`, priceCents: 100 + i, active: true, sort: 10 + i });
   const s = await start({ db });
   try {
@@ -46,7 +47,7 @@ test('large answers are gzipped for phones on slow data', async () => {
   } finally { s.close(); }
 });
 
-test('readiness says whether the database answers', async () => {
+test('readiness says whether the database answers', { skip }, async () => {
   assert.equal(await databaseReady(fakeDb()), true);
   assert.equal(await databaseReady({ command: async () => { throw new Error('down'); } }), false);
   assert.equal(await databaseReady({ command: () => new Promise(() => {}) }, 50), false, 'a hung database counts as not ready');
@@ -54,7 +55,7 @@ test('readiness says whether the database answers', async () => {
   try { assert.deepEqual(await (await fetch(`${s.base}/api/ready`)).json(), { ok: true, db: 'ok' }); } finally { s.close(); }
 });
 
-test('download my data: everything about me, and no secrets', async () => {
+test('download my data: everything about me, and no secrets', { skip }, async () => {
   const s = await start();
   try {
     const reg = await (await post(s.base, '/api/register', { name: 'Ann', email: 'ann@example.com', password: 'Export me 2026' })).json();
