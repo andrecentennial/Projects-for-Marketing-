@@ -5,6 +5,8 @@ import http from 'node:http';
 import { needsSupport, supportText } from './engine/safety.js';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
+import { createCounter, mongoStore, ensureLimitIndex } from './lib/limits.js';
+import { createAnswerCache } from './lib/answerCache.js';
 
 const PORT = process.env.PORT || 3000;
 // Error reports (see instrument.mjs). Only loaded when Sentry is switched on.
@@ -20,6 +22,7 @@ const KINDS = new Set(['arithmetic', 'equation', 'quadratic', 'percent', 'arithm
   // finished practice sets: practice-<topic>-<level>
   ...['bedmas', 'fractions', 'equations', 'quadratics', 'percent'].flatMap((t) => [1, 2, 3].map((l) => `practice-${t}-${l}`))]);
 let progress = null;
+let limitStore = null; // shared counters (see lib/limits.js), when MongoDB is set up
 if (process.env.MONGODB_URI) {
   const { MongoClient } = await import('mongodb');
   const client = new MongoClient(process.env.MONGODB_URI);
@@ -28,6 +31,9 @@ if (process.env.MONGODB_URI) {
   await progress.createIndex({ deviceId: 1, at: -1 }, { name: 'deviceId_at' });
   // Privacy notice promises tallies are deleted after 12 months: MongoDB removes them itself.
   await progress.createIndex({ at: 1 }, { name: 'expire_12_months', expireAfterSeconds: 365 * 24 * 60 * 60 });
+  const rateLimits = client.db(process.env.MONGODB_DB || 'mathbuddy').collection('rateLimits');
+  await ensureLimitIndex(rateLimits);
+  limitStore = mongoStore(rateLimits);
   console.log('Practice progress: saving to MongoDB');
 }
 // Limits that protect the AI bill and the database from scripts hammering the server.
@@ -35,27 +41,33 @@ if (process.env.MONGODB_URI) {
 const AI_PER_MINUTE = 6;
 const AI_PER_DAY = Number(process.env.AI_DAILY_LIMIT) || 300;
 const SAVES_PER_MINUTE = 30;
-const recent = new Map(); // "bucket:address" -> request times in the last minute
-let aiDay = '', aiToday = 0;
+const DAY_MS = 24 * 3600_000;
+// Shared by every copy of the server when MongoDB is set up, so a second copy can't double
+// anyone's limit or the AI bill. Without MongoDB, counted in this copy's memory.
+const counter = createCounter({ store: limitStore, onError: (e) => Sentry?.captureException(e) });
+// The same AI question asked again is answered from here: instant, and no AI cost.
+const answers = createAnswerCache();
 
 function clientIp(req) {
   const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
   return fwd || req.socket.remoteAddress || 'unknown';
 }
-function tooMany(bucket, req, max) {
-  const now = Date.now();
-  if (recent.size > 50_000) recent.clear();
-  const key = `${bucket}:${clientIp(req)}`;
-  const h = (recent.get(key) || []).filter((t) => now - t < 60_000);
-  h.push(now);
-  recent.set(key, h);
-  return h.length > max;
+async function tooMany(bucket, req, max) {
+  return (await counter.hit(`${bucket}:${clientIp(req)}`, 60_000)) > max;
 }
-setInterval(() => { const now = Date.now(); for (const [k, h] of recent) if (now - h[h.length - 1] >= 60_000) recent.delete(k); }, 60_000).unref();
-function aiBudgetLeft() {
-  const today = new Date().toISOString().slice(0, 10);
-  if (today !== aiDay) { aiDay = today; aiToday = 0; }
-  return aiToday < AI_PER_DAY;
+// Counts this AI call against today's budget (UTC day) and says whether it's still within it.
+async function spendAiBudget() {
+  return (await counter.hit('ai-day', DAY_MS)) <= AI_PER_DAY;
+}
+
+// Page files, kept in memory after the first read in production (they only change on deploy).
+const fileCache = new Map();
+async function readStatic(file) {
+  const hit = fileCache.get(file);
+  if (hit) return hit;
+  const data = await readFile(file);
+  if (process.env.NODE_ENV === 'production' && data.length < 1_000_000 && fileCache.size < 300) fileCache.set(file, data);
+  return data;
 }
 
 const HEADERS = {
@@ -91,7 +103,8 @@ async function askClaude(question) {
   if (!process.env.ANTHROPIC_API_KEY) return { error: 'AI help is off. Add ANTHROPIC_API_KEY to .env to turn it on.' };
   let res;
   try {
-  res = await fetch('https://api.anthropic.com/v1/messages', {
+  // ANTHROPIC_BASE_URL is only for tests (a fake AI on this machine); leave it unset.
+  res = await fetch(`${process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com'}/v1/messages`, {
     signal: AbortSignal.timeout(25_000), // a slow AI service can't hang the student's request
     method: 'POST',
     headers: {
@@ -134,7 +147,7 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/api/progress') {
       if (!progress) return res.writeHead(404).end();
       if (req.method === 'POST') {
-        if (tooMany('save', req, SAVES_PER_MINUTE)) return res.writeHead(429).end();
+        if (await tooMany('save', req, SAVES_PER_MINUTE)) return res.writeHead(429).end();
         const { deviceId, kind } = await readJson(req);
         if (!UUID.test(deviceId || '') || !KINDS.has(kind)) return res.writeHead(400).end();
         await progress.insertOne({ deviceId, kind, at: new Date() });
@@ -146,24 +159,26 @@ http.createServer(async (req, res) => {
       return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(Object.fromEntries(rows.map((r) => [r._id, r.count]))));
     }
     if (req.method === 'POST' && req.url === '/api/ask') {
-      if (tooMany('ai', req, AI_PER_MINUTE)) {
+      if (await tooMany('ai', req, AI_PER_MINUTE)) {
         return res.writeHead(429, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: 'Slow down a little: try again in a minute.' }));
       }
       const { question } = await readJson(req);
       let out;
+      const known = typeof question === 'string' && question.trim() && !needsSupport(question) ? answers.get(question) : null;
       if (typeof question !== 'string' || !question.trim()) out = { error: 'Empty question' };
       else if (needsSupport(question)) out = { support: true, reply: supportText() }; // people, not AI
-      else if (process.env.ANTHROPIC_API_KEY && !aiBudgetLeft()) out = { error: 'AI help has reached today’s limit. Arithmetic, equations and percentages still work.' };
+      else if (known) out = { reply: known, cached: true }; // asked before: free and instant
+      else if (process.env.ANTHROPIC_API_KEY && !(await spendAiBudget())) out = { error: 'AI help has reached today’s limit. Arithmetic, equations and percentages still work.' };
       else {
-        if (process.env.ANTHROPIC_API_KEY) aiToday += 1;
         out = await askClaude(question);
+        if (out.reply) answers.set(question, out.reply);
       }
       res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(out));
       return;
     }
     const file = resolveStatic(new URL(req.url, 'http://x').pathname);
     if (!file) return res.writeHead(403).end();
-    const data = await readFile(file);
+    const data = await readStatic(file);
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }).end(data);
   } catch (err) {
     if (err.status === 413) return res.writeHead(413).end();

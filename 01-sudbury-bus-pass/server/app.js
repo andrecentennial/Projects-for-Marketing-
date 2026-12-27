@@ -1,6 +1,8 @@
 // NorthRoute API. createApp() takes its database and Stripe client as arguments,
 // so tests can run it against an in-memory database with no network.
 import express from 'express';
+import { createLimiter, mongoStore, LIMIT_INDEXES } from './limits.js';
+import { createOutbox, OUTBOX_INDEXES } from './outbox.js';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -114,6 +116,8 @@ export async function ensureIndexes(db) {
     ['passes', { paymentIntentId: 1 }, { unique: true, sparse: true, name: 'paymentIntentId_unique' }],
     ['passes', { purchaseKey: 1 }, { unique: true, sparse: true, name: 'purchaseKey_unique' }],
     ['notices', { active: 1, startsAt: -1 }, { name: 'active_startsAt' }],
+    ...LIMIT_INDEXES,
+    ...OUTBOX_INDEXES,
   ];
   for (const [coll, keys, opts] of want) {
     const c = db.collection(coll);
@@ -135,7 +139,9 @@ export async function ensureIndexes(db) {
   }
 }
 
-// Tiny in-memory rate limiter: enough to slow down guessing on one server.
+// Tiny in-memory rate limiter, kept for the overall /api cap: a database call on every request
+// would cost more than it protects. The limits on sign-in, sign-up and password routes, where
+// guessing matters, are shared by every copy of the server (see limits.js).
 // One counter per address for each limiter (not per path, so changing the URL can't
 // create endless counters), and old counters are cleared so memory can't fill up.
 export function limiter({ windowMs, max, maxKeys = 50_000 }) {
@@ -164,6 +170,10 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   const notices = db.collection('notices');
   const auditLog = db.collection('auditLog');
   const demoMode = !stripe;
+  // Anti-guessing limits shared by every copy of the server, kept in MongoDB.
+  const limit = createLimiter({ store: mongoStore(db.collection('rateLimits')), onError: (e) => Sentry.captureException?.(e) });
+  // Emails go out in the background, with retries (see outbox.js).
+  const outbox = mailer ? createOutbox({ collection: db.collection('outbox'), mailer, onError: (e) => Sentry.captureException?.(e) }) : null;
 
   const app = express();
   app.disable('x-powered-by');
@@ -236,7 +246,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     next();
   }
 
-  app.post('/api/register', limiter({ windowMs: 60_000, max: 10 }), async (req, res) => {
+  app.post('/api/register', limit({ name: 'register', windowMs: 60_000, max: 10 }), async (req, res) => {
     const name = cleanName(req.body?.name);
     const email = str(req.body?.email, 200).toLowerCase();
     const fareType = ['Adult', 'Student', 'Senior', 'Concession'].includes(req.body?.fareType) ? req.body.fareType : 'Adult';
@@ -265,7 +275,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
 
   // Lost or dead phone: email + recovery code moves the account to this phone.
   // The old phone is signed out and a fresh recovery code replaces the used one.
-  app.post('/api/restore', limiter({ windowMs: 60_000, max: 5 }), async (req, res) => {
+  app.post('/api/restore', limit({ name: 'restore', windowMs: 60_000, max: 5 }), async (req, res) => {
     const email = str(req.body?.email, 200).toLowerCase();
     const code = normalizeCode(req.body?.recoveryCode);
     const fail = () => res.status(401).json({ error: 'That email and recovery code do not match.' });
@@ -286,7 +296,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     return { token, name: rider.name, fareType: rider.fareType };
   };
 
-  app.post('/api/login', limiter({ windowMs: 60_000, max: 30 }), async (req, res) => {
+  app.post('/api/login', limit({ name: 'login', windowMs: 60_000, max: 30 }), async (req, res) => {
     const email = str(req.body?.email, 200).toLowerCase();
     const password = req.body?.password;
     const wrong = () => res.status(401).json({ error: 'Wrong email or password' });
@@ -311,10 +321,10 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
 
   // Forgot password, step 1: email a 6-digit code. The answer is the same whether or not the
   // email has an account, so this can't be used to find out who uses NorthRoute.
-  app.post('/api/password/forgot', limiter({ windowMs: 60_000, max: 10 }), async (req, res) => {
+  app.post('/api/password/forgot', limit({ name: 'forgot', windowMs: 60_000, max: 10 }), async (req, res) => {
     const email = str(req.body?.email, 200).toLowerCase();
     if (!EMAIL.test(email)) return res.status(400).json({ error: 'Enter a valid email' });
-    if (!mailer) {
+    if (!outbox) {
       return res.status(503).json({ error: 'Email reset is not switched on yet. Use your recovery code instead.', code: 'NO_EMAIL' });
     }
     const rider = await riders.findOne({ email });
@@ -332,16 +342,14 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
         resetHash: sha256(`${rider._id}:${code}`), resetLinkHash: sha256(linkToken), resetUntil: now() + RESET_MS, resetTries: 0, resetSentAt: now(),
       } });
       const link = base ? `\n\nOr tap this link to choose a new password:\n${base}/reset#t=${linkToken}` : '';
-      try {
-        await mailer({
-          to: email,
-          subject: `Your NorthRoute code: ${code}`,
-          text: `Your NorthRoute code is ${code}\n\nEnter it in the app to choose a new password.${link}\n\nThe code and link work once, for 15 minutes.\n\nDidn't ask for this? You can ignore this email; your password hasn't changed.`,
-        });
-      } catch (e) {
-        Sentry.captureException?.(e);
-        return res.status(502).json({ error: 'Could not send the email. Try again in a minute.' });
-      }
+      // Saved and sent in the background (with retries), so the answer doesn't wait on the email
+      // service. The email holds the code, so it is deleted once sent and expires with the code.
+      await outbox.enqueue({
+        to: email,
+        subject: `Your NorthRoute code: ${code}`,
+        text: `Your NorthRoute code is ${code}\n\nEnter it in the app to choose a new password.${link}\n\nThe code and link work once, for 15 minutes.\n\nDidn't ask for this? You can ignore this email; your password hasn't changed.`,
+        ttlMs: RESET_MS,
+      });
     }
     res.json({ sent: true });
   });
@@ -349,18 +357,19 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   // After any password change, tell the owner by email (OWASP: never include the password).
   // If it wasn't them, this is how they find out. Failure to send never blocks the change.
   const tellPasswordChanged = async (to) => {
-    if (!mailer || !to) return;
+    if (!outbox || !to) return;
     try {
-      await mailer({
+      await outbox.enqueue({
         to,
         subject: 'Your NorthRoute password was changed',
         text: "Your NorthRoute password was just changed.\n\nIf this was you, there's nothing else to do.\n\nIf it wasn't you, open NorthRoute, tap Forgot password and choose a new one right away.",
+        ttlMs: 24 * 3600_000,
       });
     } catch (e) { Sentry.captureException?.(e); }
   };
 
   // Forgot password, step 2: the emailed code (or the recovery code) + a new password.
-  app.post('/api/password/reset', limiter({ windowMs: 60_000, max: 20 }), async (req, res) => {
+  app.post('/api/password/reset', limit({ name: 'reset', windowMs: 60_000, max: 20 }), async (req, res) => {
     const email = str(req.body?.email, 200).toLowerCase();
     const bad = () => res.status(401).json({ error: 'That code is wrong or has expired. Ask for a new one.' });
     const weak = passwordProblem(req.body?.newPassword);
@@ -413,7 +422,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   });
 
   // Signed in: set a password (accounts made before passwords) or change it.
-  app.post('/api/password', auth, limiter({ windowMs: 60_000, max: 10 }), async (req, res) => {
+  app.post('/api/password', auth, limit({ name: 'password', windowMs: 60_000, max: 10 }), async (req, res) => {
     const weak = passwordProblem(req.body?.newPassword);
     if (weak) return res.status(400).json({ error: weak });
     if (req.rider.passHash && !(await checkPassword(req.body?.currentPassword, req.rider.passHash))) {
@@ -444,7 +453,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
 
   // Lost the recovery code (app closed before it was saved)? Signed-in riders get a new one;
   // the old one stops working.
-  app.post('/api/recovery-code', auth, limiter({ windowMs: 60_000, max: 5 }), async (req, res) => {
+  app.post('/api/recovery-code', auth, limit({ name: 'recovery-code', windowMs: 60_000, max: 5 }), async (req, res) => {
     const recoveryCode = newRecoveryCode();
     await riders.updateOne({ _id: req.rider._id }, { $set: { recoveryHash: sha256(normalizeCode(recoveryCode)) } });
     res.json({ recoveryCode });
@@ -561,7 +570,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   }
   const audit = (action, detail) => auditLog.insertOne({ action, detail, at: new Date(now()) });
 
-  app.use('/api/admin', limiter({ windowMs: 60_000, max: 60 }));
+  app.use('/api/admin', limit({ name: 'admin', windowMs: 60_000, max: 60 }));
   app.get('/api/admin/summary', admin, async (req, res) => {
     res.json({
       riders: await riders.countDocuments({}),
@@ -621,5 +630,6 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     Sentry.captureException(err); // does nothing unless instrument.mjs turned Sentry on
     res.status(500).json({ error: 'Something went wrong' });
   });
+  app.outbox = outbox; // index.js starts its retry timer; tests wait on it
   return app;
 }

@@ -69,7 +69,9 @@ SITES = {
             ("AI hints (Anthropic)", "If the solver can't answer (for example a word problem) and AI help is "
              "turned on, the text you typed is sent to Anthropic, the company that makes the Claude AI "
              "model, to write a hint. AI answers are always labelled \"AI hint\" in the chat. Don't type "
-             "names or personal details."),
+             "names or personal details. So that a question someone already asked is answered at once, "
+             "the server keeps the question and its hint in its memory for up to 24 hours. They are never "
+             "saved to a database, and are forgotten sooner when the server restarts."),
             ("If you're not OK", "Messages that sound like a student may be at risk are never sent to the "
              "AI. Quotie shows helplines right away instead (9-8-8 in Canada, 888-NEW-LIFE in Jamaica). "
              "Those messages aren't stored."),

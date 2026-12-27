@@ -33,6 +33,7 @@ const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY) : null;
 const live = process.env.LIVE_FEED === 'off' ? null : createLiveFeed();
 live?.warm(); // read the timetable now, so the first rider doesn't wait for it
 const app = createApp({ db, stripe, adminToken: ADMIN_TOKEN, webhookSecret: STRIPE_WEBHOOK_SECRET, mailer: resendMailer(RESEND_API_KEY, MAIL_FROM), publicUrl: PUBLIC_URL, live });
+app.outbox?.start(); // retry emails that failed, every few seconds
 app.listen(PORT, () => {
   console.log(`NorthRoute API on :${PORT} (${stripe ? 'Stripe test mode' : 'DEMO mode: no payments'})`);
   if (!ADMIN_TOKEN) console.log('Admin panel is off. Set ADMIN_TOKEN to turn it on.');

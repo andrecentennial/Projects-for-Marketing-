@@ -5,18 +5,21 @@ import crypto from 'node:crypto';
 import { createApp, ensureIndexes, hashPassword, checkPassword, passwordProblem, needsRehash, SCRYPT } from '../app.js';
 import { fakeDb } from './fake-db.js';
 
-let server, base, db, clock = Date.now();
+let app, server, base, db, clock = Date.now();
 const sent = [];
 const call = async (path, { token, method = 'POST', body } = {}) => {
   const r = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
-  return { status: r.status, body: await r.json().catch(() => null) };
+  const out = { status: r.status, body: await r.json().catch(() => null) };
+  await app.outbox.idle(); // emails go out in the background: wait until they have
+  return out;
 };
 const codeFrom = (mail) => mail.subject.match(/(\d{6})/)[1];
 
 before(async () => {
   db = fakeDb();
   await ensureIndexes(db);
-  server = createApp({ db, now: () => clock, publicUrl: 'https://api.example.test/', mailer: async (m) => { sent.push(m); } }).listen(0);
+  app = createApp({ db, now: () => clock, publicUrl: 'https://api.example.test/', mailer: async (m) => { sent.push(m); } });
+  server = app.listen(0);
   base = `http://127.0.0.1:${server.address().port}`;
 });
 after(() => server.close());

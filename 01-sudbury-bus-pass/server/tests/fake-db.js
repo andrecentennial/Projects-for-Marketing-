@@ -2,11 +2,18 @@
 import { ObjectId } from 'mongodb';
 
 const same = (a, b) => (a instanceof ObjectId || b instanceof ObjectId ? String(a) === String(b) : a === b);
+const OPS = { $gte: (a, b) => a >= b, $gt: (a, b) => a > b, $lte: (a, b) => a <= b, $lt: (a, b) => a < b };
 function matches(doc, filter) {
   return Object.entries(filter).every(([k, v]) => {
-    if (v && typeof v === 'object' && !(v instanceof ObjectId) && '$gte' in v) return doc[k] >= v.$gte;
+    if (v && typeof v === 'object' && !(v instanceof ObjectId) && !(v instanceof Date) && Object.keys(v).some((o) => o in OPS)) {
+      return Object.entries(v).every(([op, b]) => doc[k] !== undefined && OPS[op](doc[k], b));
+    }
     return same(doc[k], v);
   });
+}
+function apply(d, u) {
+  Object.assign(d, u.$set);
+  for (const [k, v] of Object.entries(u.$inc || {})) d[k] = (d[k] ?? 0) + v;
 }
 
 class Cursor {
@@ -28,6 +35,21 @@ class Collection {
   async insertMany(docs) { for (const d of docs) await this.insertOne(d); }
   async deleteOne(f) { const i = this.docs.findIndex((d) => matches(d, f)); if (i >= 0) this.docs.splice(i, 1); return { deletedCount: i >= 0 ? 1 : 0 }; }
   async deleteMany(f) { const n = this.docs.length; this.docs = this.docs.filter((d) => !matches(d, f)); return { deletedCount: n - this.docs.length }; }
+  // Atomic in real MongoDB; here there is no await between the find and the change, so also atomic.
+  async findOneAndUpdate(f, u, opts = {}) {
+    let list = this.docs.filter((x) => matches(x, f));
+    if (opts.sort) { const [[k, dir]] = Object.entries(opts.sort); list = [...list].sort((a, b) => (a[k] > b[k] ? dir : a[k] < b[k] ? -dir : 0)); }
+    let d = list[0];
+    if (!d) {
+      if (!opts.upsert) return null;
+      const base = Object.fromEntries(Object.entries(f).filter(([, v]) => typeof v !== 'object' || v instanceof ObjectId));
+      d = { _id: base._id ?? new ObjectId(), ...base, ...u.$setOnInsert };
+      this.docs.push(d);
+    }
+    const beforeChange = { ...d };
+    apply(d, u);
+    return { ...(opts.returnDocument === 'after' ? d : beforeChange) };
+  }
   async updateOne(f, u, opts = {}) {
     const d = this.docs.find((x) => matches(x, f));
     if (!d) {
@@ -36,8 +58,7 @@ class Collection {
       await this.insertOne({ ...base, ...u.$setOnInsert, ...u.$set });
       return { matchedCount: 0, modifiedCount: 0, upsertedCount: 1 };
     }
-    Object.assign(d, u.$set);
-    for (const [k, v] of Object.entries(u.$inc || {})) d[k] += v;
+    apply(d, u);
     return { matchedCount: 1, modifiedCount: u.$set || u.$inc ? 1 : 0 };
   }
 }
