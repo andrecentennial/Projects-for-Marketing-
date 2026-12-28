@@ -76,23 +76,5 @@
       ]
     }
   ],
-  "buildCommand": "bash web-apps.sh",
-  "rewrites": [
-    {
-      "source": "/01-sudbury-bus-pass/app",
-      "destination": "/01-sudbury-bus-pass/web-dist/index.html"
-    },
-    {
-      "source": "/01-sudbury-bus-pass/app/:path*",
-      "destination": "/01-sudbury-bus-pass/web-dist/:path*"
-    },
-    {
-      "source": "/02-drecoszns-solar/app",
-      "destination": "/02-drecoszns-solar/web-dist/index.html"
-    },
-    {
-      "source": "/02-drecoszns-solar/app/:path*",
-      "destination": "/02-drecoszns-solar/web-dist/:path*"
-    }
-  ]
+  "buildCommand": "bash web-apps.sh"
 }

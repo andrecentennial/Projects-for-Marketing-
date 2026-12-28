@@ -4,7 +4,7 @@ Notable changes to the projects in this repository. Newest first. Dates are YYYY
 
 ## NorthRoute and Drecoszns work in a web browser, with a way back everywhere — 2026-12-28
 
-- Both apps now run in any web browser: NorthRoute at `/01-sudbury-bus-pass/app/` and Drecoszns at `/02-drecoszns-solar/app/` on the main site. Vercel builds them on every deploy (`web-apps.sh`), and each project's website has a button to open its app.
+- Both apps now run in any web browser: NorthRoute at `/01-sudbury-bus-pass/app/` and Drecoszns at `/02-drecoszns-solar/app/` on the main site. Vercel builds them into each project's `app/` folder on every deploy (`web-apps.sh`; the folders aren't committed), and each project's website has a button to open its app.
 - The browser's Back and Forward buttons follow the app's screens: NorthRoute's sign-up, sign-in, forgot-password and restore steps, and Buy, Account, Language, Buses near me and Why; Drecoszns' Change name. Back inside the app removes those history steps again, so Back never replays a screen you already left.
 - Web payments (NorthRoute): card payments open Stripe's own checkout page, at the price set by the server. Stripe's Back link returns to the app with "Payment cancelled. Nothing was charged." After paying, the app says the pass is on its way and checks for it again by itself. The return addresses are fixed on the server. Only the site's own address may call the API from a browser (CORS).
 - Pop-up questions now work in browsers. "Activate this pass?", "Sign out?" and "Delete your account?" use the browser's OK / Cancel box; React Native's web version showed nothing at all.

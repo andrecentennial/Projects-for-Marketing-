@@ -15,5 +15,7 @@ __pycache__/
 *.local.jsonl
 
 # Web builds of the apps (made by web-apps.sh on Vercel)
-web-dist/
+/01-sudbury-bus-pass/app/
+/02-drecoszns-solar/app/
 dist-web/
+web-dist/
