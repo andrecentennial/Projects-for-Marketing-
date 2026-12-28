@@ -245,4 +245,11 @@ export const ZH = {
   "Pass reminders": "乘车证提醒",
   "Your pass ends soon": "你的乘车证即将到期",
   "{name} ends {when}.": "{name} 将于 {when} 到期。",
+  "Payment received": "已收到付款",
+  "Your pass will appear in a moment.": "你的乘车证马上就会出现。",
+  "Payment cancelled": "付款已取消",
+  "Nothing was charged.": "未扣任何费用。",
+  "Refresh": "刷新",
+  "Refreshing…": "正在刷新…",
+  "Create your account once. After this, your pass opens straight away on this browser.": "只需创建一次账户。之后，你的乘车证会在这个浏览器中直接打开。",
 };

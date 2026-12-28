@@ -170,7 +170,13 @@ export function limiter({ windowMs, max, maxKeys = 50_000 }) {
   };
 }
 
-export function createApp({ db, stripe = null, adminToken = '', webhookSecret = '', mailer = null, publicUrl = '', now = () => Date.now(), live = null, logRequests = false, authSecret = crypto.randomBytes(32).toString('hex') }) {
+// The NorthRoute web app: where it lives, and the sites allowed to call this API from a browser.
+// Phones don't send an Origin, so this only matters for browsers. Sign-in is a Bearer token,
+// never a cookie, so no credentials are shared across sites either way.
+export const WEB_APP_URL = 'https://dreco-projects.vercel.app/01-sudbury-bus-pass/app/';
+export const WEB_ORIGINS = ['https://dreco-projects.vercel.app', 'http://localhost:8081', 'http://localhost:8765'];
+
+export function createApp({ db, stripe = null, adminToken = '', webhookSecret = '', mailer = null, publicUrl = '', now = () => Date.now(), live = null, logRequests = false, authSecret = crypto.randomBytes(32).toString('hex'), webOrigins = WEB_ORIGINS, webAppUrl = WEB_APP_URL }) {
   const riders = db.collection('riders');
   const accounts = db.collection('accounts');
   const sessions = db.collection('sessions');
@@ -254,6 +260,23 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   // A request ID on every answer, and one log line per request (see ops.js). Off in tests.
   if (logRequests) app.use(requestLog());
   else app.use((req, res, next) => { req.id = crypto.randomUUID(); res.set('X-Request-Id', req.id); next(); });
+  // Browsers: only the NorthRoute web app's own site may call the API (CORS).
+  const allowed = new Set(webOrigins);
+  app.use('/api', (req, res, next) => {
+    const origin = req.get('origin');
+    if (origin) res.vary('Origin');
+    if (origin && allowed.has(origin)) {
+      res.set({
+        'Access-Control-Allow-Origin': origin,
+        'Access-Control-Allow-Methods': 'GET, POST, DELETE',
+        'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+        'Access-Control-Expose-Headers': 'X-Request-Id',
+        'Access-Control-Max-Age': '600',
+      });
+    }
+    if (req.method === 'OPTIONS') return res.status(origin && allowed.has(origin) ? 204 : 403).end();
+    next();
+  });
   // Smaller answers over slow mobile data (gzip), for anything over 1 KB.
   app.use(compression({ threshold: 1024 }));
   app.use(express.json({ limit: '20kb' }));
@@ -608,6 +631,34 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       metadata: { riderId: String(req.rider._id), productId: product._id },
     }, key ? { idempotencyKey: `pi-${req.rider._id}-${key}` } : undefined); // a retry returns the same payment, never a second one
     res.json({ paymentIntent: paymentIntent.client_secret, ephemeralKey: ephemeralKey.secret, customer: req.rider.stripeCustomerId });
+  });
+
+  // Web app: pay on Stripe's own checkout page. Its Back link returns to the app with
+  // ?checkout=cancelled (nothing charged); after paying it returns with ?checkout=paid, and the
+  // pass is added by the same payment_intent.succeeded webhook as the phone app. The return
+  // addresses are fixed here, never taken from the request, so nobody can bounce riders elsewhere.
+  app.post('/api/checkout', auth, limit({ name: 'checkout', windowMs: 60_000, max: 20 }), async (req, res) => {
+    const product = await products.findOne({ _id: str(req.body?.productId, 40), active: true });
+    if (!product) return res.status(400).json({ error: 'Unknown product' });
+    if (demoMode) return res.json({ demo: true });
+    const key = purchaseKey(req.body?.purchaseKey);
+    const back = (result) => `${webAppUrl}?checkout=${result}`;
+    const checkout = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      line_items: [{
+        quantity: 1,
+        price_data: { currency: 'cad', unit_amount: product.priceCents, product_data: { name: `NorthRoute ${product.name}` } }, // price decided here
+      }],
+      ...(req.rider.stripeCustomerId ? { customer: req.rider.stripeCustomerId } : { customer_email: req.rider.email }),
+      client_reference_id: String(req.rider._id),
+      payment_intent_data: {
+        metadata: { riderId: String(req.rider._id), productId: product._id },
+        ...(req.rider.stripeCustomerId ? { setup_future_usage: 'off_session' } : {}), // the card stays saved for the phone app too
+      },
+      success_url: back('paid'),
+      cancel_url: back('cancelled'), // Stripe shows a Back link to this
+    }, key ? { idempotencyKey: `cs-${req.rider._id}-${key}` } : undefined);
+    res.json({ url: checkout.url });
   });
 
   // Demo mode only (no Stripe key set): add the pass straight away, no payment.

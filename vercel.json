@@ -4,13 +4,95 @@
   "outputDirectory": ".",
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/((?!01-sudbury-bus-pass/app).*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+        }
       ]
+    },
+    {
+      "source": "/01-sudbury-bus-pass/app/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(self), interest-cohort=()"
+        }
+      ]
+    },
+    {
+      "source": "/01-sudbury-bus-pass/app",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(self), interest-cohort=()"
+        }
+      ]
+    },
+    {
+      "source": "/(01-sudbury-bus-pass|02-drecoszns-solar)/app/_expo/static/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "buildCommand": "bash web-apps.sh",
+  "rewrites": [
+    {
+      "source": "/01-sudbury-bus-pass/app",
+      "destination": "/01-sudbury-bus-pass/web-dist/index.html"
+    },
+    {
+      "source": "/01-sudbury-bus-pass/app/:path*",
+      "destination": "/01-sudbury-bus-pass/web-dist/:path*"
+    },
+    {
+      "source": "/02-drecoszns-solar/app",
+      "destination": "/02-drecoszns-solar/web-dist/index.html"
+    },
+    {
+      "source": "/02-drecoszns-solar/app/:path*",
+      "destination": "/02-drecoszns-solar/web-dist/:path*"
     }
   ]
 }

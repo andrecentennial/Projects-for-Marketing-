@@ -2,7 +2,7 @@
 // light haptics and numbers that count to their new value.
 // Everything respects the phone's "Reduce Motion" setting.
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, AccessibilityInfo, Easing, Text } from 'react-native';
+import { Animated, Pressable, AccessibilityInfo, Easing, StyleSheet, Text } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
 let reduceMotion = false;
@@ -16,9 +16,13 @@ export function SpringPressable({ style, onPress, children, haptic = 'selection'
     if (reduceMotion) return;
     Animated.spring(scale, { toValue: v, useNativeDriver: true, speed: 40, bounciness: v === 1 ? 12 : 0 }).start();
   };
+  // Size and spacing belong on the outer pressable, or a full-width button would shrink to its
+  // text (the outer box decides the width). The look stays on the inner, scaling view.
+  const { outer, inner } = splitLayout(style);
   return (
     <Pressable
       hitSlop={6}
+      style={outer}
       {...rest}
       onPressIn={() => to(0.95)}
       onPressOut={() => to(1)}
@@ -28,9 +32,17 @@ export function SpringPressable({ style, onPress, children, haptic = 'selection'
         onPress?.(e);
       }}
     >
-      <Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>
+      <Animated.View style={[inner, { transform: [{ scale }] }]}>{children}</Animated.View>
     </Pressable>
   );
+}
+
+const LAYOUT = /^(alignSelf|flex|flexGrow|flexShrink|flexBasis|width|minWidth|maxWidth|margin.*)$/;
+export function splitLayout(style) {
+  const flat = StyleSheet.flatten(style) || {};
+  const outer = {}; const inner = {};
+  for (const [k, v] of Object.entries(flat)) (LAYOUT.test(k) ? outer : inner)[k] = v;
+  return { outer, inner };
 }
 
 const NUM = /-?\d[\d,]*(\.\d+)?/;

@@ -245,4 +245,11 @@ export const ES = {
   "Pass reminders": "Recordatorios de pases",
   "Your pass ends soon": "Tu pase vence pronto",
   "{name} ends {when}.": "{name} vence {when}.",
+  "Payment received": "Pago recibido",
+  "Your pass will appear in a moment.": "Tu pase aparecerá en un momento.",
+  "Payment cancelled": "Pago cancelado",
+  "Nothing was charged.": "No se cobró nada.",
+  "Refresh": "Actualizar",
+  "Refreshing…": "Actualizando…",
+  "Create your account once. After this, your pass opens straight away on this browser.": "Crea tu cuenta una vez. Después, tu pase se abre directamente en este navegador.",
 };

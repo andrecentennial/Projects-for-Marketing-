@@ -79,3 +79,12 @@ test('more devices, every one in a group, with sensible watts', () => {
   assert.equal(kit.runningW, 40 + 15 + 5 + 40);
   assert.ok(kit.averageKw < 0.05);
 });
+
+test('the PDF report shows Jamaican money as J$ too', async () => {
+  const { reportHtml } = await import('../src/lib/report.js');
+  const html = reportHtml({ result: estimate({ regionId: 'JM-Kingston', monthlyKwh: 300 }), monthlyKwh: 300, facing: 'South', shade: 'No shade', date: 'today' });
+  assert.match(html, /J\$\d/);
+  assert.doesNotMatch(html, /JMD \d/);
+  const ca = reportHtml({ result: estimate({ regionId: 'CA-Sudbury', monthlyKwh: 700 }), monthlyKwh: 700, facing: 'South', shade: 'No shade', date: 'today' });
+  assert.match(ca, /CAD \d/);
+});

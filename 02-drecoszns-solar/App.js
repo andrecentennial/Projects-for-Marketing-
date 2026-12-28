@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ScrollView, View, Text, TextInput, StyleSheet, Linking, Alert } from 'react-native';
+import { BackHandler, Platform, ScrollView, View, Text, TextInput, StyleSheet, Linking } from 'react-native';
+import { useWebHistory } from './src/lib/webHistory';
+import { Alert } from './src/lib/alert';
 import Tap from './src/components/Tap';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { REGIONS } from './src/lib/regions.js';
@@ -110,6 +112,16 @@ function App() {
   };
   const hello = firstName(profile?.name);
 
+  // "Change name" opens the welcome screen over the calculator: Back (button, Android back,
+  // or the browser's Back) returns without changing anything.
+  const changingName = phase === 'welcome' && !!profile?.welcomed;
+  useEffect(() => {
+    if (!changingName) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { setPhase('app'); return true; });
+    return () => sub.remove();
+  }, [changingName]);
+  useWebHistory(phase, changingName ? 1 : 0, () => setPhase('app'), () => { if (profile?.welcomed) setPhase('welcome'); });
+
   const saveReport = async () => {
     if (saving || !result) return;
     setSaving(true);
@@ -154,7 +166,7 @@ function App() {
     );
   }
   if (phase === 'welcome') {
-    return <SafeAreaProvider><WelcomeScreen initialName={profile?.name ?? ''} onContinue={saveProfile} /></SafeAreaProvider>;
+    return <SafeAreaProvider><WelcomeScreen initialName={profile?.name ?? ''} onContinue={saveProfile} onBack={changingName ? () => setPhase('app') : undefined} /></SafeAreaProvider>;
   }
 
   return (
@@ -304,7 +316,7 @@ function App() {
               </Text>
               <SpringPressable onPress={saveReport} disabled={saving} accessibilityRole="button" accessibilityState={{ busy: saving, disabled: saving }}
                 accessibilityHint="Makes a one-page PDF you can send or print" style={s.reportButton}>
-                <Text style={{ color: C.ink, fontWeight: '800', fontSize: 16 }}>{saving ? 'Making your PDF…' : 'Save or share as PDF'}</Text>
+                <Text style={{ color: C.ink, fontWeight: '800', fontSize: 16 }}>{saving ? 'Making your PDF…' : Platform.OS === 'web' ? 'Print or save as PDF' : 'Save or share as PDF'}</Text>
               </SpringPressable>
               <SpringPressable onPress={() => Linking.openURL(whatsappLink(summaryText(result, { place: country === 'JM' ? PARISHES[parish].label : REGIONS[regionId].label, name: hello })))}
                 accessibilityRole="button" accessibilityHint="Opens WhatsApp with a short summary to send" style={s.whatsButton}>

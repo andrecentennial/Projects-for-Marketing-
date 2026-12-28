@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from './store'; // the phone's secure storage; this browser's storage on the web
 import { LANGUAGE_KEY } from '../lib/languages';
 
 // Stored in iOS Keychain / Android Keystore. We keep ONLY a session token and

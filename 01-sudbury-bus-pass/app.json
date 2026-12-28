@@ -93,13 +93,23 @@
       "**/*"
     ],
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single",
+      "name": "NorthRoute",
+      "shortName": "NorthRoute",
+      "themeColor": "#0B1220",
+      "backgroundColor": "#0B1220",
+      "lang": "en"
     },
     "scheme": "northroute",
     "description": "Show your bus pass in two taps. Face ID, Apple Pay and Google Pay, and live service notices.",
     "locales": {
       "en": "./locales/en.json",
       "fr": "./locales/fr.json"
+    },
+    "experiments": {
+      "baseUrl": "/01-sudbury-bus-pass/app"
     }
   }
 }

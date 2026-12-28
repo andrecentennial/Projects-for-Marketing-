@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Alert, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { Alert } from '../lib/alert';
 import Tap from '../components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BackBar from '../components/BackBar';

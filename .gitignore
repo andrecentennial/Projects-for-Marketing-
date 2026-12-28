@@ -13,3 +13,7 @@ __pycache__/
 # Gym operator PINs and run logs stay on the gym computer
 *.local.json
 *.local.jsonl
+
+# Web builds of the apps (made by web-apps.sh on Vercel)
+web-dist/
+dist-web/

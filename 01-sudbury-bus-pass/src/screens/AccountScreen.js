@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import Tap from '../components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BackBar from '../components/BackBar';
@@ -7,7 +8,7 @@ import BigButton from '../components/BigButton';
 import { api } from '../services/api';
 import { clearSavedPasses, clearSession, clearPendingCode, getRemindersOn, setRemindersOn, getSavedPasses } from '../services/session';
 import { askToRemind, syncReminders } from '../services/notify';
-import { Share } from 'react-native';
+import { shareText } from '../lib/shareText';
 import { colors, space, type } from '../theme';
 import { t, fare, LANGUAGES, getLanguage } from '../lib/i18n';
 
@@ -45,7 +46,7 @@ export default function AccountScreen({ session, onClose, onSignedOut, onLanguag
     setBusy(true);
     try {
       const data = await api.exportData(session.token);
-      await Share.share({ title: t('My NorthRoute data'), message: JSON.stringify(data, null, 2) });
+      await shareText({ title: t('My NorthRoute data'), message: JSON.stringify(data, null, 2), filename: 'my-northroute-data.json' });
     } catch (e) {
       Alert.alert(t('Could not get your data'), t('{error}. Check your connection and try again.', { error: t(e.message) }));
     } finally {
@@ -84,7 +85,7 @@ export default function AccountScreen({ session, onClose, onSignedOut, onLanguag
     try {
       const { recoveryCode } = await api.newRecoveryCode(session.token);
       Alert.alert(t('Your new recovery code'), `${recoveryCode}\n\n${t('Your old code no longer works. Save this one somewhere safe.')}`, [
-        { text: t('Save it somewhere safe'), onPress: () => Share.share({ message: t('NorthRoute recovery code for {email}: {code}', { email: session.email || '', code: recoveryCode }) }).catch(() => {}) },
+        { text: t('Save it somewhere safe'), onPress: () => shareText({ message: t('NorthRoute recovery code for {email}: {code}', { email: session.email || '', code: recoveryCode }), filename: 'northroute-recovery-code.txt' }).catch(() => {}) },
         { text: t('Done') },
       ]);
     } catch (e) {
@@ -122,9 +123,11 @@ export default function AccountScreen({ session, onClose, onSignedOut, onLanguag
         <Tap onPress={onLanguage} accessibilityRole="button" style={styles.row} disabled={busy || !onLanguage}>
           <Text style={type.body}>{t('Language')}: {LANGUAGES.find((l) => l.code === getLanguage())?.name}</Text>
         </Tap>
-        <Tap onPress={toggleRemind} accessibilityRole="switch" accessibilityState={{ checked: remind }} style={styles.row} disabled={busy}>
-          <Text style={type.body}>{t('Remind me before a pass ends')}: {remind ? t('On') : t('Off')}</Text>
-        </Tap>
+        {Platform.OS !== 'web' && ( /* reminders are scheduled on the phone */
+          <Tap onPress={toggleRemind} accessibilityRole="switch" accessibilityState={{ checked: remind }} style={styles.row} disabled={busy}>
+            <Text style={type.body}>{t('Remind me before a pass ends')}: {remind ? t('On') : t('Off')}</Text>
+          </Tap>
+        )}
         <Tap onPress={exportData} accessibilityRole="button" style={styles.row} disabled={busy}>
           <Text style={type.body}>{t('Download my data')}</Text>
         </Tap>

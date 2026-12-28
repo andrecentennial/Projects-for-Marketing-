@@ -105,6 +105,9 @@ export const api = {
   paymentSheet: (token, productId, purchaseKey) =>
     request('/api/payment-sheet', { token, method: 'POST', body: { productId, purchaseKey } }),
   activate: (token, passId) => request(`/api/passes/${passId}/activate`, { token, method: 'POST' }),
+  // Web only: a Stripe checkout page for this pass (or { demo: true } before payments are on).
+  checkout: (token, productId, purchaseKey) =>
+    request('/api/checkout', { token, method: 'POST', body: { productId, purchaseKey } }),
   demoPurchase: (token, productId, purchaseKey) => request('/api/demo-purchase', { token, method: 'POST', body: { productId, purchaseKey } }),
   newRecoveryCode: (token) => request('/api/recovery-code', { token, method: 'POST' }),
   // Fares and service notices are set by the agency in the admin panel.

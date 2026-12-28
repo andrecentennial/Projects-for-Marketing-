@@ -245,4 +245,11 @@ export const PA = {
   "Pass reminders": "ਪਾਸ ਯਾਦ-ਦਹਾਨੀਆਂ",
   "Your pass ends soon": "ਤੁਹਾਡਾ ਪਾਸ ਜਲਦੀ ਖ਼ਤਮ ਹੋ ਰਿਹਾ ਹੈ",
   "{name} ends {when}.": "{name} {when} ਨੂੰ ਖ਼ਤਮ ਹੁੰਦਾ ਹੈ।",
+  "Payment received": "ਭੁਗਤਾਨ ਮਿਲ ਗਿਆ",
+  "Your pass will appear in a moment.": "ਤੁਹਾਡਾ ਪਾਸ ਇੱਕ ਪਲ ਵਿੱਚ ਦਿਖਾਈ ਦੇਵੇਗਾ।",
+  "Payment cancelled": "ਭੁਗਤਾਨ ਰੱਦ ਕੀਤਾ ਗਿਆ",
+  "Nothing was charged.": "ਕੋਈ ਪੈਸਾ ਨਹੀਂ ਕੱਟਿਆ ਗਿਆ।",
+  "Refresh": "ਤਾਜ਼ਾ ਕਰੋ",
+  "Refreshing…": "ਤਾਜ਼ਾ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…",
+  "Create your account once. After this, your pass opens straight away on this browser.": "ਆਪਣਾ ਖਾਤਾ ਇੱਕ ਵਾਰ ਬਣਾਓ। ਇਸ ਤੋਂ ਬਾਅਦ, ਤੁਹਾਡਾ ਪਾਸ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸਿੱਧਾ ਖੁੱਲ੍ਹ ਜਾਵੇਗਾ।",
 };

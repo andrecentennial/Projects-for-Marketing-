@@ -2,6 +2,26 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## NorthRoute and Drecoszns work in a web browser, with a way back everywhere — 2026-12-28
+
+- Both apps now run in any web browser: NorthRoute at `/01-sudbury-bus-pass/app/` and Drecoszns at `/02-drecoszns-solar/app/` on the main site. Vercel builds them on every deploy (`web-apps.sh`), and each project's website has a button to open its app.
+- The browser's Back and Forward buttons follow the app's screens: NorthRoute's sign-up, sign-in, forgot-password and restore steps, and Buy, Account, Language, Buses near me and Why; Drecoszns' Change name. Back inside the app removes those history steps again, so Back never replays a screen you already left.
+- Web payments (NorthRoute): card payments open Stripe's own checkout page, at the price set by the server. Stripe's Back link returns to the app with "Payment cancelled. Nothing was charged." After paying, the app says the pass is on its way and checks for it again by itself. The return addresses are fixed on the server. Only the site's own address may call the API from a browser (CORS).
+- Pop-up questions now work in browsers. "Activate this pass?", "Sign out?" and "Delete your account?" use the browser's OK / Cancel box; React Native's web version showed nothing at all.
+- Web versions of phone-only parts:
+  - NorthRoute keeps sign-in and saved passes in the browser's storage.
+  - No Face ID prompt; the sign-up text says so.
+  - Pass reminders are hidden on the web.
+  - "Download my data" and the recovery code save as a file when the browser can't share.
+  - A Refresh link replaces pull-to-refresh.
+  - Location is allowed for NorthRoute's app only.
+- Drecoszns:
+  - The name screen opened from "Change name" now has Back and "Keep my name". Before, its only way out, "Skip for now", erased the saved name.
+  - The report opens in a new tab with the browser's print box ("Save as PDF").
+  - Full-width buttons such as "Get started" no longer shrink to their text, on phones too.
+  - The report shows J$ for Jamaica.
+- Privacy notices: what a browser keeps. Tests: 64 NorthRoute server tests (3 new: browser access, demo web checkout, Stripe checkout with its Back link), 48 NorthRoute app tests, 62 Drecoszns tests. Both web apps were walked through in a headless browser at phone and laptop sizes, and both phone builds still pass.
+
 ## NorthRoute: sign-in now runs on Better Auth — 2026-12-27
 
 - Accounts, passwords and signed-in phones now run on Better Auth, an open-source sign-in library, on NorthRoute's own server and database. Riders are kept in the same `riders` collection. Sign-in methods go in `accounts` and signed-in phones in `sessions`, so Google and Apple sign-in can be added later without rebuilding accounts.

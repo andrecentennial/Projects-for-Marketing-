@@ -258,4 +258,11 @@ export const FR = {
   "Pass reminders": "Rappels de titres",
   "Your pass ends soon": "Votre titre expire bientôt",
   "{name} ends {when}.": "{name} expire {when}.",
+  "Payment received": "Paiement reçu",
+  "Your pass will appear in a moment.": "Votre titre va apparaître dans un instant.",
+  "Payment cancelled": "Paiement annulé",
+  "Nothing was charged.": "Aucun montant n'a été prélevé.",
+  "Refresh": "Actualiser",
+  "Refreshing…": "Actualisation…",
+  "Create your account once. After this, your pass opens straight away on this browser.": "Créez votre compte une seule fois. Ensuite, votre titre s'ouvre directement dans ce navigateur.",
 };

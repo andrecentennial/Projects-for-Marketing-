@@ -245,4 +245,11 @@ export const TL = {
   "Pass reminders": "Mga paalala sa pass",
   "Your pass ends soon": "Malapit nang matapos ang pass mo",
   "{name} ends {when}.": "Matatapos ang {name} sa {when}.",
+  "Payment received": "Natanggap ang bayad",
+  "Your pass will appear in a moment.": "Lalabas ang iyong pass sa ilang sandali.",
+  "Payment cancelled": "Kinansela ang pagbabayad",
+  "Nothing was charged.": "Walang siningil.",
+  "Refresh": "I-refresh",
+  "Refreshing…": "Nire-refresh…",
+  "Create your account once. After this, your pass opens straight away on this browser.": "Gawin ang iyong account nang isang beses. Pagkatapos, direktang bubukas ang iyong pass sa browser na ito.",
 };

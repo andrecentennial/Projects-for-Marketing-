@@ -50,9 +50,19 @@
       "**/*"
     ],
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single",
+      "name": "Drecoszns",
+      "shortName": "Drecoszns",
+      "themeColor": "#0B3B2E",
+      "backgroundColor": "#FAF6EE",
+      "lang": "en"
     },
     "scheme": "drecoszns",
-    "description": "Free solar calculator for Jamaica and Canada: panels, cost, savings and payback from your power bill."
+    "description": "Free solar calculator for Jamaica and Canada: panels, cost, savings and payback from your power bill.",
+    "experiments": {
+      "baseUrl": "/02-drecoszns-solar/app"
+    }
   }
 }
