@@ -9,6 +9,9 @@ import { api } from '../services/api';
 import { clearSavedPasses, clearSession, clearPendingCode, getRemindersOn, setRemindersOn, getSavedPasses } from '../services/session';
 import { askToRemind, syncReminders } from '../services/notify';
 import { shareText } from '../lib/shareText';
+import appConfig from '../../app.json';
+
+const APP_VERSION = appConfig.expo.version; // shown in Account, so support knows which version you have
 import { colors, space, type } from '../theme';
 import { t, fare, LANGUAGES, getLanguage } from '../lib/i18n';
 
@@ -17,7 +20,7 @@ const SITE = 'https://dreco-projects.vercel.app/01-sudbury-bus-pass/website/';
 
 // Account settings. Apple (guideline 5.1.1(v)) and Google Play both require that anyone
 // who can make an account in the app can also delete it from inside the app.
-export default function AccountScreen({ session, onClose, onSignedOut, onLanguage }) {
+export default function AccountScreen({ session, onClose, onSignedOut, onLanguage, onPurchases, onPassword }) {
   const [busy, setBusy] = useState(false);
   const [remind, setRemind] = useState(false);
   useEffect(() => { getRemindersOn().then(setRemind); }, []);
@@ -118,8 +121,15 @@ export default function AccountScreen({ session, onClose, onSignedOut, onLanguag
         <Text style={type.title} accessibilityRole="header">{t('Account')}</Text>
         <View style={styles.card}>
           <Text style={type.body} numberOfLines={2} ellipsizeMode="tail">{session?.name}</Text>
+          {session?.email ? <Text style={type.small} numberOfLines={1} ellipsizeMode="middle">{session.email}</Text> : null}
           <Text style={type.small}>{t('{fare} fare', { fare: fare(session?.fareType) })}</Text>
         </View>
+        <Tap onPress={onPurchases} accessibilityRole="button" style={styles.row} disabled={busy || !onPurchases}>
+          <Text style={type.body}>{t('Purchase history')}</Text>
+        </Tap>
+        <Tap onPress={onPassword} accessibilityRole="button" style={styles.row} disabled={busy || !onPassword}>
+          <Text style={type.body}>{t('Change password')}</Text>
+        </Tap>
         <Tap onPress={onLanguage} accessibilityRole="button" style={styles.row} disabled={busy || !onLanguage}>
           <Text style={type.body}>{t('Language')}: {LANGUAGES.find((l) => l.code === getLanguage())?.name}</Text>
         </Tap>
@@ -144,6 +154,7 @@ export default function AccountScreen({ session, onClose, onSignedOut, onLanguag
           accessibilityHint={t('Permanently deletes your account and passes')}>
           <Text style={[type.body, { color: colors.danger, fontWeight: '700' }]}>{busy ? t('Deleting…') : t('Delete account')}</Text>
         </Tap>
+        <Text style={[type.small, { marginTop: space.md }]} selectable>{t('NorthRoute version {v}', { v: APP_VERSION })}</Text>
       </ScrollView>
       <BigButton label={t('Back to my pass')} variant="secondary" onPress={onClose} />
     </SafeAreaView>

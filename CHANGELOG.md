@@ -2,6 +2,15 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## The everyday basics: purchase history, receipts, change password, start over — 2026-12-29
+
+- NorthRoute, Account → Purchase history: every pass bought, newest first, with its date and price. Passes that ran out leave the wallet but stay here. Each has "Share receipt" (pass, date, amount, reference) for an employer or school claim. It handles loading, empty and "try again" states. The server now keeps the price paid on each pass, so a later price change doesn't rewrite history (`GET /api/purchases`).
+- NorthRoute: Stripe emails a receipt after every real card payment, in the app and on the web (`receipt_email`).
+- NorthRoute, Account → Change password: current password, then the new one twice. It has Show/Hide and plain hints (too short, the two don't match, same as before), says so when the current password is wrong, and keeps this phone signed in. The server already sent a "your password changed" email; this adds the screen.
+- NorthRoute, Account: shows your email and the app version (so support knows which version you have). The new screens work with Back, Android back and the browser's Back. All new phrases are in all six languages.
+- Drecoszns: "Start over" (asks first) resets every answer and the appliance list, and keeps your name. The version shows at the bottom.
+- Tests: 66 NorthRoute server tests (2 new), 48 NorthRoute app tests, 62 Drecoszns tests. Walked through in a browser: empty history, two purchases, receipt file, wrong and mismatched passwords, the new password signing in, and Start over keeping the name.
+
 ## NorthRoute and Drecoszns work in a web browser, with a way back everywhere — 2026-12-28
 
 - Both apps now run in any web browser: NorthRoute at `/01-sudbury-bus-pass/app/` and Drecoszns at `/02-drecoszns-solar/app/` on the main site. Vercel builds them into each project's `app/` folder on every deploy (`web-apps.sh`; the folders aren't committed), and each project's website has a button to open its app.

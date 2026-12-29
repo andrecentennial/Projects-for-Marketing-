@@ -97,6 +97,8 @@ export const api = {
   setPassword: (token, currentPassword, newPassword) =>
     request('/api/password', { token, method: 'POST', body: { currentPassword, newPassword } }),
   me: (token) => request('/api/me', { token }),
+  // Every pass bought, with its price, for purchase history and receipts.
+  purchases: (token) => request('/api/purchases', { token }),
   // Lost or dead phone: email + the recovery code shown at sign-up.
   restore: (email, recoveryCode) => request('/api/restore', { method: 'POST', body: { email, recoveryCode } }),
   passes: (token) => request('/api/passes', { token }),

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, ScrollView, Platform, BackHandler } from 'react-native';
 import { shareText } from '../lib/shareText';
+import PasswordField from '../components/PasswordField';
 import { useWebHistory } from '../lib/webHistory';
 import { Alert } from '../lib/alert';
 import Tap from '../components/Tap';
@@ -24,25 +25,6 @@ function Shell({ children }) {
 }
 
 const FARE_TYPES = ['Adult', 'Student', 'Senior', 'Concession'];
-
-// Password box with Show/Hide. isNew tells the phone's password manager to suggest a strong
-// one (iOS) and to save it; otherwise it offers the saved one.
-function PasswordField({ value, onChangeText, placeholder, isNew, testID }) {
-  const [shown, setShown] = useState(false);
-  return (
-    <View style={styles.pwRow}>
-      <TextInput testID={testID} style={[styles.input, styles.pwInput]} placeholder={placeholder} placeholderTextColor={colors.muted}
-        value={value} onChangeText={onChangeText} secureTextEntry={!shown} maxLength={200}
-        autoCapitalize="none" autoCorrect={false} accessibilityLabel={placeholder}
-        textContentType={isNew ? 'newPassword' : 'password'} autoComplete={isNew ? 'new-password' : 'current-password'}
-        passwordRules={isNew ? 'minlength: 8;' : undefined} />
-      <Tap onPress={() => setShown((v) => !v)} accessibilityRole="button"
-        accessibilityLabel={shown ? t('Hide password') : t('Show password')} style={styles.pwToggle}>
-        <Text style={{ color: colors.accent, fontWeight: '700' }}>{shown ? t('Hide') : t('Show')}</Text>
-      </Tap>
-    </View>
-  );
-}
 
 // One screen, three fields. No card entry here — that happens once, at first purchase.
 // resume: { session, recoveryCode } when the app closed before the rider saved their code.

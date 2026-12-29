@@ -215,6 +215,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       name: product.name,
       ridesLeft: product.rides ?? null,
       validUntil: product.days ? now() + product.days * 86_400_000 : null,
+      priceCents: product.priceCents, // what it cost on the day, for purchase history and receipts
       createdAt: new Date(now()),
     };
     // Two identical requests at the same moment: MongoDB lets one upsert insert and rejects the
@@ -615,6 +616,22 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     })));
   });
 
+  // Purchase history: every pass bought, newest first, with what it cost. Used-up and expired
+  // passes stay here (they leave the wallet), so riders can find a receipt for an expense claim.
+  app.get('/api/purchases', auth, async (req, res) => {
+    const list = await passes.find({ riderId: req.rider._id }).sort({ createdAt: -1 }).limit(200).toArray();
+    const priced = new Map((await products.find({}).toArray()).map((p) => [p._id, p.priceCents]));
+    res.set('Cache-Control', 'no-store');
+    res.json(list.map((x) => ({
+      id: x._id,
+      name: x.name,
+      boughtAt: x.createdAt,
+      priceCents: x.priceCents ?? priced.get(x.productId) ?? null, // older passes: today's price list
+      paid: !!x.paymentIntentId, // false: demo, no money taken
+      receiptRef: x.paymentIntentId ? x.paymentIntentId.slice(-8).toUpperCase() : null,
+    })));
+  });
+
   app.post('/api/payment-sheet', auth, async (req, res) => {
     const product = await products.findOne({ _id: str(req.body?.productId, 40), active: true });
     if (!product) return res.status(400).json({ error: 'Unknown product' });
@@ -629,6 +646,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       setup_future_usage: 'off_session', // saves the card, so the rider enters it only once
       automatic_payment_methods: { enabled: true },
       metadata: { riderId: String(req.rider._id), productId: product._id },
+      receipt_email: req.rider.email, // Stripe emails the receipt once the payment goes through
     }, key ? { idempotencyKey: `pi-${req.rider._id}-${key}` } : undefined); // a retry returns the same payment, never a second one
     res.json({ paymentIntent: paymentIntent.client_secret, ephemeralKey: ephemeralKey.secret, customer: req.rider.stripeCustomerId });
   });
@@ -653,6 +671,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       client_reference_id: String(req.rider._id),
       payment_intent_data: {
         metadata: { riderId: String(req.rider._id), productId: product._id },
+        receipt_email: req.rider.email,
         ...(req.rider.stripeCustomerId ? { setup_future_usage: 'off_session' } : {}), // the card stays saved for the phone app too
       },
       success_url: back('paid'),

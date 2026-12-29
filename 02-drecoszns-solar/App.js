@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BackHandler, Platform, ScrollView, View, Text, TextInput, StyleSheet, Linking } from 'react-native';
 import { useWebHistory } from './src/lib/webHistory';
+import appConfig from './app.json';
+
+const APP_VERSION = appConfig.expo.version; // shown at the bottom, so support knows which version you have
 import { Alert } from './src/lib/alert';
 import Tap from './src/components/Tap';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -59,16 +62,21 @@ function App() {
   const [wind, setWind] = useState('none');
   const [windSite, setWindSite] = useState('open');
 
+  const applySettings = (v) => {
+    setCountry(v.country); setRegionId(v.regionId); setMonthlyKwh(v.monthlyKwh); setRate(v.rate); setUsageUnit(v.usageUnit); setParish(v.parish);
+    setShade(v.shade); setFacing(v.facing); setUsage(v.usage); setNightBattery(v.nightBattery);
+    setWind(v.wind); setWindSite(v.windSite); setEssentialKw(v.essentialKw); setHours(v.hours); setAppliances(v.appliances);
+  };
+  // Start over: every answer back to its starting value (the name stays). Asks first.
+  const startOver = () => Alert.alert('Start over?', 'This clears your answers and the appliance list on this device. Your name stays.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Start over', style: 'destructive', onPress: () => { applySettings(restoreSettings(null)); jump('home'); } },
+  ]);
   // Save is lost / back wipes it: bring back what was typed last time, then keep saving.
   const loaded = useRef(false);
   const [settingsReady, setSettingsReady] = useState(false); // saved settings read: loading can end
   useEffect(() => {
-    AsyncStorage.getItem(SETTINGS_KEY).then((raw) => {
-      const v = restoreSettings(raw);
-      setCountry(v.country); setRegionId(v.regionId); setMonthlyKwh(v.monthlyKwh); setRate(v.rate); setUsageUnit(v.usageUnit); setParish(v.parish);
-      setShade(v.shade); setFacing(v.facing); setUsage(v.usage); setNightBattery(v.nightBattery);
-      setWind(v.wind); setWindSite(v.windSite); setEssentialKw(v.essentialKw); setHours(v.hours); setAppliances(v.appliances);
-    }).catch(() => {}).finally(() => { loaded.current = true; setSettingsReady(true); });
+    AsyncStorage.getItem(SETTINGS_KEY).then((raw) => applySettings(restoreSettings(raw))).catch(() => {}).finally(() => { loaded.current = true; setSettingsReady(true); });
   }, []);
   useEffect(() => {
     if (!loaded.current) return;
@@ -424,6 +432,12 @@ function App() {
               </Tap>
             ))}
           </View>
+          <View style={[s.footer, { paddingTop: 0 }]}>
+            <Tap onPress={startOver} accessibilityRole="button" hitSlop={8}>
+              <Text style={s.footLink}>Start over</Text>
+            </Tap>
+          </View>
+          <Text style={s.version} selectable>Drecoszns version {APP_VERSION}</Text>
         </ScrollView>
         <ResultsPill visible={!!result && resultsOff && active !== 'results'} onPress={() => jump('results')} />
       </SafeAreaView>
@@ -443,6 +457,7 @@ const s = StyleSheet.create({
   content: { padding: 20, width: '100%', maxWidth: 680, alignSelf: 'center' },
   footer: { flexDirection: 'row', gap: 24, justifyContent: 'center', paddingVertical: 24 },
   footLink: { color: C.green, fontWeight: '600', textDecorationLine: 'underline', paddingVertical: 8 },
+  version: { color: C.muted, textAlign: 'center', fontSize: 13, paddingBottom: 24 },
   stripe: { flexDirection: 'row', height: 4, borderRadius: 2, overflow: 'hidden', marginBottom: 16 },
   brand: { fontSize: 32, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
   deepCard: { backgroundColor: C.deep, borderTopColor: C.sun },

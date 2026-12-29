@@ -4,6 +4,8 @@ import { Alert } from './src/lib/alert';
 import { useWebHistory } from './src/lib/webHistory';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import PaymentsRoot from './src/services/PaymentsRoot';
+import PurchasesScreen from './src/screens/PurchasesScreen';
+import ChangePasswordScreen from './src/screens/ChangePasswordScreen';
 import { takeCheckoutResult } from './src/services/payments';
 import { getSession, getPendingCode, getSavedLanguage } from './src/services/session';
 import { wakeServer, api } from './src/services/api';
@@ -58,8 +60,8 @@ function App() {
   };
 
   // One step back: from Buy, Why, Live or Account to the wallet; from the language list to Account.
-  const PARENT = { buy: 'wallet', why: 'wallet', live: 'wallet', account: 'wallet', 'account-language': 'account' };
-  const DEPTH = { buy: 1, why: 1, live: 1, account: 1, 'account-language': 2 };
+  const PARENT = { buy: 'wallet', why: 'wallet', live: 'wallet', account: 'wallet', 'account-language': 'account', 'account-purchases': 'account', 'account-password': 'account' };
+  const DEPTH = { buy: 1, why: 1, live: 1, account: 1, 'account-language': 2, 'account-purchases': 2, 'account-password': 2 };
   const back = () => { if (PARENT[screen]) { setScreen(PARENT[screen]); return true; } return false; };
   // Android back button / gesture: one step back, not out of the app.
   useEffect(() => {
@@ -97,6 +99,10 @@ function App() {
         {screen === 'language' && (
           <LanguageScreen onDone={(code) => { setSavedLang(code); setLangKey(code); setScreen('onboarding'); }} />
         )}
+        {screen === 'account-purchases' && <PurchasesScreen session={session} onBack={() => setScreen('account')} />}
+        {screen === 'account-password' && (
+          <ChangePasswordScreen session={session} onBack={() => setScreen('account')} onDone={() => setScreen('account')} />
+        )}
         {screen === 'account-language' && (
           <LanguageScreen onBack={() => setScreen('account')}
             onDone={(code) => { setSavedLang(code); setLangKey(code); setScreen('account'); }} />
@@ -121,6 +127,7 @@ function App() {
         {screen === 'live' && <LiveScreen onClose={() => setScreen('wallet')} />}
         {screen === 'account' && (
           <AccountScreen session={session} onClose={() => setScreen('wallet')} onLanguage={() => setScreen('account-language')}
+            onPurchases={() => setScreen('account-purchases')} onPassword={() => setScreen('account-password')}
             onSignedOut={() => { setSession(null); setScreen('onboarding'); }} />
         )}
         </Fragment>
