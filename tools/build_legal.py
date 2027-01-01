@@ -32,6 +32,8 @@ def render() -> str:
         '<html lang="en"><head><meta charset="UTF-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         "<title>Terms of Service — Andre Blake's apps</title>\n"
+        '<link rel="icon" type="image/png" href="../07-portfolio-website/favicon.png">\n'
+        '<link rel="canonical" href="https://dreco-projects.vercel.app/legal/terms.html">\n'
         '<meta name="description" content="Terms of Service for NorthRoute, Drecoszns, BreakBoard, '
         'CourtCommand, Bandit Breaker, Quotie and Creator Toolkit.">\n'
         f"<style>{STYLE}</style></head>\n<body>\n<main>\n{body}\n</main>\n"

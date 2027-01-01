@@ -1,6 +1,6 @@
 # 06 — Quotie (high-school math tutor chatbot)
 
-🌐 **Website:** [`website/index.html`](website/index.html) · live at https://andrecentennial.github.io/Projects-for-Marketing-/06-math-tutor-chatbot/website/ once GitHub Pages is on
+🌐 **Website:** [`website/index.html`](website/index.html) · live at https://dreco-projects.vercel.app/06-math-tutor-chatbot/website/
 
 A chat tutor that shows **every step** of arithmetic, linear and quadratic equations and percentages, and says **which rule** it used. All steps are free. Students can type the way they talk ("what is 3 times 4 plus 2?").
 

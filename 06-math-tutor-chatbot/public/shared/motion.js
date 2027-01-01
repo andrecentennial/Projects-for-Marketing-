@@ -240,19 +240,34 @@
     addEventListener('scroll', () => { if (!marking) { marking = true; requestAnimationFrame(() => { mark(); marking = false; }); } }, { passive: true });
     addEventListener('resize', mark); mark();
 
-    // Tuck away on scroll down, return on scroll up.
-    let lastY = scrollY, ticking = false;
+    // Follows your finger: scrolling down slides the bar out by exactly as far as you scrolled
+    // (fading as it goes), scrolling up brings it back the same way, like a phone browser's own
+    // toolbar. When scrolling stops, it settles fully in or fully out, whichever is nearer.
+    // Near the top of the page, or while a link in it has keyboard focus, it always shows.
+    const phone = matchMedia('(max-width: 700px)'); // bottom tab bar there (see motion.css)
+    let lastY = scrollY, hidden = 0, ticking = false, settle = 0;
+    const span = () => nav.offsetHeight + 24;
+    const place = (px) => {
+      const max = span();
+      hidden = Math.max(0, Math.min(max, px));
+      nav.style.setProperty('--sc-hide', `${(phone.matches ? 1 : -1) * hidden}px`);
+      nav.style.setProperty('--sc-hide-p', String(hidden / max));
+      nav.classList.toggle('away', hidden >= max); // fully out: links can't be clicked by accident
+    };
     const update = () => {
-      const y = scrollY, down = y > lastY + 6, up = y < lastY - 6;
-      if (!nav.matches(':focus-within')) {
-        if (down && y > 240) nav.classList.add('away');
-        else if (up || y < 240) nav.classList.remove('away');
-      }
-      if (down || up) lastY = y;
       ticking = false;
+      const maxY = document.documentElement.scrollHeight - innerHeight;
+      const y = Math.min(Math.max(scrollY, 0), Math.max(maxY, 0)); // ignore iPhone bounce past either end
+      const dy = y - lastY;
+      lastY = y;
+      clearTimeout(settle);
+      if (y < 120 || nav.matches(':focus-within')) { nav.classList.remove('sc-dragging'); place(0); return; }
+      nav.classList.add('sc-dragging'); // no easing while following the finger
+      place(hidden + dy);
+      settle = setTimeout(() => { nav.classList.remove('sc-dragging'); place(hidden > span() / 2 ? span() : 0); }, 140);
     };
     if (!reduced) addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    nav.addEventListener('focusin', () => nav.classList.remove('away'));
+    nav.addEventListener('focusin', () => { clearTimeout(settle); nav.classList.remove('sc-dragging'); place(0); });
   }
 
   // Content can be redrawn after load (site-content.js), so re-run these when it is.

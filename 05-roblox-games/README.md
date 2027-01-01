@@ -1,6 +1,6 @@
 # 05 — Roblox Games
 
-🌐 **Website:** [`website/index.html`](website/index.html) · live at https://andrecentennial.github.io/Projects-for-Marketing-/05-roblox-games/website/ once GitHub Pages is on
+🌐 **Website:** [`website/index.html`](website/index.html) · live at https://dreco-projects.vercel.app/05-roblox-games/website/
 
 | Game | Genre | Status |
 |---|---|---|

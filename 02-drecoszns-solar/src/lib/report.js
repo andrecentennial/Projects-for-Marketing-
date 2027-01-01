@@ -25,7 +25,8 @@ export const INSTALLER_QUESTIONS = [
  * @param {string} p.date        already formatted
  */
 export function reportHtml({ result: r, monthlyKwh, facing, shade, load = null, name = '', date }) {
-  const money = (n) => `${r.currency} ${Math.round(n).toLocaleString('en-CA')}`;
+  const cur = r.currency === 'JMD' ? 'J$' : `${r.currency} `; // Jamaicans write J$
+  const money = (n) => `${cur}${Math.round(n).toLocaleString('en-CA')}`;
   const num = (n) => Number(n).toLocaleString('en-CA');
   const a = r.assumptions;
   const rows = (list) => list.filter(Boolean).map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
@@ -36,6 +37,7 @@ export function reportHtml({ result: r, monthlyKwh, facing, shade, load = null, 
 @page { size: letter; margin: 16mm; }
 * { box-sizing: border-box; }
 body { font: 11pt/1.4 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #13201A; margin: 0; }
+@media screen { body { padding: 24px; max-width: 760px; margin: 0 auto; } }
 header { border-bottom: 3px solid #12704A; padding-bottom: 8px; margin-bottom: 14px; }
 h1 { font-size: 20pt; margin: 0; color: #0B3B2E; } h2 { font-size: 12.5pt; margin: 16px 0 4px; color: #12704A; }
 p { margin: 4px 0; } .soft { color: #555C56; }
@@ -68,7 +70,7 @@ ${b ? `<h2>Backup for power cuts (not in the cost above)</h2><table>${rows([
   ])}</table>` : ''}
 <h2>Ask every installer</h2><ol>${INSTALLER_QUESTIONS.map((q) => `<li>${esc(q)}</li>`).join('')}</ol>
 <h2>How this was worked out</h2>
-<p class="soft">${esc(a.peakSunHours)} peak sun hours a day, ${esc(Math.round(a.performanceRatio * 100))}% left after heat, wiring and inverter losses, ${esc(Math.round(r.siteFactor * 100))}% after shade and roof direction, ${esc(a.panelWatts)} W panels, ${esc(r.currency)} ${esc(a.costPerWatt)} per watt installed, ${esc(r.currency)} ${esc(a.ratePerKwh)} per kWh from the utility and ${esc(r.currency)} ${esc(a.exportRatePerKwh)} for power sent back.${load ? ` Appliance watts are typical values based on ${esc(APPLIANCE_SOURCES)}; check the label on yours.` : ''}</p>
+<p class="soft">${esc(a.peakSunHours)} peak sun hours a day, ${esc(Math.round(a.performanceRatio * 100))}% left after heat, wiring and inverter losses, ${esc(Math.round(r.siteFactor * 100))}% after shade and roof direction, ${esc(a.panelWatts)} W panels, ${esc(cur)}${esc(a.costPerWatt)} per watt installed, ${esc(cur)}${esc(a.ratePerKwh)} per kWh from the utility and ${esc(cur)}${esc(a.exportRatePerKwh)} for power sent back.${load ? ` Appliance watts are typical values based on ${esc(APPLIANCE_SOURCES)}; check the label on yours.` : ''}</p>
 <p class="soft">This is an estimate to plan with, not a quote. A certified installer must check the roof, wiring and local rules.</p>
 </body></html>`;
 }

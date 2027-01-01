@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ScrollView, View, Text, TextInput, StyleSheet, Linking, Alert } from 'react-native';
+import { BackHandler, Platform, ScrollView, View, Text, TextInput, StyleSheet, Linking } from 'react-native';
+import { useWebHistory } from './src/lib/webHistory';
+import appConfig from './app.json';
+
+const APP_VERSION = appConfig.expo.version; // shown at the bottom, so support knows which version you have
+import { Alert } from './src/lib/alert';
 import Tap from './src/components/Tap';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { REGIONS } from './src/lib/regions.js';
@@ -10,16 +15,20 @@ import LoadingScreen from './src/components/LoadingScreen';
 import WelcomeScreen from './src/screens/WelcomeScreen';
 import JumpBar, { ResultsPill } from './src/components/JumpBar';
 import { estimate, addOnValue, checkInput, readNumber, batteryFor, SHADE, FACING, USAGE, WIND_TURBINES, WIND_SITES } from './src/lib/solar.js';
-import { APPLIANCES, MAX_EACH, backupLoad, loadText } from './src/lib/appliances.js';
+import { APPLIANCES, APPLIANCE_GROUPS, MAX_EACH, backupLoad, loadText } from './src/lib/appliances.js';
+import { USAGE_UNITS, toKwh, convertText } from './src/lib/units.js';
+import { PARISHES } from './src/lib/parishes.js';
+import { summaryText, whatsappLink, money } from './src/lib/summary.js';
 import { shareReport } from './src/services/report';
 import WhyThisMatters from './src/components/WhyThisMatters';
+import Dropdown from './src/components/Dropdown';
 import { SpringPressable, TickerText, Appear } from './src/components/Motion';
 import { startMonitoring, withMonitoring } from './src/lib/monitoring';
 
 // Jamaican black, green and gold, in deep tones: emerald, warm gold and charcoal on ivory.
 const C = { bg: '#FAF6EE', sun: '#E2A52B', green: '#12704A', deep: '#0B3B2E', ink: '#13201A', card: '#FFFFFF', muted: '#555C56', line: '#E7DFCC', onDeep: '#D5E6DC' };
-const TERMS = 'https://andrecentennial.github.io/Projects-for-Marketing-/legal/terms.html';
-const SITE = 'https://andrecentennial.github.io/Projects-for-Marketing-/02-drecoszns-solar/website/';
+const TERMS = 'https://dreco-projects.vercel.app/legal/terms.html';
+const SITE = 'https://dreco-projects.vercel.app/02-drecoszns-solar/website/';
 // Plain verdict on an optional add-on, so cost never hides behind a big savings number.
 const verdict = (v, what, lifeYears) => {
   if (!v) return null;
@@ -29,14 +38,17 @@ const verdict = (v, what, lifeYears) => {
   if (v.paybackYears > lifeYears) return `Pays for itself in about ${v.paybackYears} years, longer than a ${what} usually lasts (about ${lifeYears}). Buy it for reliability, not savings.`;
   return `Pays for itself in about ${v.paybackYears} years on its own.`;
 };
-const fmt = (n, cur) => `${cur} ${Math.round(n).toLocaleString()}`;
+const fmt = money; // J$ for Jamaica, CAD 1,234 for Canada
+const curLabel = (cur) => (cur === 'JMD' ? 'J$' : cur);
 
 startMonitoring();
 
 function App() {
   const [country, setCountry] = useState('JM');
   const [regionId, setRegionId] = useState('JM-Kingston');
-  const [monthlyKwh, setMonthlyKwh] = useState('300');
+  const [monthlyKwh, setMonthlyKwh] = useState('300'); // in usageUnit
+  const [usageUnit, setUsageUnit] = useState('kWh');
+  const [parish, setParish] = useState('kingston');
   const [rate, setRate] = useState('');
   const [essentialKw, setEssentialKw] = useState(0.5);
   const [hours, setHours] = useState(12);
@@ -50,40 +62,47 @@ function App() {
   const [wind, setWind] = useState('none');
   const [windSite, setWindSite] = useState('open');
 
+  const applySettings = (v) => {
+    setCountry(v.country); setRegionId(v.regionId); setMonthlyKwh(v.monthlyKwh); setRate(v.rate); setUsageUnit(v.usageUnit); setParish(v.parish);
+    setShade(v.shade); setFacing(v.facing); setUsage(v.usage); setNightBattery(v.nightBattery);
+    setWind(v.wind); setWindSite(v.windSite); setEssentialKw(v.essentialKw); setHours(v.hours); setAppliances(v.appliances);
+  };
+  // Start over: every answer back to its starting value (the name stays). Asks first.
+  const startOver = () => Alert.alert('Start over?', 'This clears your answers and the appliance list on this device. Your name stays.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Start over', style: 'destructive', onPress: () => { applySettings(restoreSettings(null)); jump('home'); } },
+  ]);
   // Save is lost / back wipes it: bring back what was typed last time, then keep saving.
   const loaded = useRef(false);
   const [settingsReady, setSettingsReady] = useState(false); // saved settings read: loading can end
   useEffect(() => {
-    AsyncStorage.getItem(SETTINGS_KEY).then((raw) => {
-      const v = restoreSettings(raw);
-      setCountry(v.country); setRegionId(v.regionId); setMonthlyKwh(v.monthlyKwh); setRate(v.rate);
-      setShade(v.shade); setFacing(v.facing); setUsage(v.usage); setNightBattery(v.nightBattery);
-      setWind(v.wind); setWindSite(v.windSite); setEssentialKw(v.essentialKw); setHours(v.hours); setAppliances(v.appliances);
-    }).catch(() => {}).finally(() => { loaded.current = true; setSettingsReady(true); });
+    AsyncStorage.getItem(SETTINGS_KEY).then((raw) => applySettings(restoreSettings(raw))).catch(() => {}).finally(() => { loaded.current = true; setSettingsReady(true); });
   }, []);
   useEffect(() => {
     if (!loaded.current) return;
     const timer = setTimeout(() => {
-      AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify({ country, regionId, monthlyKwh, rate, shade, facing, usage, nightBattery, wind, windSite, essentialKw, hours, appliances })).catch(() => {});
+      AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify({ country, regionId, monthlyKwh, rate, shade, facing, usage, nightBattery, wind, windSite, essentialKw, hours, appliances, usageUnit, parish })).catch(() => {});
     }, 400);
     return () => clearTimeout(timer);
-  }, [country, regionId, monthlyKwh, rate, shade, facing, usage, nightBattery, wind, windSite, essentialKw, hours, appliances]);
+  }, [country, regionId, monthlyKwh, rate, shade, facing, usage, nightBattery, wind, windSite, essentialKw, hours, appliances, usageUnit, parish]);
 
   const regions = Object.entries(REGIONS).filter(([, r]) => r.country === country);
 
-  const check = useMemo(() => checkInput({ regionId, monthlyKwh, rate }), [regionId, monthlyKwh, rate]);
+  const usageKwh = toKwh(monthlyKwh, usageUnit);
+  const kwhText = usageUnit === 'MWh' && monthlyKwh.trim() && Number.isFinite(usageKwh) ? String(usageKwh) : monthlyKwh;
+  const check = useMemo(() => checkInput({ regionId, monthlyKwh: kwhText, rate }), [regionId, kwhText, rate]);
   const load = useMemo(() => backupLoad(appliances), [appliances]);
   const backupKw = load?.averageKw ?? essentialKw;
   const result = useMemo(() => {
     if (check.errors.length) return null;
     try {
       const overrides = readNumber(rate) > 0 ? { ratePerKwh: readNumber(rate) } : {};
-      const input = { regionId, monthlyKwh: readNumber(monthlyKwh), overrides, backup: { essentialKw: backupKw, hours }, shade, facing, usage, windSite };
+      const input = { regionId, monthlyKwh: readNumber(kwhText), overrides, backup: { essentialKw: backupKw, hours }, shade, facing, usage, windSite };
       return { ...estimate({ ...input, nightBattery, wind }), addOns: addOnValue({ ...input, wind }) };
     } catch {
       return null;
     }
-  }, [regionId, monthlyKwh, rate, backupKw, hours, shade, facing, usage, nightBattery, wind, windSite, check]);
+  }, [regionId, kwhText, rate, backupKw, hours, shade, facing, usage, nightBattery, wind, windSite, check]);
   const battery = result?.battery ?? batteryFor({ essentialKw: backupKw, hours });
 
   // Load-in, then the welcome screen the first time (or after "Change name"), then the calculator.
@@ -101,11 +120,21 @@ function App() {
   };
   const hello = firstName(profile?.name);
 
+  // "Change name" opens the welcome screen over the calculator: Back (button, Android back,
+  // or the browser's Back) returns without changing anything.
+  const changingName = phase === 'welcome' && !!profile?.welcomed;
+  useEffect(() => {
+    if (!changingName) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { setPhase('app'); return true; });
+    return () => sub.remove();
+  }, [changingName]);
+  useWebHistory(phase, changingName ? 1 : 0, () => setPhase('app'), () => { if (profile?.welcomed) setPhase('welcome'); });
+
   const saveReport = async () => {
     if (saving || !result) return;
     setSaving(true);
     try {
-      await shareReport({ result, monthlyKwh: readNumber(monthlyKwh), facing: FACING[facing].label, shade: SHADE[shade].label, load, name: hello });
+      await shareReport({ result, monthlyKwh: readNumber(kwhText), facing: FACING[facing].label, shade: SHADE[shade].label, load, name: hello });
     } catch {
       Alert.alert("Couldn't make the PDF", 'Please try again. Your numbers are still saved.');
     } finally {
@@ -145,7 +174,7 @@ function App() {
     );
   }
   if (phase === 'welcome') {
-    return <SafeAreaProvider><WelcomeScreen initialName={profile?.name ?? ''} onContinue={saveProfile} /></SafeAreaProvider>;
+    return <SafeAreaProvider><WelcomeScreen initialName={profile?.name ?? ''} onContinue={saveProfile} onBack={changingName ? () => setPhase('app') : undefined} /></SafeAreaProvider>;
   }
 
   return (
@@ -170,57 +199,55 @@ function App() {
           <View style={s.row}>
             {[['JM', '🇯🇲 Jamaica'], ['CA', '🇨🇦 Canada']].map(([id, label]) => (
               <SpringPressable key={id} style={[s.chip, country === id && s.chipOn]}
-                onPress={() => { setCountry(id); setRegionId(Object.keys(REGIONS).find((k) => REGIONS[k].country === id)); setRate(''); }}>
+                onPress={() => { setCountry(id); setRegionId(id === 'JM' ? PARISHES[parish].regionId : Object.keys(REGIONS).find((k) => REGIONS[k].country === id)); setRate(''); }}>
                 <Text style={[s.chipText, country === id && { color: 'white' }]}>{label}</Text>
               </SpringPressable>
             ))}
           </View>
 
           <Text style={s.label}>Where's the home?</Text>
-          <View style={s.row}>
-            {regions.map(([id, r]) => (
-              <SpringPressable key={id} style={[s.chip, regionId === id && s.chipOn]} onPress={() => setRegionId(id)}>
-                <Text style={[s.chipText, regionId === id && { color: 'white' }]}>{r.label.split(',')[0]}</Text>
-              </SpringPressable>
-            ))}
-          </View>
+          {country === 'JM' ? (
+            <Dropdown title="Which parish?" testID="pick-region" value={parish}
+              onChange={(id) => { setParish(id); setRegionId(PARISHES[id].regionId); }}
+              options={Object.entries(PARISHES).map(([id, p]) => ({ id, label: p.label, hint: `${p.town} · about ${REGIONS[p.regionId].peakSunHours} hours of strong sun a day` }))} />
+          ) : (
+            <Dropdown title="Where's the home?" testID="pick-region" value={regionId} onChange={setRegionId}
+              options={regions.map(([id, r]) => ({ id, label: r.label, hint: `About ${r.peakSunHours} hours of strong sun a day` }))} />
+          )}
 
           <View onLayout={mark('usage')} />
-          <Text style={s.label}>Monthly usage (kWh — it's on your bill)</Text>
-          <TextInput style={s.input} keyboardType="numeric" value={monthlyKwh} onChangeText={setMonthlyKwh} maxLength={12} accessibilityLabel="Monthly usage in kWh" />
+          <Text style={s.label}>Monthly usage (it's on your bill)</Text>
+          <View style={s.unitRow}>
+            <TextInput style={[s.input, { flex: 1, minWidth: 0 }]} keyboardType="decimal-pad" value={monthlyKwh} onChangeText={setMonthlyKwh} maxLength={12}
+              accessibilityLabel={`Monthly usage in ${usageUnit}`} />
+            <View style={s.unitSwitch} accessibilityRole="radiogroup" accessibilityLabel="Unit on your bill">
+              {USAGE_UNITS.map((u) => (
+                <Tap key={u} onPress={() => { if (u !== usageUnit) { setMonthlyKwh(convertText(monthlyKwh, usageUnit, u)); setUsageUnit(u); } }}
+                  accessibilityRole="radio" accessibilityState={{ checked: usageUnit === u }} style={[s.unitBtn, usageUnit === u && s.unitBtnOn]}>
+                  <Text style={[s.unitText, usageUnit === u && { color: 'white' }]}>{u}</Text>
+                </Tap>
+              ))}
+            </View>
+          </View>
+          <Text style={s.muted}>{usageUnit === 'MWh' && Number.isFinite(usageKwh) && usageKwh > 0
+            ? `That's ${usageKwh.toLocaleString('en-US')} kWh a month (1 MWh = 1,000 kWh).`
+            : 'Most home bills, including JPS, show kWh. Bill in MWh? Tap MWh and we convert it.'}</Text>
 
-          <Text style={s.label}>Your rate per kWh ({REGIONS[regionId].currency}) — optional</Text>
+          <Text style={s.label}>Your rate per kWh ({curLabel(REGIONS[regionId].currency)}) — optional</Text>
           <TextInput style={s.input} keyboardType="decimal-pad" value={rate} onChangeText={setRate} maxLength={12} accessibilityLabel="Your rate per kWh"
             placeholder={`default ${REGIONS[regionId].ratePerKwh}`} />
 
           <Text style={s.label}>Shade on the roof</Text>
-          <View style={s.row}>
-            {[['none', 'No shade'], ['some', 'Some'], ['heavy', 'Heavy']].map(([id, label]) => (
-              <SpringPressable key={id} style={[s.chip, shade === id && s.chipOn]} onPress={() => setShade(id)}
-                accessibilityRole="button" accessibilityState={{ selected: shade === id }} accessibilityHint={SHADE[id].label}>
-                <Text style={[s.chipText, shade === id && { color: 'white' }]}>{label}</Text>
-              </SpringPressable>
-            ))}
-          </View>
+          <Dropdown title="Shade on the roof" testID="pick-shade" value={shade} onChange={setShade}
+            options={Object.entries(SHADE).map(([id, x]) => ({ id, label: x.label.split(' (')[0], hint: x.factor === 1 ? 'Panels get full sun' : `${x.label.includes('(') ? x.label.split(' (')[1].replace(')', '') + ': ' : ''}about ${Math.round((1 - x.factor) * 100)}% less power` }))} />
           <Text style={s.label}>Roof faces</Text>
-          <View style={s.row}>
-            {Object.entries(FACING).map(([id, f]) => (
-              <SpringPressable key={id} style={[s.chip, facing === id && s.chipOn]} onPress={() => setFacing(id)}
-                accessibilityRole="button" accessibilityState={{ selected: facing === id }}>
-                <Text style={[s.chipText, facing === id && { color: 'white' }]}>{f.label}</Text>
-              </SpringPressable>
-            ))}
-          </View>
+          <Dropdown title="Roof faces" testID="pick-facing" value={facing} onChange={setFacing}
+            options={Object.entries(FACING).map(([id, f]) => ({ id, label: f.label, hint: f.factor[country] === 1 ? 'Best direction for panels' : `About ${Math.round((1 - f.factor[country]) * 100)}% less power than south here` }))} />
 
           <Text style={s.label}>When do you use the most power?</Text>
-          <View style={s.row}>
-            {[['day', 'Daytime'], ['even', 'About even'], ['night', 'Evenings & nights']].map(([id, label]) => (
-              <SpringPressable key={id} style={[s.chip, usage === id && s.chipOn]} onPress={() => setUsage(id)}
-                accessibilityRole="button" accessibilityState={{ selected: usage === id }}>
-                <Text style={[s.chipText, usage === id && { color: 'white' }]}>{label}</Text>
-              </SpringPressable>
-            ))}
-          </View>
+          <Dropdown title="When do you use the most power?" testID="pick-usage" value={usage} onChange={setUsage}
+            options={[['day', 'Daytime', 'Someone home, AC or fans in the day'], ['even', 'About even', 'Roughly half day, half night'], ['night', 'Evenings & nights', 'Out at work, power used after dark']]
+              .map(([id, label, hint]) => ({ id, label, hint }))} />
           <Text style={s.muted}>Panels make nothing at night. {REGIONS[regionId].exportRatePerKwh < REGIONS[regionId].ratePerKwh
             ? 'Here, power you send to the grid earns less than power you use yourself, so night use lowers your savings.'
             : 'Here, the grid credits extra daytime solar at the full rate, so night use barely changes your savings.'}</Text>
@@ -235,23 +262,17 @@ function App() {
             </SpringPressable>
           </View>
           <Text style={[s.muted, { marginTop: 10 }]}>Small wind turbine (helps at night and on cloudy days)</Text>
-          <View style={s.row}>
-            {[['none', 'None'], ['small', '1.5 kW'], ['medium', '3 kW'], ['large', '5 kW']].map(([id, label]) => (
-              <SpringPressable key={id} style={[s.chip, wind === id && s.chipOn]} onPress={() => setWind(id)}
-                accessibilityRole="button" accessibilityState={{ selected: wind === id }}>
-                <Text style={[s.chipText, wind === id && { color: 'white' }]}>{label}</Text>
-              </SpringPressable>
-            ))}
+          <View style={{ marginTop: 8 }}>
+            <Dropdown title="Small wind turbine" testID="pick-wind" value={wind} onChange={setWind}
+              options={Object.entries(WIND_TURBINES).map(([id, w]) => (w
+                ? { id, label: w.label, hint: `Blades about ${w.rotorM} m across` }
+                : { id, label: 'No turbine', hint: 'Solar only' }))} />
           </View>
           {wind !== 'none' && (<>
             <Text style={[s.muted, { marginTop: 10 }]}>Where would it stand?</Text>
-          <View style={s.row}>
-            {Object.entries(WIND_SITES).map(([id, w]) => [id, `${w.label.split(' (')[0]} · ${w.speed} m/s`]).map(([id, label]) => (
-              <SpringPressable key={id} style={[s.chip, windSite === id && s.chipOn]} onPress={() => setWindSite(id)}
-                accessibilityRole="button" accessibilityState={{ selected: windSite === id }}>
-                <Text style={[s.chipText, windSite === id && { color: 'white' }]}>{label}</Text>
-              </SpringPressable>
-            ))}
+          <View style={{ marginTop: 8 }}>
+            <Dropdown title="Where would it stand?" testID="pick-wind-site" value={windSite} onChange={setWindSite}
+              options={Object.entries(WIND_SITES).map(([id, w]) => ({ id, label: w.label.split(' (')[0], hint: `${w.label.includes('(') ? w.label.split(' (')[1].replace(')', '') + ' · ' : ''}about ${w.speed} m/s average wind` }))} />
           </View>
           </>)}
 
@@ -303,7 +324,11 @@ function App() {
               </Text>
               <SpringPressable onPress={saveReport} disabled={saving} accessibilityRole="button" accessibilityState={{ busy: saving, disabled: saving }}
                 accessibilityHint="Makes a one-page PDF you can send or print" style={s.reportButton}>
-                <Text style={{ color: C.ink, fontWeight: '800', fontSize: 16 }}>{saving ? 'Making your PDF…' : 'Save or share as PDF'}</Text>
+                <Text style={{ color: C.ink, fontWeight: '800', fontSize: 16 }}>{saving ? 'Making your PDF…' : Platform.OS === 'web' ? 'Print or save as PDF' : 'Save or share as PDF'}</Text>
+              </SpringPressable>
+              <SpringPressable onPress={() => Linking.openURL(whatsappLink(summaryText(result, { place: country === 'JM' ? PARISHES[parish].label : REGIONS[regionId].label, name: hello })))}
+                accessibilityRole="button" accessibilityHint="Opens WhatsApp with a short summary to send" style={s.whatsButton}>
+                <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 16 }}>Send on WhatsApp</Text>
               </SpringPressable>
               <Tap onPress={() => Linking.openURL(SITE + '#quote')} accessibilityRole="link" hitSlop={8}
                 accessibilityHint="Opens the Drecoszns website" style={{ marginTop: 8, minHeight: 44, justifyContent: 'center' }}>
@@ -346,8 +371,11 @@ function App() {
             ))}
           </View>
           <Text style={[s.muted, { marginTop: 10 }]}>Or pick exactly what you have. Tap to add, tap − to remove.</Text>
-          <View style={s.row}>
-            {Object.entries(APPLIANCES).map(([id, a]) => {
+          {APPLIANCE_GROUPS.map(([g, heading]) => (
+            <View key={g} style={{ marginTop: 10 }}>
+              <Text style={s.groupHead} accessibilityRole="header">{heading}</Text>
+              <View style={s.row}>
+            {Object.entries(APPLIANCES).filter(([, a]) => a.group === g).map(([id, a]) => {
               const n = appliances[id] || 0;
               const set = (count) => setAppliances(({ [id]: _, ...rest }) => (count > 0 ? { ...rest, [id]: count } : rest));
               return (
@@ -364,7 +392,9 @@ function App() {
                 </View>
               );
             })}
-          </View>
+              </View>
+            </View>
+          ))}
           <Text style={[s.muted, { marginTop: 10 }]}>For how long?</Text>
           <View style={s.row}>
             {[4, 8, 12, 24].map((h) => (
@@ -402,6 +432,12 @@ function App() {
               </Tap>
             ))}
           </View>
+          <View style={[s.footer, { paddingTop: 0 }]}>
+            <Tap onPress={startOver} accessibilityRole="button" hitSlop={8}>
+              <Text style={s.footLink}>Start over</Text>
+            </Tap>
+          </View>
+          <Text style={s.version} selectable>Drecoszns version {APP_VERSION}</Text>
         </ScrollView>
         <ResultsPill visible={!!result && resultsOff && active !== 'results'} onPress={() => jump('results')} />
       </SafeAreaView>
@@ -421,6 +457,7 @@ const s = StyleSheet.create({
   content: { padding: 20, width: '100%', maxWidth: 680, alignSelf: 'center' },
   footer: { flexDirection: 'row', gap: 24, justifyContent: 'center', paddingVertical: 24 },
   footLink: { color: C.green, fontWeight: '600', textDecorationLine: 'underline', paddingVertical: 8 },
+  version: { color: C.muted, textAlign: 'center', fontSize: 13, paddingBottom: 24 },
   stripe: { flexDirection: 'row', height: 4, borderRadius: 2, overflow: 'hidden', marginBottom: 16 },
   brand: { fontSize: 32, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
   deepCard: { backgroundColor: C.deep, borderTopColor: C.sun },
@@ -434,6 +471,13 @@ const s = StyleSheet.create({
   applianceChip: { paddingHorizontal: 0, paddingVertical: 0, flexDirection: 'row', alignItems: 'stretch' },
   applianceName: { paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
   minus: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: '#FFFFFF55' },
+  unitRow: { flexDirection: 'row', gap: 8, alignItems: 'stretch' },
+  unitSwitch: { flexDirection: 'row', borderRadius: 12, borderWidth: 1.5, borderColor: C.green, overflow: 'hidden', backgroundColor: C.card },
+  unitBtn: { minWidth: 60, minHeight: 48, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' },
+  unitBtnOn: { backgroundColor: C.green },
+  unitText: { color: C.green, fontWeight: '800', fontSize: 15 },
+  groupHead: { color: C.ink, fontWeight: '700', fontSize: 14, marginTop: 6 },
+  whatsButton: { marginTop: 10, minHeight: 48, borderRadius: 12, backgroundColor: '#128C4A', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   reportButton: { marginTop: 14, minHeight: 48, borderRadius: 12, backgroundColor: C.sun, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   chipOn: { backgroundColor: C.green },
   chipText: { color: C.green, fontWeight: '600' },

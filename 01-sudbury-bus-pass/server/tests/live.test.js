@@ -8,6 +8,7 @@ import GtfsRealtimeBindings from 'gtfs-realtime-bindings';
 import { createLiveFeed, parseCsv, gtfsSeconds, localParts, readRealtime, decodeFeed, buildSchedule, ATTRIBUTION } from '../live.js';
 import { createApp, ensureIndexes } from '../app.js';
 import { fakeDb } from './fake-db.js';
+import { freshDb, skip } from './db.js';
 
 const RT = GtfsRealtimeBindings.transit_realtime;
 const fixture = (f) => new Uint8Array(fs.readFileSync(new URL(`./fixtures/${f}`, import.meta.url)));
@@ -145,8 +146,8 @@ test('the feed is fetched at most every 20 s, and a failed fetch keeps the last 
   assert.equal(f.calls.filter((u) => u.includes('vehicle')).length, 2);
 });
 
-test('API: stops, arrivals and buses, with the City attribution; bad input refused', async () => {
-  const db = fakeDb(); await ensureIndexes(db);
+test('API: stops, arrivals and buses, with the City attribution; bad input refused', { skip }, async () => {
+  const db = await freshDb(); await ensureIndexes(db);
   const live = createLiveFeed({ fetchImpl: fakeFetch({}), now: () => FIVE_PM, log: {} });
   const server = createApp({ db, live }).listen(0);
   const base = `http://127.0.0.1:${server.address().port}`;

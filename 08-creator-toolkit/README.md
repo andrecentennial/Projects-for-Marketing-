@@ -8,7 +8,7 @@ Three apps for promoting the projects in this repo on YouTube, TikTok, Instagram
 | **Growth Tracker** | Log views, likes, follows, link clicks and leads per post. Shows trends, compares platforms and projects, and says what to do next. CSV import and export. | `tracker/` |
 | **Links page** | Your link-in-bio. Lists every project with its latest news, your social profiles and an email sign-up. Edit `links/links.json`. | `links/` |
 
-Live (after GitHub Pages is on): `https://andrecentennial.github.io/Projects-for-Marketing-/08-creator-toolkit/`
+Live (after GitHub Pages is on): `https://dreco-projects.vercel.app/08-creator-toolkit/`
 
 ## Daily use
 

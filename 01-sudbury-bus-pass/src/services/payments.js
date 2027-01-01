@@ -33,3 +33,6 @@ export async function buyPass(token, productId, purchaseKey) {
   }
   return { paid: true };
 }
+
+// Phones pay in the in-app sheet, so there's never a browser return to read.
+export function takeCheckoutResult() { return null; }

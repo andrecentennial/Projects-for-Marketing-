@@ -2,7 +2,7 @@
 
 A proxy that sits between your app and the Claude API. It tries cheaper models on a small share of requests, checks their answers, and moves traffic over only when they've proven they can do the job.
 
-**[Try the demo](https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/cost-autopilot/)**
+**[Try the demo](https://dreco-projects.vercel.app/10-ai-tools/cost-autopilot/)**
 
 ## Use it
 

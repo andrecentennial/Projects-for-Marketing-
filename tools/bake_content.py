@@ -20,7 +20,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = "https://andrecentennial.github.io/Projects-for-Marketing-"
+SITE = "https://dreco-projects.vercel.app"
 AUTHOR = {"@type": "Person", "name": "Andre Blake", "url": "https://github.com/andrecentennial"}
 e = lambda s: html.escape(str(s), quote=True)
 

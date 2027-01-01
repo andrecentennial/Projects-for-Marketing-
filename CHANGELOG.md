@@ -2,6 +2,93 @@
 
 Notable changes to the projects in this repository. Newest first. Dates are YYYY-MM-DD.
 
+## The everyday basics: purchase history, receipts, change password, start over — 2026-12-29
+
+- NorthRoute, Account → Purchase history: every pass bought, newest first, with its date and price. Passes that ran out leave the wallet but stay here. Each has "Share receipt" (pass, date, amount, reference) for an employer or school claim. It handles loading, empty and "try again" states. The server now keeps the price paid on each pass, so a later price change doesn't rewrite history (`GET /api/purchases`).
+- NorthRoute: Stripe emails a receipt after every real card payment, in the app and on the web (`receipt_email`).
+- NorthRoute, Account → Change password: current password, then the new one twice. It has Show/Hide and plain hints (too short, the two don't match, same as before), says so when the current password is wrong, and keeps this phone signed in. The server already sent a "your password changed" email; this adds the screen.
+- NorthRoute, Account: shows your email and the app version (so support knows which version you have). The new screens work with Back, Android back and the browser's Back. All new phrases are in all six languages.
+- Drecoszns: "Start over" (asks first) resets every answer and the appliance list, and keeps your name. The version shows at the bottom.
+- Tests: 66 NorthRoute server tests (2 new), 48 NorthRoute app tests, 62 Drecoszns tests. Walked through in a browser: empty history, two purchases, receipt file, wrong and mismatched passwords, the new password signing in, and Start over keeping the name.
+
+## NorthRoute and Drecoszns work in a web browser, with a way back everywhere — 2026-12-28
+
+- Both apps now run in any web browser: NorthRoute at `/01-sudbury-bus-pass/app/` and Drecoszns at `/02-drecoszns-solar/app/` on the main site. Vercel builds them into each project's `app/` folder on every deploy (`web-apps.sh`; the folders aren't committed), and each project's website has a button to open its app.
+- The browser's Back and Forward buttons follow the app's screens: NorthRoute's sign-up, sign-in, forgot-password and restore steps, and Buy, Account, Language, Buses near me and Why; Drecoszns' Change name. Back inside the app removes those history steps again, so Back never replays a screen you already left.
+- Web payments (NorthRoute): card payments open Stripe's own checkout page, at the price set by the server. Stripe's Back link returns to the app with "Payment cancelled. Nothing was charged." After paying, the app says the pass is on its way and checks for it again by itself. The return addresses are fixed on the server. Only the site's own address may call the API from a browser (CORS).
+- Pop-up questions now work in browsers. "Activate this pass?", "Sign out?" and "Delete your account?" use the browser's OK / Cancel box; React Native's web version showed nothing at all.
+- Web versions of phone-only parts:
+  - NorthRoute keeps sign-in and saved passes in the browser's storage.
+  - No Face ID prompt; the sign-up text says so.
+  - Pass reminders are hidden on the web.
+  - "Download my data" and the recovery code save as a file when the browser can't share.
+  - A Refresh link replaces pull-to-refresh.
+  - Location is allowed for NorthRoute's app only.
+- Drecoszns:
+  - The name screen opened from "Change name" now has Back and "Keep my name". Before, its only way out, "Skip for now", erased the saved name.
+  - The report opens in a new tab with the browser's print box ("Save as PDF").
+  - Full-width buttons such as "Get started" no longer shrink to their text, on phones too.
+  - The report shows J$ for Jamaica.
+- Privacy notices: what a browser keeps. Tests: 64 NorthRoute server tests (3 new: browser access, demo web checkout, Stripe checkout with its Back link), 48 NorthRoute app tests, 62 Drecoszns tests. Both web apps were walked through in a headless browser at phone and laptop sizes, and both phone builds still pass.
+
+## NorthRoute: sign-in now runs on Better Auth — 2026-12-27
+
+- Accounts, passwords and signed-in phones now run on Better Auth, an open-source sign-in library, on NorthRoute's own server and database. Riders are kept in the same `riders` collection. Sign-in methods go in `accounts` and signed-in phones in `sessions`, so Google and Apple sign-in can be added later without rebuilding accounts.
+- Nothing changes in the app: the same screens and server addresses, and the same rules on top: one phone signed in at a time, recovery codes, 6-digit reset codes and links, a 15-minute pause after 8 wrong passwords, and an email when a password changes.
+- Existing riders keep their password (moved once, automatically, on the first start) and stay signed in on their current phone.
+- The secret Better Auth needs is made once and kept in the database unless `BETTER_AUTH_SECRET` is set, so there's nothing to paste into Render.
+- Server tests now run on a real MongoDB 8 (CI starts one) instead of an in-memory stand-in. That found a bug that was already there: two identical purchase taps at the same moment could answer one of them with an error (only one pass was ever made). Fixed.
+- Privacy notice: new "Staying signed in" paragraph. 61 server tests (5 new for the switch).
+
+## Drecoszns: easier for Jamaica, MWh bills, more devices — 2026-12-27
+
+- In Jamaica you now pick your parish (all 14, with the main towns listed) instead of one of three cities. Each parish uses the sun figure of the nearest measured place, and the more cloudy north-east parishes use the more careful Mandeville figure.
+- Usage can be typed in kWh or MWh. Switching converts the number for you (0.35 MWh = 350 kWh), and a line underneath shows the kWh figure the estimate uses.
+- Jamaican money shows as J$ (J$1,560,000), and the rate field says J$.
+- New "Send on WhatsApp" button under the PDF button: opens WhatsApp with a short summary (system size, cost range, savings, payback, and a note that it's an estimate, not a quote) to send to family or an installer.
+- The outage backup list grew from 12 to 28 items and is split into Phones and devices, Fans and cooling, Kitchen, and Around the house. New: tablet, power bank, 4G hotspot (MiFi), desktop computer, radio or Bluetooth speaker, games console, security cameras, mini-split AC, chest freezer, kettle, rice cooker, blender, washing machine, iron, electric shower and CPAP machine.
+- The app remembers your parish and unit. 5 new tests (61 in all).
+
+## Drecoszns: dropdown menus — 2026-12-27
+
+- The long rows of option bubbles (where the home is, shade, roof direction, when you use the most power, wind turbine size and where it would stand) are now dropdown fields. Each shows the current choice with a helpful line under it (sun hours for the city, how much less power a north roof makes); tapping opens a sheet from the bottom with every option explained and the current one ticked.
+- Works with screen readers (options read as a radio list), Android's back button closes it, a light tap on choosing, and no slide animation when Reduce Motion is on. The Jamaica/Canada switch and on/off add-ons stay as buttons.
+
+## Overall check — 2026-12-27
+
+- Every page now tells search engines which address is the real one (a canonical link to the Vercel copy), so the GitHub Pages backup isn't counted as a duplicate. 42 pages were missing it.
+- Privacy and terms pages get their site's tab icon; their generators add both automatically.
+- The sitemap lists all 46 public pages (support, privacy, terms, Creator Studio and Tracker were missing).
+- A "page not found" page with links back to the main projects, instead of Vercel's plain default.
+- The daily uptime check now also confirms NorthRoute can reach its database and the City's bus data, and that the terms page and robots.txt load.
+- Full local run: every test suite, app build, accessibility check, page sweep and browser test passes. The UX checker's only warnings are advisory ones in the web-projects and AI-tools pages.
+
+## Floating nav bars follow your scroll — 2026-12-27
+
+- The floating nav bar on every site now slides out as far as you scroll and fades as it goes, then settles fully in or out when you stop, like a phone browser's toolbar. Before, it jumped away as soon as you scrolled. On phones the bar sits at the bottom and slides down. It always shows near the top of the page and while a link in it has keyboard focus.
+
+## Terms of Service updated — 2026-12-27
+
+- Disclaimers added for NorthRoute's live bus times (a guide only; check GOVA for official times), the "Which pass saves you money?" advisor, Drecoszns' JPS bill and quote checkers, and phone reminders.
+- New: fair-use limits (sign-in attempts, Quotie's daily AI hints), no bulk scraping, and the right to download your NorthRoute data.
+- Third parties now list Vercel, Resend and the City of Greater Sudbury's open data (Open Data Licence).
+- Still a draft that needs a legal review before launch.
+
+## Scaling and production basics for NorthRoute and Quotie — 2026-12-26
+
+- **Several copies can run at once.** Anti-guessing limits (sign-in, sign-up, password, admin) and Quotie's daily AI budget are counted in MongoDB, shared by every copy and deleted automatically after each window. If the database is unreachable, limits fall back to memory instead of locking riders out.
+- **Background emails with retries.** Reset codes and "password changed" emails are queued in MongoDB and sent by a worker (retries after 5 s, 15 s, 45 s, 2 min, 5 min). Each email is sent exactly once even with several copies, deleted once sent, and never kept past its code's 15 minutes. "Forgot password" now answers at once.
+- **Caching.** Quotie remembers AI hints for 24 hours in memory only, so a repeated question is instant and free; its pages are held in memory and gzipped. NorthRoute compresses larger answers.
+- **Running in production.** Request IDs on every answer and one log line per request (no personal data or query strings), a readiness check that pings the database (`/api/ready`), and a clean shutdown on redeploy that finishes requests and queued emails first.
+- **Riders.** "Download my data" in Account (PIPEDA right of access) and optional reminders before a day or monthly pass ends, scheduled on the phone. Six languages. The passes list is capped at the newest 200.
+- **Load test** script and results in docs/LOAD-TEST.md: about 10,000 requests a second for reads on 2 cores; sign-in is the limit by design (strong password hashing), about 13 a second.
+
+## Websites move to Vercel — 2026-12-25
+
+- The websites are live at https://dreco-projects.vercel.app and redeploy on every push to main.
+- Every link, search-engine tag, sitemap entry, app "website" and terms link, store-listing privacy URL and the uptime check now use the Vercel address. GitHub Pages stays up as a backup, and its pages point search engines to the Vercel copies.
+- Added robots.txt pointing to the sitemap.
+
 ## BreakBoard: legal meal times for 10 to 10.5 hour shifts — 2026-12-25
 
 - Shifts over 10 and up to 10.5 hours now get their meal late enough that neither side is over 5 hours. Before, it was placed up to 30 minutes too early and the shift was flagged. Same fix in the web planner and the command line.

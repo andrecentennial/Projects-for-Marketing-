@@ -2,7 +2,7 @@
 
 Code changes and the docs get left behind. This compares Markdown docs with the Python code, repairs what has one safe answer, and hands the rest to a person.
 
-**[Try the demo](https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/self-healing-docs/)**
+**[Try the demo](https://dreco-projects.vercel.app/10-ai-tools/self-healing-docs/)**
 
 ## Use it
 

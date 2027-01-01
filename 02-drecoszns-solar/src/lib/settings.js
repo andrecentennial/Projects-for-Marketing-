@@ -4,13 +4,15 @@
 import { REGIONS } from './regions.js';
 import { cleanLoad } from './appliances.js';
 import { SHADE, FACING, USAGE, WIND_TURBINES, WIND_SITES } from './solar.js';
+import { USAGE_UNITS } from './units.js';
+import { PARISHES, parishFor } from './parishes.js';
 
 export const SETTINGS_KEY = 'drecoszns.settings.v1';
 
 export const DEFAULTS = {
   country: 'JM', regionId: 'JM-Kingston', monthlyKwh: '300', rate: '',
   shade: 'none', facing: 'south', usage: 'even', nightBattery: false, wind: 'none', windSite: 'open',
-  essentialKw: 0.5, hours: 12, appliances: {},
+  essentialKw: 0.5, hours: 12, appliances: {}, usageUnit: 'kWh', parish: 'kingston',
 };
 
 const oneOf = (v, allowed) => (allowed.includes(v) ? v : undefined);
@@ -35,5 +37,9 @@ export function restoreSettings(raw) {
   pick('windSite', oneOf(saved.windSite, Object.keys(WIND_SITES)));
   pick('essentialKw', oneOf(saved.essentialKw, [0.5, 1, 2]));
   pick('hours', oneOf(saved.hours, [4, 8, 12, 24]));
+  pick('usageUnit', oneOf(saved.usageUnit, USAGE_UNITS));
+  // Jamaica: the parish picks the sun data. A saved parish must agree with the saved city.
+  const parish = oneOf(saved.parish, Object.keys(PARISHES));
+  out.parish = parish && PARISHES[parish].regionId === out.regionId ? parish : parishFor(out.regionId);
   return out;
 }

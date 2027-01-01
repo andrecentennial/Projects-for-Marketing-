@@ -36,4 +36,4 @@ Estimates are a guide. A certified installer's site visit gives the final number
 ## Privacy answers
 - **App Store privacy label:** Data not collected (estimates run on the device). If the quote request feature is turned on later, update to: contact info, linked, app functionality.
 - **Google Play data safety:** No data collected; no data shared.
-- **Privacy policy URL:** https://andrecentennial.github.io/Projects-for-Marketing-/02-drecoszns-solar/website/privacy.html
+- **Privacy policy URL:** https://dreco-projects.vercel.app/02-drecoszns-solar/website/privacy.html

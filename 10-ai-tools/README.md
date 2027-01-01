@@ -2,7 +2,7 @@
 
 Five small Python tools for the problems you meet after the AI demo works. Each one has tests, a write-up of its limits and a demo page. They use only Python's standard library, so there's nothing to install.
 
-**[Open the demos](https://andrecentennial.github.io/Projects-for-Marketing-/10-ai-tools/)**
+**[Open the demos](https://dreco-projects.vercel.app/10-ai-tools/)**
 
 | Tool | The problem | What it does |
 |---|---|---|

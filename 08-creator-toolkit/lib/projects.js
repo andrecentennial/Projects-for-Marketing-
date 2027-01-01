@@ -12,7 +12,7 @@ export const PROJECTS = [
   { id: 'mathbuddy', search: 'how to solve equations step by step', name: 'Quotie', folder: '06-math-tutor-chatbot', tags: ['#math', '#edtech', '#Ontario', '#buildinpublic'], pitch: 'a free math helper that shows every step and the rule behind it' },
 ];
 
-export const SITE_BASE = 'https://andrecentennial.github.io/Projects-for-Marketing-';
+export const SITE_BASE = 'https://dreco-projects.vercel.app';
 export const LINKS_PAGE = `${SITE_BASE}/08-creator-toolkit/links/`;
 
 export const projectById = (id) => PROJECTS.find((p) => p.id === id) || PROJECTS[0];

@@ -15,6 +15,8 @@
     "bundle-check": "expo export --platform all --output-dir dist"
   },
   "dependencies": {
+    "@expo/metro-runtime": "~58.0.19",
+    "@lottiefiles/dotlottie-react": "^0.13.5",
     "@sentry/react-native": "~8.28.1",
     "@stripe/stripe-react-native": "0.81.0",
     "expo": "^58.1.4",
@@ -23,12 +25,15 @@
     "expo-local-authentication": "~58.0.3",
     "expo-localization": "~58.0.5",
     "expo-location": "~58.0.24",
+    "expo-notifications": "~58.1.12",
     "expo-secure-store": "~58.0.4",
     "lottie-react-native": "~7.5.0",
     "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-native": "0.88.2",
     "react-native-qrcode-svg": "^6.3.59",
     "react-native-safe-area-context": "~5.11.1",
-    "react-native-svg": "15.16.0"
+    "react-native-svg": "15.16.0",
+    "react-native-web": "~0.21.4"
   }
 }

@@ -1,5 +1,5 @@
 // To add a project, add a stop here. The map, filters and card all come from this list.
-const SITE = 'https://andrecentennial.github.io/Projects-for-Marketing-/';
+const SITE = 'https://dreco-projects.vercel.app/';
 const LINES = [
   { name: 'Getting around', colour: '#0b57d0', stops: [
     { name: 'NorthRoute Sudbury', about: 'Buy and show a transit pass in two taps, with Face ID and a card you enter once. Payments run in demo mode.', skills: ['React Native', 'JavaScript', 'Node', 'MongoDB'], url: '01-sudbury-bus-pass/website/' },

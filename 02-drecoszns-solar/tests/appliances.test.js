@@ -14,7 +14,7 @@ test('energy uses how long things really run; the inverter covers everything plu
   assert.equal(l.runningW, 190 + 15 + 120);
   assert.equal(l.startingW, 325 + 1010); // the fridge has the biggest start-up jump
   assert.equal(l.averageKw, 0.15); // 63 + 15 + 72 W, rounded to the watt
-  assert.equal(loadText(l.items), 'Fridge or freezer, Wi-Fi router, 2 × Standing fan');
+  assert.equal(loadText(l.items), 'Wi-Fi router, 2 × Standing fan, Fridge'); // in the list's order: devices, cooling, kitchen, home
 });
 
 test('every appliance is sane: starting is at least running, share is between 0 and 1', () => {
@@ -48,7 +48,7 @@ test('the report has the same numbers as the calculator, and every question', ()
   const html = reportHtml(base);
   assert.ok(html.includes(`${result.panels} panels, ${result.systemKw} kW`));
   assert.ok(html.includes(Math.round(result.range.costLow).toLocaleString('en-CA')));
-  assert.ok(html.includes('Fridge or freezer, LED lights (5 bulbs)'));
+  assert.ok(html.includes('Fridge, LED lights (5 bulbs)'));
   assert.equal(html.split('<li>').length - 1, INSTALLER_QUESTIONS.length);
   assert.doesNotMatch(html, /undefined|NaN|null|\[object/);
 });

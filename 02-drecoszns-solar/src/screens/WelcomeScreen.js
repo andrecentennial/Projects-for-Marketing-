@@ -9,11 +9,17 @@ import { cleanName } from '../lib/profile';
 
 const C = { bg: '#FAF6EE', sun: '#E2A52B', green: '#12704A', deep: '#0B3B2E', ink: '#13201A', card: '#FFFFFF', muted: '#555C56', line: '#E7DFCC' };
 
-export default function WelcomeScreen({ initialName = '', onContinue }) {
+// onBack: set when opened from "Change name" in the app, so there's a way back that keeps the name.
+export default function WelcomeScreen({ initialName = '', onContinue, onBack }) {
   const [name, setName] = useState(initialName);
   const ready = cleanName(name).length > 0;
   return (
     <SafeAreaView style={s.root}>
+      {onBack && (
+        <Tap onPress={onBack} accessibilityRole="button" accessibilityLabel="Back to the calculator" hitSlop={8} style={s.back}>
+          <Text style={s.backText}>‹ Back</Text>
+        </Tap>
+      )}
       <KeyboardAvoidingView style={s.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Appear><Text style={s.sun} accessible={false}>☀</Text></Appear>
         <Appear delay={80}><Text style={s.title} accessibilityRole="header">Welcome to Drecoszns</Text></Appear>
@@ -26,7 +32,7 @@ export default function WelcomeScreen({ initialName = '', onContinue }) {
             maxLength={40} autoCapitalize="words" autoComplete="given-name" textContentType="givenName" returnKeyType="done"
             accessibilityLabelledBy="nameLabel" accessibilityLabel="Your first name"
             onSubmitEditing={() => ready && onContinue(cleanName(name))} />
-          <Text style={s.note}>Saved only on this phone. No password, no email.</Text>
+          <Text style={s.note}>{Platform.OS === 'web' ? 'Saved only in this browser.' : 'Saved only on this phone.'} No password, no email.</Text>
         </Appear>
         <View style={{ flex: 1 }} />
         <SpringPressable style={[s.cta, !ready && s.ctaOff]} haptic="impact" disabled={!ready}
@@ -34,8 +40,8 @@ export default function WelcomeScreen({ initialName = '', onContinue }) {
           onPress={() => onContinue(cleanName(name))}>
           <Text style={s.ctaText}>Get started</Text>
         </SpringPressable>
-        <Tap onPress={() => onContinue('')} accessibilityRole="button" style={s.skip}>
-          <Text style={s.skipText}>Skip for now</Text>
+        <Tap onPress={onBack || (() => onContinue(''))} accessibilityRole="button" style={s.skip}>
+          <Text style={s.skipText}>{onBack ? 'Keep my name' : 'Skip for now'}</Text>
         </Tap>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -55,5 +61,7 @@ const s = StyleSheet.create({
   ctaOff: { backgroundColor: '#8DA99A' },
   ctaText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
   skip: { alignSelf: 'center', paddingHorizontal: 16, marginTop: 4 },
+  back: { alignSelf: 'flex-start', minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 16 },
+  backText: { color: C.green, fontSize: 17, fontWeight: '700' },
   skipText: { color: C.green, fontSize: 16, fontWeight: '600', textDecorationLine: 'underline' },
 });

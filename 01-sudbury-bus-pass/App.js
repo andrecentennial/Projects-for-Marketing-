@@ -1,7 +1,12 @@
 import { Fragment, useEffect, useState } from 'react';
 import { BackHandler, View } from 'react-native';
+import { Alert } from './src/lib/alert';
+import { useWebHistory } from './src/lib/webHistory';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { StripeProvider } from '@stripe/stripe-react-native';
+import PaymentsRoot from './src/services/PaymentsRoot';
+import PurchasesScreen from './src/screens/PurchasesScreen';
+import ChangePasswordScreen from './src/screens/ChangePasswordScreen';
+import { takeCheckoutResult } from './src/services/payments';
 import { getSession, getPendingCode, getSavedLanguage } from './src/services/session';
 import { wakeServer, api } from './src/services/api';
 import { prepareLaunch } from './src/services/startup';
@@ -54,15 +59,26 @@ function App() {
     if (await unlockWithBiometrics()) setScreen('wallet');
   };
 
-  // Android back button / gesture: from Buy, Why or Account go back to the wallet, not out of the app.
+  // One step back: from Buy, Why, Live or Account to the wallet; from the language list to Account.
+  const PARENT = { buy: 'wallet', why: 'wallet', live: 'wallet', account: 'wallet', 'account-language': 'account', 'account-purchases': 'account', 'account-password': 'account' };
+  const DEPTH = { buy: 1, why: 1, live: 1, account: 1, 'account-language': 2, 'account-purchases': 2, 'account-password': 2 };
+  const back = () => { if (PARENT[screen]) { setScreen(PARENT[screen]); return true; } return false; };
+  // Android back button / gesture: one step back, not out of the app.
   useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (screen === 'account-language') { setScreen('account'); return true; }
-      if (['buy', 'why', 'account', 'live'].includes(screen)) { setScreen('wallet'); return true; }
-      return false;
-    });
+    const sub = BackHandler.addEventListener('hardwareBackPress', back);
     return () => sub.remove();
   }, [screen]);
+  // Web browser: its Back and Forward buttons do the same. Forward only reopens a screen
+  // while signed in.
+  useWebHistory(screen, DEPTH[screen] ?? 0, back, (key) => { if (session && DEPTH[key]) setScreen(key); });
+
+  // Web: back from Stripe's checkout page. Say what happened, once, on the wallet.
+  const [checkout] = useState(() => takeCheckoutResult());
+  useEffect(() => {
+    if (screen !== 'wallet' || !checkout) return;
+    if (checkout === 'paid') Alert.alert(t('Payment received'), t('Your pass will appear in a moment.'));
+    else Alert.alert(t('Payment cancelled'), t('Nothing was charged.'));
+  }, [screen === 'wallet']);
 
   const unlock = async () => {
     if (await unlockWithBiometrics()) setScreen('wallet');
@@ -70,7 +86,7 @@ function App() {
 
   return (
     <SafeAreaProvider>
-      <StripeProvider publishableKey={STRIPE_KEY} merchantIdentifier="merchant.com.andreblake.northroute">
+      <PaymentsRoot publishableKey={STRIPE_KEY}>
         {screen === 'loading' && (
           <LoadingScreen ready={!!launch && savedLang !== undefined} onDone={afterLoading} source={require('./assets/lottie/loading.json')}
             title="NorthRoute" tagline={t('Your bus pass, ready when you are')} label={t('NorthRoute is loading')}
@@ -82,6 +98,10 @@ function App() {
         <Fragment key={langKey}>
         {screen === 'language' && (
           <LanguageScreen onDone={(code) => { setSavedLang(code); setLangKey(code); setScreen('onboarding'); }} />
+        )}
+        {screen === 'account-purchases' && <PurchasesScreen session={session} onBack={() => setScreen('account')} />}
+        {screen === 'account-password' && (
+          <ChangePasswordScreen session={session} onBack={() => setScreen('account')} onDone={() => setScreen('account')} />
         )}
         {screen === 'account-language' && (
           <LanguageScreen onBack={() => setScreen('account')}
@@ -98,7 +118,7 @@ function App() {
           />
         )}
         {screen === 'locked' && <LockedScreen onUnlock={unlock} />}
-        {screen === 'wallet' && <WalletScreen session={session} initialPasses={passes} onBuy={() => setScreen('buy')} onWhy={() => setScreen('why')} onAccount={() => setScreen('account')} onLive={() => setScreen('live')}
+        {screen === 'wallet' && <WalletScreen session={session} initialPasses={passes} onBuy={() => setScreen('buy')} onWhy={() => setScreen('why')} onAccount={() => setScreen('account')} onLive={() => setScreen('live')} justPaid={checkout === 'paid'}
           onSignedOut={() => { setSession(null); setScreen('onboarding'); }} />}
         {screen === 'buy' && (
           <BuyPassScreen session={session} onClose={() => setScreen('wallet')} />
@@ -107,12 +127,13 @@ function App() {
         {screen === 'live' && <LiveScreen onClose={() => setScreen('wallet')} />}
         {screen === 'account' && (
           <AccountScreen session={session} onClose={() => setScreen('wallet')} onLanguage={() => setScreen('account-language')}
+            onPurchases={() => setScreen('account-purchases')} onPassword={() => setScreen('account-password')}
             onSignedOut={() => { setSession(null); setScreen('onboarding'); }} />
         )}
         </Fragment>
         </View>
         </View>
-      </StripeProvider>
+      </PaymentsRoot>
     </SafeAreaProvider>
   );
 }

@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Alert, Share, KeyboardAvoidingView, ScrollView, Platform, BackHandler } from 'react-native';
+import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, ScrollView, Platform, BackHandler } from 'react-native';
+import { shareText } from '../lib/shareText';
+import PasswordField from '../components/PasswordField';
+import { useWebHistory } from '../lib/webHistory';
+import { Alert } from '../lib/alert';
 import Tap from '../components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BackBar from '../components/BackBar';
@@ -21,25 +25,6 @@ function Shell({ children }) {
 }
 
 const FARE_TYPES = ['Adult', 'Student', 'Senior', 'Concession'];
-
-// Password box with Show/Hide. isNew tells the phone's password manager to suggest a strong
-// one (iOS) and to save it; otherwise it offers the saved one.
-function PasswordField({ value, onChangeText, placeholder, isNew, testID }) {
-  const [shown, setShown] = useState(false);
-  return (
-    <View style={styles.pwRow}>
-      <TextInput testID={testID} style={[styles.input, styles.pwInput]} placeholder={placeholder} placeholderTextColor={colors.muted}
-        value={value} onChangeText={onChangeText} secureTextEntry={!shown} maxLength={200}
-        autoCapitalize="none" autoCorrect={false} accessibilityLabel={placeholder}
-        textContentType={isNew ? 'newPassword' : 'password'} autoComplete={isNew ? 'new-password' : 'current-password'}
-        passwordRules={isNew ? 'minlength: 8;' : undefined} />
-      <Tap onPress={() => setShown((v) => !v)} accessibilityRole="button"
-        accessibilityLabel={shown ? t('Hide password') : t('Show password')} style={styles.pwToggle}>
-        <Text style={{ color: colors.accent, fontWeight: '700' }}>{shown ? t('Hide') : t('Show')}</Text>
-      </Tap>
-    </View>
-  );
-}
 
 // One screen, three fields. No card entry here — that happens once, at first purchase.
 // resume: { session, recoveryCode } when the app closed before the rider saved their code.
@@ -89,6 +74,9 @@ export default function OnboardingScreen({ onDone, resume = null }) {
     });
     return () => sub.remove();
   });
+  // In a web browser, its Back and Forward buttons step through the same screens.
+  const DEPTH = { signup: 0, code: 0, login: 1, forgot: 2, restore: 2, reset: 3 };
+  useWebHistory(mode, DEPTH[mode] ?? 0, () => { if (BACK[mode]) go(BACK[mode]); }, (next) => { if (next in DEPTH && next !== 'code') go(next); });
 
   // A session from the server. When it carries a new recovery code (sign-up, or a used
   // recovery code was replaced), the rider must see and keep it; otherwise go straight in.
@@ -176,7 +164,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
           {pending.recoveryCode}
         </Text>
         <BigButton label={t('Save it somewhere safe')} variant="secondary"
-          onPress={() => Share.share({ message: t('NorthRoute recovery code for {email}: {code}', { email, code: pending.recoveryCode }) }).catch(() => {})} />
+          onPress={() => shareText({ message: t('NorthRoute recovery code for {email}: {code}', { email, code: pending.recoveryCode }), filename: 'northroute-recovery-code.txt' }).catch(() => {})} />
         <View style={{ flex: 1 }} />
         <BigButton testID="saved-code" label={t("I've saved it")} onPress={done} />
       </Shell>
@@ -259,7 +247,7 @@ export default function OnboardingScreen({ onDone, resume = null }) {
     <Shell>
       <Text style={type.title}>{t('Welcome 👋')}</Text>
       <Text style={[type.small, { marginBottom: space.lg }]}>
-        {t('Create your account once. After this, Face ID opens your pass.')}
+        {Platform.OS === 'web' ? t('Create your account once. After this, your pass opens straight away on this browser.') : t('Create your account once. After this, Face ID opens your pass.')}
       </Text>
 
       <TextInput testID="name" style={styles.input} placeholder={t('Full name')} placeholderTextColor={colors.muted} maxLength={80}

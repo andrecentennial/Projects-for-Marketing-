@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Alert, RefreshControl, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, RefreshControl, ScrollView, Platform } from 'react-native';
+import { Alert } from '../lib/alert';
 import Tap from '../components/Tap';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
@@ -7,6 +8,7 @@ import BigButton from '../components/BigButton';
 import { api } from '../services/api';
 import { firstName } from '../lib/greeting';
 import { savePasses, getSavedPasses, clearSession, clearSavedPasses, saveActiveCode, getActiveCode } from '../services/session';
+import { syncReminders } from '../services/notify';
 import { restoreCode, codeFromPasses } from '../lib/activeCode';
 import OfflineTicket from '../components/OfflineTicket';
 import { useBrightScreen } from '../lib/useBrightScreen';
@@ -19,7 +21,7 @@ const QR_LIFETIME_S = 5 * 60;
 // Offline passes older than this need a connection again, so a long-stale list can't be used.
 const OFFLINE_MAX_AGE_MS = 3 * 24 * 3600 * 1000;
 
-export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onAccount, onLive, onSignedOut }) {
+export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onAccount, onLive, onSignedOut, justPaid = false }) {
   // Passes downloaded during the loading screen show at once; load() below refreshes them.
   const [passes, setPasses] = useState(Array.isArray(initialPasses) ? initialPasses : []);
   const [active, setActive] = useState(null); // { qr, expiresAt }
@@ -39,6 +41,7 @@ export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onA
       setActive((a) => restoreCode(a, Date.now()) || codeFromPasses(list, Date.now()));
       setOffline(null);
       savePasses(list).catch(() => {});
+      syncReminders(list); // pass-ending reminders, if the rider turned them on
     } catch (e) {
       // Signed in on another phone (restore) or the account was deleted: sign out cleanly.
       if (e.status === 401) {
@@ -68,6 +71,13 @@ export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onA
   }, [session.token, onSignedOut]);
 
   useEffect(() => { load(); }, [load]);
+  // Back from Stripe's web checkout: Stripe confirms the payment to the server within seconds,
+  // so look again a couple of times for the new pass.
+  useEffect(() => {
+    if (!justPaid) return undefined;
+    const timers = [3000, 8000, 20000].map((ms) => setTimeout(load, ms));
+    return () => timers.forEach(clearTimeout);
+  }, [justPaid, load]);
   // Back from another screen, or the app was closed: bring the running code back, even offline.
   useEffect(() => {
     getActiveCode().then((saved) => setActive((a) => a || restoreCode(saved, Date.now())));
@@ -107,6 +117,11 @@ export default function WalletScreen({ session, initialPasses, onBuy, onWhy, onA
           {firstName(session.name) ? t('Hi {name}', { name: firstName(session.name) }) : t('Hi there')}
         </Text>
         <Text style={[type.small, { marginBottom: space.md }]} numberOfLines={1} ellipsizeMode="tail">{t('{fare} fare', { fare: fare(session.fareType) })} · {t('My pass')}</Text>
+        {Platform.OS === 'web' && ( /* browsers have no pull-to-refresh */
+          <Tap onPress={load} disabled={loading} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginTop: -space.sm, marginBottom: space.sm }}>
+            <Text style={[type.small, { textDecorationLine: 'underline' }]}>{loading ? t('Refreshing…') : t('Refresh')}</Text>
+          </Tap>
+        )}
 
         {notices.map((n) => (
           <View key={n.id} style={[styles.notice, n.level !== 'info' && styles.noticeWarn]} accessibilityRole="alert">

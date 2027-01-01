@@ -2,7 +2,7 @@
 
 Fifteen small sites and games in plain HTML, CSS and JavaScript. No frameworks, no build step, nothing to install.
 
-**[Open them all](https://andrecentennial.github.io/Projects-for-Marketing-/09-web-projects/)**
+**[Open them all](https://dreco-projects.vercel.app/09-web-projects/)**
 
 | Level | Project | What to look at in the code |
 |---|---|---|

@@ -1,0 +1,10 @@
+# Vercel serves the static websites only. App servers, tests, tooling and dependencies stay out.
+node_modules
+**/node_modules
+**/server
+**/tests
+**/.maestro
+tools
+.github
+**/*.test.js
+**/*.test.mjs

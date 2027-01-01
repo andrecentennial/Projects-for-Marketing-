@@ -1,6 +1,11 @@
 // NorthRoute API. createApp() takes its database and Stripe client as arguments,
 // so tests can run it against an in-memory database with no network.
 import express from 'express';
+import { createLimiter, mongoStore, LIMIT_INDEXES } from './limits.js';
+import { createOutbox, OUTBOX_INDEXES } from './outbox.js';
+import { requestLog, databaseReady } from './ops.js';
+import { createIdentity, IDENTITY_INDEXES, moveOldPasswords } from './identity.js';
+import compression from 'compression';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -108,24 +113,30 @@ const RESET_COOLDOWN_MS = 60_000; // one reset email per account per minute
 // keys but is missing `unique`, replace it rather than crash on start-up.
 export async function ensureIndexes(db) {
   const want = [
-    ['riders', { tokenHash: 1 }, { unique: true, name: 'tokenHash_unique' }],
+    // Sessions from before Better Auth (only on older riders), so those phones stay signed in.
+    ['riders', { tokenHash: 1 }, { unique: true, name: 'tokenHash_legacy', partialFilterExpression: { tokenHash: { $type: 'string' } } }],
     ['riders', { email: 1 }, { unique: true, name: 'email_unique' }],
     ['passes', { riderId: 1, createdAt: -1 }, { name: 'riderId_createdAt' }],
     ['passes', { paymentIntentId: 1 }, { unique: true, sparse: true, name: 'paymentIntentId_unique' }],
     ['passes', { purchaseKey: 1 }, { unique: true, sparse: true, name: 'purchaseKey_unique' }],
     ['notices', { active: 1, startsAt: -1 }, { name: 'active_startsAt' }],
+    ...IDENTITY_INDEXES,
+    ...LIMIT_INDEXES,
+    ...OUTBOX_INDEXES,
   ];
   for (const [coll, keys, opts] of want) {
     const c = db.collection(coll);
     const existing = await c.indexes().catch(() => []);
     for (const ix of existing) {
       const sameKeys = JSON.stringify(ix.key) === JSON.stringify(keys);
-      if ((sameKeys || ix.name === opts.name) && (!!ix.unique !== !!opts.unique || ix.name !== opts.name || !sameKeys)) {
+      const sameFilter = JSON.stringify(ix.partialFilterExpression || null) === JSON.stringify(opts.partialFilterExpression || null);
+      if ((sameKeys || ix.name === opts.name) && (!!ix.unique !== !!opts.unique || ix.name !== opts.name || !sameKeys || !sameFilter)) {
         await c.dropIndex(ix.name);
       }
     }
     await c.createIndex(keys, opts);
   }
+  await moveOldPasswords(db);
   if ((await db.collection('products').countDocuments({})) === 0) {
     await db.collection('products').insertMany(DEFAULT_PRODUCTS.map((p) => ({ ...p })));
   }
@@ -135,7 +146,9 @@ export async function ensureIndexes(db) {
   }
 }
 
-// Tiny in-memory rate limiter: enough to slow down guessing on one server.
+// Tiny in-memory rate limiter, kept for the overall /api cap: a database call on every request
+// would cost more than it protects. The limits on sign-in, sign-up and password routes, where
+// guessing matters, are shared by every copy of the server (see limits.js).
 // One counter per address for each limiter (not per path, so changing the URL can't
 // create endless counters), and old counters are cleared so memory can't fill up.
 export function limiter({ windowMs, max, maxKeys = 50_000 }) {
@@ -157,13 +170,29 @@ export function limiter({ windowMs, max, maxKeys = 50_000 }) {
   };
 }
 
-export function createApp({ db, stripe = null, adminToken = '', webhookSecret = '', mailer = null, publicUrl = '', now = () => Date.now(), live = null }) {
+// The NorthRoute web app: where it lives, and the sites allowed to call this API from a browser.
+// Phones don't send an Origin, so this only matters for browsers. Sign-in is a Bearer token,
+// never a cookie, so no credentials are shared across sites either way.
+export const WEB_APP_URL = 'https://dreco-projects.vercel.app/01-sudbury-bus-pass/app/';
+export const WEB_ORIGINS = ['https://dreco-projects.vercel.app', 'http://localhost:8081', 'http://localhost:8765'];
+
+export function createApp({ db, stripe = null, adminToken = '', webhookSecret = '', mailer = null, publicUrl = '', now = () => Date.now(), live = null, logRequests = false, authSecret = crypto.randomBytes(32).toString('hex'), webOrigins = WEB_ORIGINS, webAppUrl = WEB_APP_URL }) {
   const riders = db.collection('riders');
+  const accounts = db.collection('accounts');
+  const sessions = db.collection('sessions');
+  // Better Auth: riders, their sign-in methods and their signed-in phones (see identity.js).
+  const identity = createIdentity({ db, secret: authSecret, baseURL: publicUrl, hashPassword, checkPassword });
+  const identityCtx = identity.$context;
+  const credential = (riderId) => accounts.findOne({ userId: riderId, providerId: 'credential' });
   const passes = db.collection('passes');
   const products = db.collection('products');
   const notices = db.collection('notices');
   const auditLog = db.collection('auditLog');
   const demoMode = !stripe;
+  // Anti-guessing limits shared by every copy of the server, kept in MongoDB.
+  const limit = createLimiter({ store: mongoStore(db.collection('rateLimits')), onError: (e) => Sentry.captureException?.(e) });
+  // Emails go out in the background, with retries (see outbox.js).
+  const outbox = mailer ? createOutbox({ collection: db.collection('outbox'), mailer, onError: (e) => Sentry.captureException?.(e) }) : null;
 
   const app = express();
   app.disable('x-powered-by');
@@ -186,14 +215,24 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       name: product.name,
       ridesLeft: product.rides ?? null,
       validUntil: product.days ? now() + product.days * 86_400_000 : null,
+      priceCents: product.priceCents, // what it cost on the day, for purchase history and receipts
       createdAt: new Date(now()),
+    };
+    // Two identical requests at the same moment: MongoDB lets one upsert insert and rejects the
+    // other with a duplicate-key error (11000). The pass exists either way, so that is a success,
+    // as long as it is this rider's.
+    const once = async (filter, insert) => {
+      try { await passes.updateOne(filter, { $setOnInsert: insert }, { upsert: true }); }
+      catch (e) {
+        if (e?.code !== 11000 || !(await passes.findOne(filter))) throw e;
+      }
     };
     if (paymentIntentId) {
       // upsert on paymentIntentId, so a retried webhook never creates a second pass
-      await passes.updateOne({ paymentIntentId }, { $setOnInsert: { ...doc, paymentIntentId } }, { upsert: true });
+      await once({ paymentIntentId }, { ...doc, paymentIntentId });
     } else if (key) {
       // same purchase key = same purchase: a second tap finds the pass already there
-      await passes.updateOne({ purchaseKey: key, riderId }, { $setOnInsert: { ...doc, demo: true, purchaseKey: key } }, { upsert: true });
+      await once({ purchaseKey: key, riderId }, { ...doc, demo: true, purchaseKey: key });
     } else {
       await passes.insertOne({ ...doc, demo: true });
     }
@@ -219,11 +258,38 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     res.json({ received: true });
   });
 
+  // A request ID on every answer, and one log line per request (see ops.js). Off in tests.
+  if (logRequests) app.use(requestLog());
+  else app.use((req, res, next) => { req.id = crypto.randomUUID(); res.set('X-Request-Id', req.id); next(); });
+  // Browsers: only the NorthRoute web app's own site may call the API (CORS).
+  const allowed = new Set(webOrigins);
+  app.use('/api', (req, res, next) => {
+    const origin = req.get('origin');
+    if (origin) res.vary('Origin');
+    if (origin && allowed.has(origin)) {
+      res.set({
+        'Access-Control-Allow-Origin': origin,
+        'Access-Control-Allow-Methods': 'GET, POST, DELETE',
+        'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+        'Access-Control-Expose-Headers': 'X-Request-Id',
+        'Access-Control-Max-Age': '600',
+      });
+    }
+    if (req.method === 'OPTIONS') return res.status(origin && allowed.has(origin) ? 204 : 403).end();
+    next();
+  });
+  // Smaller answers over slow mobile data (gzip), for anything over 1 KB.
+  app.use(compression({ threshold: 1024 }));
   app.use(express.json({ limit: '20kb' }));
 
   // version = the Git commit Render deployed (RENDER_GIT_COMMIT), so a deploy can be confirmed from this page.
   const version = (process.env.RENDER_GIT_COMMIT || 'local').slice(0, 7);
   app.get('/api/health', (req, res) => res.json({ ok: true, payments: demoMode ? 'demo' : 'stripe', version }));
+  // Readiness: 503 when this copy can't reach the database (for load balancers and uptime checks).
+  app.get('/api/ready', async (req, res) => {
+    const ok = await databaseReady(db);
+    res.status(ok ? 200 : 503).json({ ok, db: ok ? 'ok' : 'unreachable' });
+  });
 
   // Flood guard only: generous, because riders on one campus or café Wi-Fi share an address.
   app.use('/api', limiter({ windowMs: 60_000, max: 600 }));
@@ -231,12 +297,14 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   async function auth(req, res, next) {
     const token = req.headers.authorization?.replace('Bearer ', '');
     if (!token || token.length > 200) return res.status(401).json({ error: 'Not signed in' });
-    req.rider = await riders.findOne({ tokenHash: sha256(token) });
+    const found = await identity.api.getSession({ headers: new Headers({ authorization: `Bearer ${token}` }) }).catch(() => null);
+    req.rider = found ? await riders.findOne({ _id: new ObjectId(found.user.id) })
+      : await riders.findOne({ tokenHash: sha256(token) }); // phones signed in before Better Auth
     if (!req.rider) return res.status(401).json({ error: 'Session expired' });
     next();
   }
 
-  app.post('/api/register', limiter({ windowMs: 60_000, max: 10 }), async (req, res) => {
+  app.post('/api/register', limit({ name: 'register', windowMs: 60_000, max: 10 }), async (req, res) => {
     const name = cleanName(req.body?.name);
     const email = str(req.body?.email, 200).toLowerCase();
     const fareType = ['Adult', 'Student', 'Senior', 'Concession'].includes(req.body?.fareType) ? req.body.fareType : 'Adult';
@@ -244,49 +312,68 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     const weak = passwordProblem(req.body?.password);
     if (weak) return res.status(400).json({ error: weak });
     if (await riders.findOne({ email })) return res.status(409).json({ error: 'Email already registered' });
-    const passHash = await hashPassword(req.body.password);
 
+    let made;
+    try { made = await identity.api.signUpEmail({ body: { name, email, password: req.body.password } }); }
+    catch (e) {
+      if (e?.body?.code?.includes('ALREADY_EXISTS')) return res.status(409).json({ error: 'Email already registered' });
+      if (e?.statusCode >= 400 && e?.statusCode < 500) return res.status(400).json({ error: 'Name and a valid email are required' });
+      throw e;
+    }
+    const riderId = new ObjectId(made.user.id);
     const customer = stripe ? await stripe.customers.create({ name, email }) : null;
-    const token = crypto.randomBytes(32).toString('base64url');
     const recoveryCode = newRecoveryCode();
     const storedFare = fareType === 'Adult' ? 'Adult' : `${fareType} (pending verification)`;
-    await riders.insertOne({
-      name, email,
+    await riders.updateOne({ _id: riderId }, { $set: {
       fareType: storedFare,
       stripeCustomerId: customer?.id ?? null,
-      tokenHash: sha256(token), // only the hash is stored
-      recoveryHash: sha256(normalizeCode(recoveryCode)),
-      passHash,
+      recoveryHash: sha256(normalizeCode(recoveryCode)), // only the hash is stored
       failedLogins: 0, lockedUntil: 0,
-      createdAt: new Date(now()),
-    });
-    res.json({ token, name, fareType: storedFare, recoveryCode });
+    } });
+    res.json({ token: made.token, name, fareType: storedFare, recoveryCode });
   });
 
   // Lost or dead phone: email + recovery code moves the account to this phone.
   // The old phone is signed out and a fresh recovery code replaces the used one.
-  app.post('/api/restore', limiter({ windowMs: 60_000, max: 5 }), async (req, res) => {
+  app.post('/api/restore', limit({ name: 'restore', windowMs: 60_000, max: 5 }), async (req, res) => {
     const email = str(req.body?.email, 200).toLowerCase();
     const code = normalizeCode(req.body?.recoveryCode);
     const fail = () => res.status(401).json({ error: 'That email and recovery code do not match.' });
     if (!EMAIL.test(email) || code.length !== 12) return fail();
     const rider = await riders.findOne({ email, recoveryHash: sha256(code) });
     if (!rider) return fail();
-    const token = crypto.randomBytes(32).toString('base64url');
     const recoveryCode = newRecoveryCode();
-    await riders.updateOne({ _id: rider._id }, { $set: { tokenHash: sha256(token), recoveryHash: sha256(normalizeCode(recoveryCode)) } });
+    const { token } = await newSession(rider, { recoveryHash: sha256(normalizeCode(recoveryCode)) });
     res.json({ token, name: rider.name, fareType: rider.fareType, recoveryCode });
   });
 
   // Sign in with email + password. Signing in moves the account to this phone (the old
   // phone's session ends), the same as restoring with a recovery code.
+  const onlyThisPhone = async (riderId, token) => {
+    await sessions.deleteMany({ userId: riderId, token: { $ne: token } });
+    await riders.updateOne({ _id: riderId }, { $unset: { tokenHash: '' } });
+  };
+  const signOutEverywhere = async (riderId) => {
+    await sessions.deleteMany({ userId: riderId });
+    await riders.updateOne({ _id: riderId }, { $unset: { tokenHash: '' } });
+  };
+  // A new session without a password (recovery code): made by Better Auth, then the
+  // other phones are signed out.
   const newSession = async (rider, extra = {}) => {
-    const token = crypto.randomBytes(32).toString('base64url');
-    await riders.updateOne({ _id: rider._id }, { $set: { tokenHash: sha256(token), failedLogins: 0, lockedUntil: 0, ...extra } });
+    const ctx = await identityCtx;
+    const { token } = await ctx.internalAdapter.createSession(String(rider._id));
+    await onlyThisPhone(rider._id, token);
+    await riders.updateOne({ _id: rider._id }, { $set: { failedLogins: 0, lockedUntil: 0, ...extra } });
     return { token, name: rider.name, fareType: rider.fareType };
   };
+  const setPassword = async (riderId, password) => {
+    const hash = await hashPassword(password);
+    const ctx = await identityCtx;
+    if (await credential(riderId)) await ctx.internalAdapter.updatePassword(String(riderId), hash);
+    else await ctx.internalAdapter.linkAccount({ userId: String(riderId), accountId: String(riderId), providerId: 'credential', password: hash });
+  };
 
-  app.post('/api/login', limiter({ windowMs: 60_000, max: 30 }), async (req, res) => {
+  app.post('/api/login', limit({ name: 'login', windowMs: 60_000, max: 30 }), async (req, res) => {
     const email = str(req.body?.email, 200).toLowerCase();
     const password = req.body?.password;
     const wrong = () => res.status(401).json({ error: 'Wrong email or password' });
@@ -296,25 +383,31 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     if ((rider.lockedUntil || 0) > now()) {
       return res.status(429).json({ error: 'Too many wrong passwords. Wait 15 minutes or tap Forgot password.' });
     }
-    if (!rider.passHash) {
+    const cred = await credential(rider._id);
+    if (!cred?.password) {
       return res.status(401).json({ error: 'This account has no password yet. Tap Forgot password to set one.', code: 'NO_PASSWORD' });
     }
-    if (!(await checkPassword(password, rider.passHash))) {
+    let signedIn;
+    try { signedIn = await identity.api.signInEmail({ body: { email, password } }); }
+    catch (e) {
+      if (!(e?.statusCode >= 400 && e?.statusCode < 500)) throw e; // a real fault, not a wrong password
       const fails = (rider.failedLogins || 0) + 1;
       await riders.updateOne({ _id: rider._id }, { $set: { failedLogins: fails, lockedUntil: fails >= LOCK_AFTER ? now() + LOCK_MS : 0 } });
       return wrong();
     }
+    await onlyThisPhone(rider._id, signedIn.token);
+    await riders.updateOne({ _id: rider._id }, { $set: { failedLogins: 0, lockedUntil: 0 } });
     // Hashed with older, weaker settings? Upgrade it now, while we know the password.
-    const upgrade = needsRehash(rider.passHash) ? { passHash: await hashPassword(password) } : {};
-    res.json(await newSession(rider, upgrade));
+    if (needsRehash(cred.password)) await setPassword(rider._id, password);
+    res.json({ token: signedIn.token, name: rider.name, fareType: rider.fareType });
   });
 
   // Forgot password, step 1: email a 6-digit code. The answer is the same whether or not the
   // email has an account, so this can't be used to find out who uses NorthRoute.
-  app.post('/api/password/forgot', limiter({ windowMs: 60_000, max: 10 }), async (req, res) => {
+  app.post('/api/password/forgot', limit({ name: 'forgot', windowMs: 60_000, max: 10 }), async (req, res) => {
     const email = str(req.body?.email, 200).toLowerCase();
     if (!EMAIL.test(email)) return res.status(400).json({ error: 'Enter a valid email' });
-    if (!mailer) {
+    if (!outbox) {
       return res.status(503).json({ error: 'Email reset is not switched on yet. Use your recovery code instead.', code: 'NO_EMAIL' });
     }
     const rider = await riders.findOne({ email });
@@ -332,16 +425,14 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
         resetHash: sha256(`${rider._id}:${code}`), resetLinkHash: sha256(linkToken), resetUntil: now() + RESET_MS, resetTries: 0, resetSentAt: now(),
       } });
       const link = base ? `\n\nOr tap this link to choose a new password:\n${base}/reset#t=${linkToken}` : '';
-      try {
-        await mailer({
-          to: email,
-          subject: `Your NorthRoute code: ${code}`,
-          text: `Your NorthRoute code is ${code}\n\nEnter it in the app to choose a new password.${link}\n\nThe code and link work once, for 15 minutes.\n\nDidn't ask for this? You can ignore this email; your password hasn't changed.`,
-        });
-      } catch (e) {
-        Sentry.captureException?.(e);
-        return res.status(502).json({ error: 'Could not send the email. Try again in a minute.' });
-      }
+      // Saved and sent in the background (with retries), so the answer doesn't wait on the email
+      // service. The email holds the code, so it is deleted once sent and expires with the code.
+      await outbox.enqueue({
+        to: email,
+        subject: `Your NorthRoute code: ${code}`,
+        text: `Your NorthRoute code is ${code}\n\nEnter it in the app to choose a new password.${link}\n\nThe code and link work once, for 15 minutes.\n\nDidn't ask for this? You can ignore this email; your password hasn't changed.`,
+        ttlMs: RESET_MS,
+      });
     }
     res.json({ sent: true });
   });
@@ -349,18 +440,19 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   // After any password change, tell the owner by email (OWASP: never include the password).
   // If it wasn't them, this is how they find out. Failure to send never blocks the change.
   const tellPasswordChanged = async (to) => {
-    if (!mailer || !to) return;
+    if (!outbox || !to) return;
     try {
-      await mailer({
+      await outbox.enqueue({
         to,
         subject: 'Your NorthRoute password was changed',
         text: "Your NorthRoute password was just changed.\n\nIf this was you, there's nothing else to do.\n\nIf it wasn't you, open NorthRoute, tap Forgot password and choose a new one right away.",
+        ttlMs: 24 * 3600_000,
       });
     } catch (e) { Sentry.captureException?.(e); }
   };
 
   // Forgot password, step 2: the emailed code (or the recovery code) + a new password.
-  app.post('/api/password/reset', limiter({ windowMs: 60_000, max: 20 }), async (req, res) => {
+  app.post('/api/password/reset', limit({ name: 'reset', windowMs: 60_000, max: 20 }), async (req, res) => {
     const email = str(req.body?.email, 200).toLowerCase();
     const bad = () => res.status(401).json({ error: 'That code is wrong or has expired. Ask for a new one.' });
     const weak = passwordProblem(req.body?.newPassword);
@@ -374,9 +466,10 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
         return res.status(401).json({ error: 'This link has expired or was already used. Ask for a new one in the app.' });
       }
       if (weak) return res.status(400).json({ error: weak });
+      await setPassword(byLink._id, req.body.newPassword);
+      await signOutEverywhere(byLink._id); // every phone signs in again
       await riders.updateOne({ _id: byLink._id }, { $set: {
-        passHash: await hashPassword(req.body.newPassword), resetHash: null, resetLinkHash: null, resetUntil: 0, resetTries: 0, failedLogins: 0, lockedUntil: 0,
-        tokenHash: sha256(crypto.randomBytes(32).toString('hex')), // every phone signs in again
+        resetHash: null, resetLinkHash: null, resetUntil: 0, resetTries: 0, failedLogins: 0, lockedUntil: 0,
       } });
       await tellPasswordChanged(byLink.email);
       return res.json({ ok: true });
@@ -404,28 +497,45 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     if (weak) return res.status(400).json({ error: weak });
     // OWASP: no automatic sign-in after a reset. Every phone is signed out, and the rider signs
     // in with the new password the usual way, which also proves they know it.
+    await setPassword(rider._id, req.body.newPassword);
+    await signOutEverywhere(rider._id);
     await riders.updateOne({ _id: rider._id }, { $set: {
-      ...extra, passHash: await hashPassword(req.body.newPassword), resetHash: null, resetLinkHash: null, resetUntil: 0, resetTries: 0,
-      failedLogins: 0, lockedUntil: 0, tokenHash: sha256(crypto.randomBytes(32).toString('hex')),
+      ...extra, resetHash: null, resetLinkHash: null, resetUntil: 0, resetTries: 0, failedLogins: 0, lockedUntil: 0,
     } });
     await tellPasswordChanged(rider.email);
     res.json({ ok: true, ...(newRecovery ? { recoveryCode: newRecovery } : {}) });
   });
 
   // Signed in: set a password (accounts made before passwords) or change it.
-  app.post('/api/password', auth, limiter({ windowMs: 60_000, max: 10 }), async (req, res) => {
+  app.post('/api/password', auth, limit({ name: 'password', windowMs: 60_000, max: 10 }), async (req, res) => {
     const weak = passwordProblem(req.body?.newPassword);
     if (weak) return res.status(400).json({ error: weak });
-    if (req.rider.passHash && !(await checkPassword(req.body?.currentPassword, req.rider.passHash))) {
+    const cred = await credential(req.rider._id);
+    if (cred?.password && !(await checkPassword(req.body?.currentPassword, cred.password))) {
       return res.status(401).json({ error: 'Your current password is wrong' });
     }
-    await riders.updateOne({ _id: req.rider._id }, { $set: { passHash: await hashPassword(req.body.newPassword), failedLogins: 0, lockedUntil: 0 } });
+    await setPassword(req.rider._id, req.body.newPassword);
+    await riders.updateOne({ _id: req.rider._id }, { $set: { failedLogins: 0, lockedUntil: 0 } });
     await tellPasswordChanged(req.rider.email);
     res.json({ ok: true });
   });
 
   // Lets the app show "Set a password" or "Change password".
-  app.get('/api/me', auth, (req, res) => res.json({ name: req.rider.name, fareType: req.rider.fareType, hasPassword: !!req.rider.passHash }));
+  app.get('/api/me', auth, async (req, res) => res.json({ name: req.rider.name, fareType: req.rider.fareType, hasPassword: !!(await credential(req.rider._id))?.password }));
+
+  // Download my data (PIPEDA right of access): everything NorthRoute holds about this rider, as a
+  // readable file. Secrets are left out: password, token and recovery-code hashes, and QR codes.
+  app.get('/api/me/export', auth, async (req, res) => {
+    const r = req.rider;
+    const mine = await passes.find({ riderId: r._id }).sort({ createdAt: -1 }).limit(1000).toArray();
+    res.set({ 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="northroute-my-data.json"' });
+    res.json({
+      exportedAt: new Date(now()).toISOString(),
+      account: { name: r.name, email: r.email ?? null, fareType: r.fareType, createdAt: r.createdAt ?? null, hasPassword: !!(await credential(r._id))?.password, paymentsProfile: r.stripeCustomerId ? 'Stripe customer (cards are held by Stripe, not NorthRoute)' : null },
+      passes: mine.map((x) => ({ name: x.name, ridesLeft: x.ridesLeft ?? null, validUntil: x.validUntil ? new Date(x.validUntil).toISOString() : null, boughtAt: x.createdAt ?? null, demo: !!x.demo })),
+      note: 'Payment records are kept by Stripe. Location used for "Buses near me" never leaves your phone, so there is none here.',
+    });
+  });
 
   // Delete my account (App Store guideline 5.1.1(v)): started in the app, done at once,
   // no email or phone call. Removes the rider, their passes and their saved cards at Stripe.
@@ -437,6 +547,8 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       catch (e) { if (e?.code !== 'resource_missing') throw e; }
     }
     const { deletedCount: passCount } = await passes.deleteMany({ riderId: r._id });
+    await sessions.deleteMany({ userId: r._id });
+    await accounts.deleteMany({ userId: r._id });
     await riders.deleteOne({ _id: r._id });
     await audit('account.deleted', { passes: passCount }); // no name, email or id kept
     res.json({ deleted: true });
@@ -444,7 +556,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
 
   // Lost the recovery code (app closed before it was saved)? Signed-in riders get a new one;
   // the old one stops working.
-  app.post('/api/recovery-code', auth, limiter({ windowMs: 60_000, max: 5 }), async (req, res) => {
+  app.post('/api/recovery-code', auth, limit({ name: 'recovery-code', windowMs: 60_000, max: 5 }), async (req, res) => {
     const recoveryCode = newRecoveryCode();
     await riders.updateOne({ _id: req.rider._id }, { $set: { recoveryHash: sha256(normalizeCode(recoveryCode)) } });
     res.json({ recoveryCode });
@@ -494,12 +606,29 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   });
 
   app.get('/api/passes', auth, async (req, res) => {
-    const list = await passes.find({ riderId: req.rider._id }).sort({ createdAt: -1 }).toArray();
+    // Newest 200: far more than any rider holds, and keeps the answer small if that ever changes.
+    const list = await passes.find({ riderId: req.rider._id }).sort({ createdAt: -1 }).limit(200).toArray();
     // A code that is still running comes back with its pass, so closing the app, a dropped
     // connection or a restart never costs a rider the ride they just used.
     res.json(list.map(({ _id, name, ridesLeft, validUntil, code }) => ({
       id: _id, name, ridesLeft, validUntil,
       ...(code && code.until > now() ? { active: { qr: code.qr, expiresInSeconds: Math.ceil((code.until - now()) / 1000) } } : {}),
+    })));
+  });
+
+  // Purchase history: every pass bought, newest first, with what it cost. Used-up and expired
+  // passes stay here (they leave the wallet), so riders can find a receipt for an expense claim.
+  app.get('/api/purchases', auth, async (req, res) => {
+    const list = await passes.find({ riderId: req.rider._id }).sort({ createdAt: -1 }).limit(200).toArray();
+    const priced = new Map((await products.find({}).toArray()).map((p) => [p._id, p.priceCents]));
+    res.set('Cache-Control', 'no-store');
+    res.json(list.map((x) => ({
+      id: x._id,
+      name: x.name,
+      boughtAt: x.createdAt,
+      priceCents: x.priceCents ?? priced.get(x.productId) ?? null, // older passes: today's price list
+      paid: !!x.paymentIntentId, // false: demo, no money taken
+      receiptRef: x.paymentIntentId ? x.paymentIntentId.slice(-8).toUpperCase() : null,
     })));
   });
 
@@ -517,8 +646,38 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
       setup_future_usage: 'off_session', // saves the card, so the rider enters it only once
       automatic_payment_methods: { enabled: true },
       metadata: { riderId: String(req.rider._id), productId: product._id },
+      receipt_email: req.rider.email, // Stripe emails the receipt once the payment goes through
     }, key ? { idempotencyKey: `pi-${req.rider._id}-${key}` } : undefined); // a retry returns the same payment, never a second one
     res.json({ paymentIntent: paymentIntent.client_secret, ephemeralKey: ephemeralKey.secret, customer: req.rider.stripeCustomerId });
+  });
+
+  // Web app: pay on Stripe's own checkout page. Its Back link returns to the app with
+  // ?checkout=cancelled (nothing charged); after paying it returns with ?checkout=paid, and the
+  // pass is added by the same payment_intent.succeeded webhook as the phone app. The return
+  // addresses are fixed here, never taken from the request, so nobody can bounce riders elsewhere.
+  app.post('/api/checkout', auth, limit({ name: 'checkout', windowMs: 60_000, max: 20 }), async (req, res) => {
+    const product = await products.findOne({ _id: str(req.body?.productId, 40), active: true });
+    if (!product) return res.status(400).json({ error: 'Unknown product' });
+    if (demoMode) return res.json({ demo: true });
+    const key = purchaseKey(req.body?.purchaseKey);
+    const back = (result) => `${webAppUrl}?checkout=${result}`;
+    const checkout = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      line_items: [{
+        quantity: 1,
+        price_data: { currency: 'cad', unit_amount: product.priceCents, product_data: { name: `NorthRoute ${product.name}` } }, // price decided here
+      }],
+      ...(req.rider.stripeCustomerId ? { customer: req.rider.stripeCustomerId } : { customer_email: req.rider.email }),
+      client_reference_id: String(req.rider._id),
+      payment_intent_data: {
+        metadata: { riderId: String(req.rider._id), productId: product._id },
+        receipt_email: req.rider.email,
+        ...(req.rider.stripeCustomerId ? { setup_future_usage: 'off_session' } : {}), // the card stays saved for the phone app too
+      },
+      success_url: back('paid'),
+      cancel_url: back('cancelled'), // Stripe shows a Back link to this
+    }, key ? { idempotencyKey: `cs-${req.rider._id}-${key}` } : undefined);
+    res.json({ url: checkout.url });
   });
 
   // Demo mode only (no Stripe key set): add the pass straight away, no payment.
@@ -561,7 +720,7 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
   }
   const audit = (action, detail) => auditLog.insertOne({ action, detail, at: new Date(now()) });
 
-  app.use('/api/admin', limiter({ windowMs: 60_000, max: 60 }));
+  app.use('/api/admin', limit({ name: 'admin', windowMs: 60_000, max: 60 }));
   app.get('/api/admin/summary', admin, async (req, res) => {
     res.json({
       riders: await riders.countDocuments({}),
@@ -621,5 +780,6 @@ export function createApp({ db, stripe = null, adminToken = '', webhookSecret = 
     Sentry.captureException(err); // does nothing unless instrument.mjs turned Sentry on
     res.status(500).json({ error: 'Something went wrong' });
   });
+  app.outbox = outbox; // index.js starts its retry timer; tests wait on it
   return app;
 }
