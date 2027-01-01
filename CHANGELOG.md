@@ -89,6 +89,27 @@ Notable changes to the projects in this repository. Newest first. Dates are YYYY
 - Every link, search-engine tag, sitemap entry, app "website" and terms link, store-listing privacy URL and the uptime check now use the Vercel address. GitHub Pages stays up as a backup, and its pages point search engines to the Vercel copies.
 - Added robots.txt pointing to the sitemap.
 
+## BreakBoard: legal meal times for 10 to 10.5 hour shifts — 2026-12-25
+
+- Shifts over 10 and up to 10.5 hours now get their meal late enough that neither side is over 5 hours. Before, it was placed up to 30 minutes too early and the shift was flagged. Same fix in the web planner and the command line.
+
+## BreakBoard: Centennial Colts colours — 2026-12-25
+
+- The planner and printed sheet use the Colts' green, grey, black and white. Meal breaks are green and rest breaks white on a grey shift. No college logo is used.
+- Fixed: in every area but the last of each day, the chart had no hours and names sat beside the wrong person's bars. The device check now tests this.
+- Printing now asks the browser to keep the coloured bars, which it usually leaves out.
+
+## BreakBoard: opens Excel and more kinds of exports — 2026-12-25
+
+- The web planner opens Excel (.xlsx) as well as CSV, and reads AM/PM times, most date styles, and shifts written as `9:00 AM - 5:00 PM` in one cell.
+- If it doesn't recognize a column, it asks you to match it and remembers that layout. If 05/12 could be May or December, it asks instead of guessing.
+- Rows with no times, such as days off, are skipped and counted. Before, one of them rejected the whole file.
+- Tested with made-up files only. A real Dayforce export still needs checking.
+
+## BreakBoard: sick calls in any order — 2026-12-25
+
+- Taking someone off on a later day first (Friday, then Monday) left the earlier day's breaks where they were, although the page said they were planned again. Each day now keeps its own "already happened" time.
+
 ## Built from what store reviews complain about — 2026-12-24
 
 - **NorthRoute:** the boarding code no longer disappears. It used to live only on the wallet screen, so opening "Buses near me" or closing the app lost a ride already used. Now the phone keeps it and the server returns it with the pass until it runs out. Star the stops you use; they open first, with or without location.

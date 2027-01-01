@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loadCsv, planBreaks, needAt, coverageGaps, hoursCheck, toMinutes } from '../web/planner.js';
+import { loadCsv } from '../web/importer.js';
+import { planBreaks, needAt, coverageGaps, hoursCheck, toMinutes } from '../web/planner.js';
 
 const sample = readFileSync(new URL('../sample_data/dayforce_export_sample.csv', import.meta.url), 'utf8');
 const shift = (employeeId, name, day, start, end, role = 'Desk') => ({ employeeId, name, role, start: toMinutes(day, start), end: toMinutes(day, end) });

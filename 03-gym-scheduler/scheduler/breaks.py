@@ -51,15 +51,17 @@ def plan_breaks(shifts: list[Shift], min_coverage: int | dict[str, int] = 1,
                 continue
             length = timedelta(minutes=rule.minutes)
             best, best_score = None, None
-            earliest = rule.earliest_after_start
+            earliest, latest = rule.earliest_after_start, rule.latest_after_start
             if rule.kind == "meal":
-                # Late enough that the stretch after the meal is also 5 hours or less.
-                # Capped at the latest start: a shift too long for one meal still gets one, and the
-                # ESA check flags it so the manager adds a second.
-                earliest = min(max(earliest, (shift.end - shift.start) - length - ESA_MAX_STRETCH),
-                               rule.latest_after_start)
+                # Late enough that the stretch after the meal is also 5 hours or less. For shifts of
+                # 10 to 10.5 hours that is later than usual, up to exactly 5 hours in. Longer ones
+                # need a second meal, so they keep the usual time and the ESA check reports them.
+                needed = (shift.end - shift.start) - length - ESA_MAX_STRETCH
+                if needed <= ESA_MAX_STRETCH:
+                    latest = max(latest, needed)
+                earliest = min(max(earliest, needed), latest)
             slot = shift.start + earliest
-            last = min(shift.start + rule.latest_after_start, shift.end - length)
+            last = min(shift.start + latest, shift.end - length)
             while slot <= last:
                 candidate = Break(shift.employee_id, shift.name, shift.role, rule.kind, slot, rule.minutes)
                 if not any(b.employee_id == shift.employee_id and b.overlaps(slot, slot + length) for b in plan.breaks):

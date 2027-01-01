@@ -30,11 +30,13 @@ python -m unittest discover -s tests -t .
 The sample file uses made-up names. **Never commit a real Dayforce export** — it's your coworkers' personal data. Keep real files outside the repo (or in a folder listed in `.gitignore`) and get your manager's OK first.
 
 ## In the browser planner (`web/`)
+- **Reads Excel (.xlsx) and CSV** (`web/importer.js`), one row per shift: 24-hour or AM/PM times, most date styles, and `9:00 AM - 5:00 PM` in one cell. It finds the heading row under a report title. If it doesn't know a column, or can't tell 05/12 from 12/05, it asks, and remembers the answer for that layout. The command line reads CSV with `2026-12-21` and `14:00` only.
+- Not readable yet: a weekly grid with a column per day, old `.xls` files and overnight shifts. It says so. **Not tested on a real Dayforce export yet.**
 - **Someone called in sick?** Take them off from any time. Breaks already taken stay put, the rest is planned again, and it lists who could cover without breaking Ontario hours rules. Undo works.
 - **One person's schedule:** their shifts and breaks, and a calendar file (.ics) with a reminder 5 minutes before each break.
 - Busy times per area, coverage gaps, and Ontario checks for meals, overtime, long days and rest between shifts.
 
 ## Next steps
-- [ ] Our real break policy, minimums and Dayforce columns, once the manager confirms them
+- [ ] Our real break policy, minimums and a real Dayforce layout, once the manager confirms them
 - [ ] Overnight shifts
 - [ ] Live Dayforce sync once credentials are approved
